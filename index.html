@@ -110,6 +110,10 @@
   .rank td{padding:4px 4px;border-bottom:1px solid var(--line);width:auto}
   .rank td.p{width:100%;overflow:hidden;text-overflow:ellipsis;max-width:0;white-space:nowrap}
   .rank td.n{text-align:right;white-space:nowrap}
+.rank td.dots{white-space:nowrap;text-align:right;font-size:0;line-height:0}
+.rank td.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:3px;vertical-align:middle}
+.rank td.dots i.d0{background:#2ecc71}.rank td.dots i.d1,.rank td.dots i.d2{background:#2ecc71}.rank td.dots i.d3{background:#eb5757}
+.rank td.dots span{font-size:13.5px;line-height:normal}
   .rank tr.me td{color:var(--accent);font-weight:600}
   .rank .row{margin-top:6px}
   .rank .rkRow{flex-wrap:nowrap;gap:8px}.rank .rkRow button{white-space:nowrap;padding-left:10px;padding-right:10px;font-size:14.5px}.rank .rkRow button+button{flex:1}
@@ -291,7 +295,7 @@ body #home .grid{grid-template-columns:1fr 1fr}
 #installBox .installTitle{font-size:14px;margin:0 0 5px}
 #installBox .instTabs button{padding:4px 8px}
 /* Icône « Partager le jeu » en haut à gauche de l'accueil (24/11, choix de Maxime) */
-h1.brand{position:relative}#shareGame{display:none;position:absolute;top:-17px;left:-6px;width:40px;height:40px;padding:0;border:none;background:none;align-items:center;justify-content:center;color:var(--accent)}body.home-bg:not(.typing) #shareGame{display:flex}
+h1.brand{position:relative}#shareGame{display:none;position:absolute;top:-17px;left:-6px;width:40px;height:40px;padding:0;border:none;background:none;align-items:center;justify-content:center;color:var(--accent)}body.home-bg:not(.typing) #shareGame,body.rank-bg:not(.typing) #shareGame{display:flex}
 .friendSearch{margin-top:8px}.friendSearch .fsInput{width:100%;box-sizing:border-box;margin:0;padding:6px 10px;font-size:16px;text-align:left}.fsRes{margin-top:4px}
 .soloBlock .soloSettings{margin:0 !important;border-top-left-radius:0;border-top-right-radius:0;border-top:none}
 .playcount{text-align:center;font-size:10.5px;line-height:1.45;color:#fff;margin:12px 0 0;font-weight:500}.playcount span{white-space:nowrap}.playcount .sep{margin:0 10px}
@@ -1543,7 +1547,7 @@ const PLAYERS = [
 const $ = id => document.getElementById(id);
 const norm = s => (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[’'`\-\.]/g," ").replace(/\s+/g," ").trim();
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-function show(id){ if (window._rankLive) { clearInterval(window._rankLive); window._rankLive = null; } ["home","intro","game","create","rankView","rulesView","trio","clmPick","soloPick","dailyPage"].forEach(s => $(s).classList.toggle("hide", s!==id)); document.body.classList.toggle("home-bg", id==="home"); { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = "#0f2213"; } window.scrollTo(0,0); if (id === "home") { loadPlayCount(); if (typeof rankBtns === "function") { rankBtns(); clmSub(); } } }
+function show(id){ if (window._rankLive) { clearInterval(window._rankLive); window._rankLive = null; } ["home","intro","game","create","rankView","rulesView","trio","clmPick","soloPick","dailyPage"].forEach(s => $(s).classList.toggle("hide", s!==id)); document.body.classList.toggle("home-bg", id==="home"); document.body.classList.toggle("rank-bg", id==="rankView"); { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = "#0f2213"; } window.scrollTo(0,0); if (id === "home") { loadPlayCount(); if (typeof rankBtns === "function") { rankBtns(); clmSub(); } } }
 document.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { if (dailyQuitGuard()) return; show("home"); });
 /* 5 fiches du jour (partie classée) : revenir à l'accueil arrête la partie définitivement, après confirmation */
 function dailyInProgress(){
@@ -1599,7 +1603,8 @@ function unpackToken(tok){
 }
 const playerKey = p => norm(p.n);
 function baseUrl(){ return PUBLIC_URL || (location.origin + location.pathname); }
-$("shareGame").onclick = async () => {   /* partage du jeu entier (24/11) */
+$("shareGame").onclick = async () => {   /* partage du jeu entier (24/11) ; sur la page des classements : image du classement affiché (29/11) */
+  if (!$("rankView").classList.contains("hide")) { shareRankImage(); return; }
   const url = baseUrl(), txt = "Retrouve le footballeur à partir de sa carrière\u00a0!";   /* texte dicté par Maxime (24/11) */
   if (navigator.share) { try { await navigator.share({ text: txt + "\n", url }); return; } catch(e){ if (e && e.name === "AbortError") return; } }
   window.open("https://wa.me/?text=" + encodeURIComponent(txt + "\n" + url), "_blank", "noopener");
@@ -2703,11 +2708,15 @@ function dailySummary(saved){
   const res = saved.res || [];
   return { found: res.filter(r=>r.won).length, points: res.reduce((s,r)=>s+r.pts,0), ms: Math.max(15000, (saved.end||0) - (saved.start||0)) };
 }
+function dailyRes(saved){
+  const res = (saved && saved.res) || [];
+  return res.length === 5 ? res.map(r => !r.won ? 3 : Math.min(r.tries || 0, 2)).join("") : null;
+}
 async function sbSend(saved, pseudo){
   const sum = dailySummary(saved);
   const r = await fetch(SB_URL + "/daily_scores", { method: "POST",
     headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ day: saved.key, device: deviceId(), pseudo, found: sum.found, points: sum.points, ms: sum.ms, ptoken: myToken() || null }) });
+    body: JSON.stringify({ day: saved.key, device: deviceId(), pseudo, found: sum.found, points: sum.points, ms: sum.ms, res: dailyRes(saved), ptoken: myToken() || null }) });
   if (r.status !== 201) {
     const why = await scoreRefused(r);
     if (why === "token") throw new Error("token");
@@ -2718,7 +2727,7 @@ async function sbSend(saved, pseudo){
   lsSet("ts_daily", saved);
 }
 async function sbRanking(key){
-  const r = await fetch(SB_URL + "/daily_ranking?day=eq." + key + "&select=pseudo,found,points,ms&order=found.desc,points.desc,ms.asc&limit=1000", { headers: { apikey: SB_KEY } });
+  const r = await fetch(SB_URL + "/daily_ranking?day=eq." + key + "&select=pseudo,found,points,ms,res&order=found.desc,points.desc,ms.asc&limit=1000", { headers: { apikey: SB_KEY } });
   if (!r.ok) throw new Error("lecture " + r.status);
   return r.json();
 }
@@ -2749,7 +2758,9 @@ async function showRank(el, quiet){
   const pk = v => String(v || "").trim().toLowerCase();
   const mi = me.dup ? rows.findIndex(r => pk(r.pseudo) === pk(me.pseudo))   // partie déjà comptée sur un autre appareil : on repère la ligne du pseudo
     : rows.findIndex(r => r.pseudo === me.pseudo && r.found === me.found && r.points === me.points && r.ms === me.ms);
-  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.found}/5</td><td class="n">${r.points} pts</td><td class="n">${mmss(r.ms)}</td></tr>`;
+  if (mi >= 0 && !rows[mi].res && played) rows[mi].res = dailyRes(saved);   // ma partie envoyée avant l'ajout des ronds : détail pris sur le téléphone
+  const dots = r => /^[0-3]{5}$/.test(r.res || "") ? r.res.split("").map(c => `<i class="d${c}"></i>`).join("") : `<span>${r.found}/5</span>`;
+  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td><td class="dots">${dots(r)}</td><td class="n">${r.points} pts</td><td class="n">${mmss(r.ms)}</td></tr>`;
   let body = rows.slice(0, GP.lim).map(line).join("");
   if (mi >= GP.lim) body += (mi > GP.lim ? `<tr><td colspan="5" class="muted">…</td></tr>` : "") + line(rows[mi], mi);
   el.innerHTML = `<h3>Classement des 5 fiches du jour</h3>${GP.bar}
@@ -3181,7 +3192,7 @@ function decOpen(){
   let sel = decCur();
   m.innerHTML = `<div class="card qmBox"><h2>Tes décennies</h2><p class="muted">Les 5 fiches du jour comprendront des footballeurs des années suivantes\u00a0:</p>
     <div class="decOpts">${Object.keys(DEC_SETS).map(k => `<button type="button" data-k="${k}">${DEC_LBL[k]}</button>`).join("")}</div>
-    <p class="small muted" style="margin:12px 0 10px">${started ? "Partie du jour déjà lancée\u00a0: ton choix s'appliquera demain." : "Modifiable à tout moment."}</p>
+    <p class="muted" style="margin:12px 0 10px;font-size:12px">${started ? "Partie du jour déjà lancée\u00a0: ton choix s'appliquera demain." : "Modifiable à tout moment."}</p>
     <button class="primary" type="button" id="decOk">Valider</button></div>`;
   const paint = () => m.querySelectorAll(".decOpts button").forEach(b => b.classList.toggle("on", b.dataset.k === sel));
   m.querySelectorAll(".decOpts button").forEach(b => b.onclick = () => { sel = b.dataset.k; paint(); });
@@ -3376,6 +3387,71 @@ function groupInviteCard(name){
 function defiInviteCard(dur){
   return drawInviteCard({ icon: "btnCreate", title: "Défi entre amis", kicker: "J'ai un joueur à te faire deviner", big: "?", bigSize: 250, bigY: 880,
     sub: "Sois le plus rapide !", sub2: `Tu as ${dur} pour jouer`, subY: 975, cta: "Clique sur le lien pour jouer" });
+}
+function rankImageData(){
+  const box = $("viewRankBox"); if (!box) return null;
+  const tr = [...box.querySelectorAll("table tr")].filter(t => t.cells.length >= 3);
+  if (!tr.length) return null;
+  const cell = td => { const d = [...td.querySelectorAll("i")].map(i => +((i.className.match(/d(\d)/) || [])[1]));
+    return d.length ? { dots: d } : { t: td.textContent.trim() }; };
+  const all = tr.map(t => ({ me: t.classList.contains("me"), c: [...t.cells].map(cell) }));
+  const top = all.slice(0, 10), mi = all.findIndex(r => r.me);
+  const gap = mi >= 10;
+  if (gap) top.push(all[mi]);
+  const h3 = box.querySelector("h3"), sel = box.querySelector(".grpSel"), meLine = box.querySelector(".me-line");
+  const title = h3 ? h3.textContent.trim() : "Classement";
+  const grp = sel && sel.value && sel.value !== "+" ? sel.options[sel.selectedIndex].text : "";
+  const wk = /semaine/i.test(title + " " + ((box.querySelector(".rkSub") || {}).textContent || ""));
+  const dd = s => fmtDate(s).replace(/\s\d{2,4}$/, "");
+  const when = wk ? "Semaine du " + dd(weekKey(todayKey())) : dd(todayKey());
+  return { title, sub: grp ? grp + " · " + when : when, me: meLine ? meLine.textContent.trim() : "", rows: top, gapAt: gap ? 10 : -1 };
+}
+function drawRankCard(d){
+  const RH = 78, y0 = 700, nR = d.rows.length + (d.gapAt >= 0 ? 1 : 0);
+  const W = 1080, H = Math.max(1350, y0 + nR * RH + 230), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? "#1b5727" : "#22682f"; x.fillRect(0, i*H/10, W, H/10); }
+  x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 6;
+  x.strokeRect(50, 50, W-100, H-100); x.beginPath(); x.moveTo(50, H/2); x.lineTo(W-50, H/2); x.stroke();
+  x.beginPath(); x.arc(W/2, H/2, 150, 0, Math.PI*2); x.stroke();
+  x.fillStyle = "rgba(5,24,11,.86)"; roundRect(x, 90, 110, W-180, H-220, 36); x.fill();
+  const logo = document.querySelector("h1.brand img");
+  if (logo && logo.naturalWidth) { const lw = 460, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, (W-lw)/2, 150, lw, lh); }
+  x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "700 38px 'Barlow Condensed', Arial, sans-serif"; x.fillText("PLAYERS", W/2, 300);
+  const fit = (t, w) => { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + "…").width > w) t = t.slice(0, -1); return t + "…"; };
+  x.fillStyle = "#ffffff"; x.font = "600 50px Barlow, Arial, sans-serif"; x.fillText(fit(d.title, W - 260), W/2, 400);
+  x.fillStyle = "#cfdcd2"; x.font = "500 38px Barlow, Arial, sans-serif"; x.fillText(fit(d.sub, W - 260), W/2, 460);
+  if (d.me) { x.fillStyle = "#f2c94c"; x.font = "600 46px 'Barlow Condensed', Arial, sans-serif"; x.fillText(d.me, W/2, 560); }
+  const col = ["#2ecc71", "#2ecc71", "#2ecc71", "#eb5757"], R = 12   /* 2 couleurs : vert trouvé, rouge raté (29/11, demande de Maxime) */, DG = 10;
+  /* largeur fixe de chaque colonne de droite : ronds et chiffres alignés d'une ligne à l'autre */
+  const cw = [], dW = n => n * 2 * R + (n - 1) * DG;
+  d.rows.forEach(r => r.c.forEach((v, k) => { if (k < 2) return;
+    x.font = (r.me ? "700 " : "500 ") + "40px 'Barlow Condensed', Arial, sans-serif";
+    cw[k] = Math.max(cw[k] || 0, v.dots ? dW(v.dots.length) : x.measureText(v.t || "").width); }));
+  let y = y0;
+  d.rows.forEach((r, i) => {
+    if (i === d.gapAt) { x.textAlign = "center"; x.fillStyle = "#cfdcd2"; x.font = "500 40px Barlow, Arial, sans-serif"; x.fillText("…", W/2, y); y += RH; }
+    x.fillStyle = r.me ? "rgba(242,201,76,.16)" : "rgba(255,255,255,.05)"; roundRect(x, 130, y - 52, W - 260, RH - 8, 16); x.fill();
+    const fg = r.me ? "#f2c94c" : "#ffffff";
+    x.textAlign = "left"; x.fillStyle = r.me ? "#f2c94c" : "#cfdcd2"; x.font = "700 42px 'Barlow Condensed', Arial, sans-serif"; x.fillText(r.c[0].t || "", 155, y);
+    let right = W - 155;
+    x.font = (r.me ? "700 " : "500 ") + "40px 'Barlow Condensed', Arial, sans-serif";
+    for (let k = r.c.length - 1; k >= 2; k--) {
+      const v = r.c[k];
+      if (v.dots) { const w = dW(v.dots.length);
+        v.dots.forEach((n, j) => { x.fillStyle = col[n] || col[3]; x.beginPath(); x.arc(right - w + R + j * (2*R + DG), y - 13, R, 0, Math.PI*2); x.fill(); }); }
+      else if (v.t) { x.textAlign = "right"; x.fillStyle = fg; x.fillText(v.t, right, y); }
+      right -= (cw[k] || 0) + 30;
+    }
+    x.textAlign = "left"; x.fillStyle = fg; x.font = (r.me ? "700 " : "600 ") + "40px Barlow, Arial, sans-serif";
+    x.fillText(fit((r.c[1] && r.c[1].t) || "", right - 255), 245, y);
+    y += RH;
+  });
+  x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "600 34px Barlow, Arial, sans-serif"; x.fillText("tallandsmallplayers.com", W/2, H - 150);
+  return c;
+}
+function shareRankImage(){
+  const d = rankImageData(); if (!d) return;
+  shareCanvas(drawRankCard(d), "tallsmall-classement.png", d.title + " sur TALL&small players\n" + baseUrl());
 }
 function roundRect(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
 let shareFile = null, shareTxt = null, DEFI_RES = null;
