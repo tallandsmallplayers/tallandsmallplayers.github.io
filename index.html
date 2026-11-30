@@ -374,6 +374,15 @@ body:not(.home-bg) .playcount{display:none}
   #home .rulescard .rules-more h3{font-size:14px;margin:8px 0 1px}
 
 #home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl{text-align:center}
+#myDefis{margin-top:14px;padding-top:12px;padding-bottom:6px}
+#myDefis h3{margin:0 0 4px;text-align:center}
+.mdItem+.mdItem{border-top:1px solid var(--line)}
+.mdHead{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;background:none;border:0;border-radius:0;padding:9px 2px;text-align:left;color:var(--text)}
+.mdT{font-weight:600;font-size:15px}
+.mdS{font-size:13px}
+.mdN{color:var(--accent)}
+.mdRank{padding:0 0 10px}
+.mdRank h3{display:none}
 #dtCount{font-family:inherit;font-size:13px;font-weight:400;margin-left:8px}
 #dtBox .lbl{font-size:13px}
 #dtGo{margin-top:12px}
@@ -727,6 +736,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <textarea id="cRows" placeholder="1992-93 ; Bordeaux ; 35 ; 10&#10;1993-94 ; Bordeaux ; 34 ; 6"></textarea>
       </div>
     </div>
+    <div class="card hide" id="myDefis"></div>
   </section>
 
   <footer class="mentions">© 2026 TALL&amp;small players</footer>
@@ -1652,7 +1662,7 @@ async function makeShortLink(tok){
     try {
       const r = await fetch(SB_URL + "/defi_links", { method: "POST",
         headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ code, tok }) });
+        body: JSON.stringify(hasId() ? { code, tok, creator: myPseudo(), ptoken: myToken() } : { code, tok }) });
       if (r.status === 201) { rememberShort(tok, code); return baseUrl() + "?d=" + code; }
       if (r.status !== 409) break;
     } catch(e){ break; }
@@ -1689,7 +1699,7 @@ function readDefi(s){
 }
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
-const hhmm = sec => new Date(sec*1000).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+const hhmm = sec => { const d = new Date(sec*1000); return d.getHours() + "\u00a0h\u00a0" + String(d.getMinutes()).padStart(2, "0"); };   /* « 10 h 47 » partout (30/11, choix de Maxime) */
 const fmtTime = ms => (ms/1000).toFixed(1).replace(".",",") + " s";
 
 
@@ -2051,7 +2061,7 @@ function fillPreset(){
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
   $("presetLabel").textContent = `Choisir un joueur de la base (${PLAYERS.length} joueurs)`;
 }
-$("btnCreate").onclick = () => { fillPreset(); show("create"); };
+$("btnCreate").onclick = () => { fillPreset(); show("create"); loadMyDefis(); };
 $("preset").addEventListener("change", () => { const v = $("preset").value; $("presetSearch").value = v !== "" ? PLAYERS[v].n : ""; });
 $("presetSearch").oninput = () => {
   const q = $("presetSearch").value, box = $("presetHits");
@@ -2107,6 +2117,8 @@ $("genCode").onclick = async () => {
     const keyNow = $("preset").value + "|" + durTxt;
     const sendIt = link => shareInvite(defiInviteCard(durTxt), "tallsmall-defi.png", "Essaye de trouver ce footballeur !\n" + link);
     if (window._lastDefi && window._lastDefi.key === keyNow && Date.now() - window._lastDefi.at < 600000) { sendIt(window._lastDefi.link); return; }
+    if (hasId() && MYDEFIS.filter(m => m.role === "cree" && Date.now()/1000 < m.end).length >= MYD_MAX)
+      throw "Tu as déjà 2 défis en cours. Attends la fin de l'un d'eux pour en lancer un autre.";
     const ch = readChallenge();
     const t = Math.floor(Date.now()/1000);
     const v = $("preset").value;
@@ -2124,6 +2136,7 @@ $("genCode").onclick = async () => {
     { const dur = (($("defiDuree").querySelector("button.on") || {}).textContent || "1 h").trim();   /* image d'invitation au défi (26/11) */
       $("sendWa").onclick = e => { e.preventDefault(); shareInvite(defiInviteCard(dur), "tallsmall-defi.png", "Essaye de trouver ce footballeur !\n" + link); }; }
     window._lastDefi = { key: keyNow, link, at: Date.now() };
+    if (hasId()) { try { MYDEFIS.unshift({ d: readDefi(tok), role: "cree", creator: myPseudo(), end: t + l }); renderMyDefis(); } catch(e){} }
     sendIt(link);   /* si Safari refuse le partage après la création du lien, la fenêtre de l'image propose « Partager » pour un second toucher */
   }
   catch(err){ $("createMsg").textContent = err; }
@@ -2138,6 +2151,51 @@ $("copyCode").onclick = async () => {
 };
 
 
+/* ---------- Défis en cours (30/11, demande de Maxime) : défis créés et défis joués, liés au pseudo (fonction Supabase my_defis),
+   jusqu'à 12 h après la fin du délai ; 2 défis créés en cours au maximum ---------- */
+const MYD_KEEP = 12 * 3600, MYD_MAX = 2;
+let MYDEFIS = [];
+const hhmmD = sec => { const d = new Date(sec * 1000); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
+async function loadMyDefis(){
+  const box = $("myDefis"); if (!box) return;
+  if (!hasId()) { MYDEFIS = []; box.classList.add("hide"); return; }
+  let list;
+  try {
+    const r = await fetch(SB_URL + "/rpc/my_defis", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_pseudo: myPseudo(), p_token: myToken() }) });
+    if (!r.ok) throw 0; list = (await r.json()) || [];
+  } catch(e){ return; }
+  const now = Date.now() / 1000, seen = new Set(), out = [];
+  list.sort((a, b) => (a.role === "cree" ? 0 : 1) - (b.role === "cree" ? 0 : 1));   // un défi créé puis joué par son créateur reste « Ton défi »
+  list.forEach(x => {
+    if (!x || !x.tok || seen.has(x.tok)) return;
+    let d; try { d = readDefi(x.tok); } catch(e){ return; }
+    if (!d.t || !d.l) return;
+    const end = d.t + d.l; if (now > end + MYD_KEEP) return;
+    seen.add(x.tok); out.push({ d, role: x.role, creator: x.creator, end });
+  });
+  out.sort((a, b) => ((a.end < now) - (b.end < now)) || (a.end < now ? b.end - a.end : a.end - b.end));   // en cours d'abord
+  MYDEFIS = out; renderMyDefis();
+}
+function renderMyDefis(){
+  const box = $("myDefis"), now = Date.now() / 1000;
+  if (!MYDEFIS.length) { box.classList.add("hide"); box.innerHTML = ""; return; }
+  box.classList.remove("hide");
+  box.innerHTML = `<h3>Défis en cours</h3>` + MYDEFIS.map((m, i) => {
+    const fini = now > m.end, cree = m.role === "cree";
+    const titre = (cree ? "Ton défi" : "Défi de " + esc(m.creator || "un ami")) + (cree || fini ? " : " + `<span class="mdN">${esc(m.d.player.n)}</span>` : "");
+    return `<div class="mdItem"><button type="button" class="mdHead" data-i="${i}"><span class="mdT">${titre}</span><span class="mdS muted" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end)}</span></button><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
+  }).join("");
+  box.querySelectorAll(".mdHead").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, r = $("mdR" + i), open = r.classList.contains("hide");
+    box.querySelectorAll(".mdRank").forEach(x => x.classList.add("hide"));
+    if (open) { r.classList.remove("hide"); showDefiRank(r, MYDEFIS[i].d, { pseudo: myPseudo() }); }
+  });
+  MYDEFIS.forEach((m, i) => sbDefiRows(m.d.tok).then(rows => {
+    const j = rows.filter(r => !r.createur), f = j.filter(r => r.won).length, el = $("mdS" + i); if (!el) return;
+    el.textContent += j.length ? ` · ${j.length} joueur${j.length > 1 ? "s" : ""} · ${f} trouvé${f > 1 ? "s" : ""}` : " · Personne n'a encore joué";
+  }).catch(() => {}));
+}
 /* ---------- classement commun d'un défi entre amis ---------- */
 let DEFI_TIMER = null;
 async function sbDefiSend(row){
@@ -2174,12 +2232,16 @@ async function showDefiRank(el, d, mine){
   else if (winners.length) head = `${fin && Date.now() > fin ? "Vainqueur" : "En tête"} : ${esc(winners[0].pseudo)} (${fmtDur(winners[0].ms)})`;
   else head = rows.length ? "Personne n'a encore trouvé" + (fin ? " dans le délai" : "") : "Aucun résultat pour l'instant";
   const etat = r => r.createur ? "créateur" : !r.won ? "pas trouvé" : r.off ? fmtDur(r.ms) : fmtDur(r.ms) + " (hors délai)";   /* « 1 min 43 » (26/11) */
-  const voitRates = mine || lsGet("ts_defi_joues", []).includes(d.tok) || lsGet("ts_crees", []).includes(d.tok);
-  const rate = r => voitRates && r.rates ? ` <span class="rates">Raté : ${esc(r.rates)}</span>` : "";   /* sur la même ligne que le pseudo (26/11) */
+  /* réponses ratées : le créateur les voit toujours ; les autres joueurs seulement après la fin du délai, sauf les leurs (30/11, choix de Maxime) */
+  const createurV = lsGet("ts_crees", []).includes(d.tok) || MYDEFIS.some(m => m.role === "cree" && m.d.tok === d.tok);
+  const voitRates = createurV || ((!fin || Date.now() > fin) && (mine || lsGet("ts_defi_joues", []).includes(d.tok)));
+  const moi = (myPseudo() || "").trim().toLowerCase();
+  const voit = r => !!r.rates && (voitRates || (moi && (r.pseudo || "").trim().toLowerCase() === moi));
+  const rate = r => voit(r) ? ` <span class="rates">Raté : ${esc(r.rates)}</span>` : "";   /* sur la même ligne que le pseudo (26/11) */
   let n = 0;
   const body = rows.map((r,i) => {
     const rang = cls(r) === 0 ? rangTxt(++n) : "–";
-    if (!r.won && !r.createur && voitRates && r.rates)   /* propositions ratées sur la ligne du joueur, à gauche de « pas trouvé » (26/11) */
+    if (!r.won && !r.createur && voit(r))   /* propositions ratées sur la ligne du joueur, à gauche de « pas trouvé » (26/11) */
       return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p" colspan="2" style="white-space:normal">${esc(r.pseudo)} <span class="rates">Raté : ${esc(r.rates)}</span></td><td class="n">${etat(r)}</td></tr>`;
     return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.won ? (r.essai === 1 ? "1er essai" : "2e essai") : ""}</td><td class="n">${etat(r)}</td></tr>`;
   }).join("");
@@ -2199,6 +2261,7 @@ async function showDefiRank(el, d, mine){
     ${el.id === "rankBox" ? "" : `<div class="row"><button id="${el.id}Refresh">Actualiser</button></div>`}`;
   if ($(el.id + "Refresh")) $(el.id + "Refresh").onclick = () => showDefiRank(el, d, mine);
   if ($(el.id + "ResImg")) $(el.id + "ResImg").onclick = () => shareCanvas(drawDefiResult(DEFI_RES), "tallsmall-defi.png", "Résultat du défi TALL&small players");
+  if (el.id === "rankBox" && $("rankBoxResImg")) $("shareImg").classList.add("hide");   /* délai terminé : « Partager le résultat » remplace « Partager mon score à des amis » (doublon, 30/11) */
   if (live) DEFI_TIMER = setTimeout(() => { if (el.offsetParent !== null) showDefiRank(el, d, mine); }, 15000);
 }
 /* ---------- défi chronométré ---------- */
