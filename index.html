@@ -388,7 +388,7 @@ body:not(.home-bg) .playcount{display:none}
 #dtGo{margin-top:12px}
 .oneLine{white-space:nowrap;overflow:hidden}
 #dtBox .levels button{padding-top:3px;padding-bottom:3px}
-#dtGo,#dpInvite{padding-top:5px;padding-bottom:5px}
+#dtGo,#dpInvite,#dpGo,.btnFin{padding-top:5px;padding-bottom:5px}
 #dtClubBox{position:relative}
 #dtClubIn{width:100%;box-sizing:border-box;padding:6px 10px;font-size:15px}
 #dtClubSug{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:#0c2213;border:1px solid var(--line);border-radius:8px;max-height:216px;overflow:auto}
@@ -480,7 +480,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <div class="levels" id="trioLv">
         <button data-v="tous">Tous</button><button data-v="facile">Facile</button><button data-v="moyen">Moyen</button><button data-v="difficile">Difficile</button>
       </div>
-      <div class="lbl" style="margin-top:8px">Époque</div>
+      <div class="lbl" style="margin-top:8px">Années</div>
       <div class="levels" id="trioEra">
         <button data-v="toutes">Toutes</button><button data-v="90">1990</button><button data-v="00">2000</button><button data-v="10">2010</button><button data-v="20">2020</button>
       </div>
@@ -525,7 +525,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <div class="levels" id="clmLv">
         <button data-v="tous">Tous</button><button data-v="facile">Facile</button><button data-v="moyen">Moyen</button><button data-v="difficile">Difficile</button>
       </div>
-      <div class="lbl" style="margin-top:8px">Époque</div>
+      <div class="lbl" style="margin-top:8px">Années</div>
       <div class="levels" id="clmEra">
         <button data-v="toutes">Toutes</button><button data-v="90">1990</button><button data-v="00">2000</button><button data-v="10">2010</button><button data-v="20">2020</button>
       </div>
@@ -572,7 +572,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <div class="levels" id="levels">
         <button data-level="tous">Tous</button><button data-level="facile">Facile</button><button data-level="moyen">Moyen</button><button data-level="difficile">Difficile</button>
       </div>
-      <div class="lbl" style="margin-top:8px">Époque</div>
+      <div class="lbl" style="margin-top:8px">Années</div>
       <div class="levels" id="eras">
         <button data-era="toutes">Toutes</button><button data-era="90">1990</button><button data-era="00">2000</button><button data-era="10">2010</button><button data-era="20">2020</button>
       </div>
@@ -2183,7 +2183,7 @@ function renderMyDefis(){
   box.classList.remove("hide");
   box.innerHTML = `<h3>Défis en cours</h3>` + MYDEFIS.map((m, i) => {
     const fini = now > m.end, cree = m.role === "cree";
-    const titre = (cree ? "Ton défi" : "Défi de " + esc(m.creator || "un ami")) + (cree || fini ? " : " + `<span class="mdN">${esc(m.d.player.n)}</span>` : "");
+    const titre = (cree ? "Ton défi" : (m.creator ? "Défi de " + esc(m.creator) : "Défi d'un ami")) + (cree || fini ? " : " + `<span class="mdN">${esc(m.d.player.n)}</span>` : "");
     return `<div class="mdItem"><button type="button" class="mdHead" data-i="${i}"><span class="mdT">${titre}</span><span class="mdS muted" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end)}</span></button><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
   }).join("");
   box.querySelectorAll(".mdHead").forEach(b => b.onclick = () => {
@@ -2253,12 +2253,12 @@ async function showDefiRank(el, d, mine){
   if (fin && Date.now() > fin) {   // après la fin du délai : bouton visible par tous (la mémoire du créateur n'est pas partagée entre Safari et l'icône de l'écran d'accueil)
     DEFI_RES = { name: d.player.n, top: winners.slice(0, 5).map(r => ({ p: r.pseudo, ms: r.ms, rates: r.rates || "" })),
       ko: rows.filter(r => !r.won && !r.createur && r.off).map(r => ({ p: r.pseudo, rates: r.rates || "" })) };
-    waRes = `<div class="row" style="margin-top:10px"><button class="primary" id="${el.id}ResImg">📸 Partager le résultat</button></div>`;
+    waRes = `<button class="primary btnFin" id="${el.id}ResImg">📸 Partager le résultat</button>`;
   }
   el.innerHTML = `<h3>Classement du Défi entre amis</h3>`   /* ligne « En tête… / Tu es… » retirée (26/11, demande de Maxime) */ + `
     ${rows.length ? `<table>${body}</table>` : ""}
-    <div class="small muted" style="margin-top:6px">${note}</div>${waRes}
-    ${el.id === "rankBox" ? "" : `<div class="row"><button id="${el.id}Refresh">Actualiser</button></div>`}`;
+    ${el.classList.contains("mdRank") && fin && Date.now() > fin ? "" : `<div class="small muted" style="margin-top:6px">${note}</div>`}
+    ${waRes || el.id !== "rankBox" ? `<div class="row" style="margin-top:10px">${waRes}${el.id === "rankBox" ? "" : `<button class="btnFin" id="${el.id}Refresh">Actualiser</button>`}</div>` : ""}`;   /* boutons fins, sur une ligne ; Défis en cours : « Délai officiel terminé » retiré, doublon de « Terminé à » (30/11) */
   if ($(el.id + "Refresh")) $(el.id + "Refresh").onclick = () => showDefiRank(el, d, mine);
   if ($(el.id + "ResImg")) $(el.id + "ResImg").onclick = () => shareCanvas(drawDefiResult(DEFI_RES), "tallsmall-defi.png", "Résultat du défi TALL&small players");
   if (el.id === "rankBox" && $("rankBoxResImg")) $("shareImg").classList.add("hide");   /* délai terminé : « Partager le résultat » remplace « Partager mon score à des amis » (doublon, 30/11) */
@@ -3624,7 +3624,7 @@ function drawRankCard(d){
 }
 function shareRankImage(){
   const d = rankImageData(); if (!d) return;
-  shareCanvas(drawRankCard(d), "tallsmall-classement.png", d.title + " sur TALL&small players\n" + baseUrl());
+  shareCanvas(drawRankCard(d), "tallsmall-classement.png", (/5 fiches du jour/.test(d.title) ? "5 fiches du jour\u00a0: le classement" : d.title + " sur TALL&small players") + "\n" + baseUrl());   /* texte dicté par Maxime (30/11) */
 }
 function roundRect(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
 let shareFile = null, shareTxt = null, DEFI_RES = null;
