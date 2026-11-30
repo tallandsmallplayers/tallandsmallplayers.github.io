@@ -2107,8 +2107,8 @@ $("genCode").onclick = async () => {
   try {
     if ($("preset").value === "") {
       const q = $("presetSearch").value.trim(), hits = q ? viewFind(q) : [];
-      throw !q ? "Tape le nom d'un joueur ou choisis-le dans la liste."
-        : hits.length > 1 ? "Plusieurs joueurs correspondent : précise le nom ou choisis dans la liste."
+      throw !q ? "Tape le nom d'un joueur."
+        : hits.length > 1 ? "Plusieurs joueurs correspondent : précise le nom ou choisis-le parmi les noms proposés."
         : "Ce joueur n'est pas dans la base.";
     }
     /* « Envoyer le défi » (26/11, choix A de Maxime) : crée le lien puis ouvre directement le partage (image + lien) ;
@@ -3429,8 +3429,7 @@ $("dpInvite").onclick = async () => {
     $("shareImg").onclick(); return;
   }
   const txt = "Les 5 fiches du jour. À toi de jouer\u00a0!";
-  if (navigator.share) { try { await navigator.share({ text: txt + "\n", url }); return; } catch(e){ if (e && e.name === "AbortError") return; } }
-  window.open("https://wa.me/?text=" + encodeURIComponent(txt + "\n" + url), "_blank", "noopener");
+  shareInvite(dailyInviteCard(), "tallsmall-5-fiches.png", txt + "\n" + url);   /* image d'invitation, comme l'image de score (30/11) */
 };
 function dtStart(){
   logPlay("daily");
@@ -3556,6 +3555,7 @@ function drawInviteCard(d){
     const tw = x.measureText(d.title).width, ih = 54, iw = ih * ic.naturalWidth / ic.naturalHeight, gap = 18, x0 = (W - (iw + gap + tw)) / 2;
     x.drawImage(ic, x0, 500 - ih + 6, iw, ih); x.textAlign = "left"; x.fillStyle = "#ffffff"; x.fillText(d.title, x0 + iw + gap, 500); x.textAlign = "center";
   } else { x.fillStyle = "#ffffff"; x.fillText(d.title, W/2, 500); }
+  if (d.date) { x.fillStyle = "#cfdcd2"; x.font = "500 34px Barlow, Arial, sans-serif"; x.fillText(d.date, W/2, 548); }   /* date, comme l'image de score (30/11) */
   x.fillStyle = "#cfdcd2"; x.font = "500 44px Barlow, Arial, sans-serif"; x.fillText(d.kicker, W/2, d.kickerY || 640);
   let fs = d.bigSize || 120; x.font = `700 ${fs}px 'Barlow Condensed', Arial, sans-serif`;
   while (x.measureText(d.big).width > W - 300 && fs > 56) { fs -= 4; x.font = `700 ${fs}px 'Barlow Condensed', Arial, sans-serif`; }
@@ -3577,6 +3577,11 @@ function groupInviteCard(name){
   const ps = myPseudo();
   return drawInviteCard({ icon: "btnCreate", title: "Classement entre amis", kicker: ps ? `${ps} t'invite dans le groupe` : "Je t'invite dans le groupe", kickerY: 700,
     big: name, bigY: 850, cta: "Clique sur le lien pour nous rejoindre" });
+}
+/* Invitation aux 5 fiches du jour : même présentation que l'image de score (30/11, demande de Maxime) */
+function dailyInviteCard(){
+  return drawInviteCard({ icon: "btnDaily", title: "Les 5 fiches du jour", date: fmtDate(todayKey()).replace(/\s\d{2,4}$/, ""),
+    kicker: "5 footballeurs à retrouver", kickerY: 680, big: "?", bigSize: 250, bigY: 930, cta: "À toi de jouer\u00a0!" });
 }
 function defiInviteCard(dur){
   return drawInviteCard({ icon: "btnCreate", title: "Défi entre amis", kicker: "J'ai un joueur à te faire deviner", big: "?", bigSize: 250, bigY: 880,
