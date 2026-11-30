@@ -325,7 +325,7 @@ body:not(.home-bg) .playcount{display:none}
 #decModal .qmBox{max-width:360px;width:100%;text-align:center;margin:0;background:#0b2413}#decModal h2{margin:0 0 6px;font-size:19px}#decModal p{margin:0 0 10px;font-size:14.5px;line-height:1.4}
 #decModal .decOpts{display:flex;flex-direction:column;gap:8px;margin-top:12px}#decModal .decOpts button{width:100%;white-space:nowrap}
 #decModal .decOpts button.on{background:#fff;border-color:#fff;color:#123d1c;font-weight:600}#decModal #decOk{width:100%;margin-top:21px}
-#dpDec{margin:12px 0 0;text-align:center;font-size:12px}#dpDec .linkBtn{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:inherit;padding:0;width:auto}
+#dpDec{margin:12px 0 0;text-align:center;font-size:12px}#dpDec .linkBtn{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:inherit;padding:0;width:auto;white-space:nowrap}
 #grpModal .qmBox{max-width:360px;width:100%;text-align:center;margin:0;background:#0b2413}
 #grpModal h2{margin:0 0 6px;font-size:19px}
 #grpModal p{margin:0 0 10px;font-size:14.5px;line-height:1.4}
@@ -374,6 +374,20 @@ body:not(.home-bg) .playcount{display:none}
   #home .rulescard .rules-more h3{font-size:14px;margin:8px 0 1px}
 
 #home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl,#dtCount{text-align:center}
+.oneLine{white-space:nowrap;overflow:hidden}
+#dtBox .levels button{padding-top:3px;padding-bottom:3px}
+#dtGo{padding-top:5px;padding-bottom:5px}
+#dtClubBox{position:relative}
+#dtClubIn{width:100%;box-sizing:border-box;padding:6px 10px;font-size:15px}
+#dtClubSug{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:#0c2213;border:1px solid var(--line);border-radius:8px;max-height:216px;overflow:auto}
+#dtClubSug button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:0;background:none;padding:8px 10px;text-align:left;font-size:14px}
+#dtClubSug button+button{border-top:1px solid var(--line)}
+#dtClubSug button span{color:var(--muted);font-size:12px;flex:0 0 auto}
+#dtClubSug .none{padding:8px 10px;font-size:13px;color:var(--muted)}
+.dtChips{display:flex;flex-wrap:wrap;gap:6px}
+.dtChips:not(:empty){margin-bottom:6px}
+.dtChip{display:inline-flex;align-items:center;background:#fff;color:#123d1c;border-radius:14px;padding:2px 2px 2px 10px;font-size:13px;font-weight:600}
+.dtChip button{background:none;border:0;color:#123d1c;padding:0 7px;font-size:16px;line-height:1}
 .dpSum{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}.dpDots{display:inline-flex;gap:6px}.dpDot{width:14px;height:14px;border-radius:50%;display:inline-block}.dpDot.ok{background:#2ecc71}.dpDot.ko{background:#eb5757}
 #dpDesc.played .dpD1{display:none}#dpDesc.played .dpD2{font-size:12px}
 #create label.lbl{font-size:16px;color:var(--text,#f4f7f2);margin:12px 0 6px}#create label.lbl#presetLabel{margin-top:4px}#defiDuree{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}#defiDuree button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal}.pickTitle .ico.ico3{width:27px}
@@ -522,12 +536,14 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
     </div>
     <div class="card clmPickCard" id="dpTrain" style="margin-top:69px">
       <h3 style="margin:0 0 6px;text-align:center">Entraînement</h3>
-      <p class="small muted" style="margin:0 0 10px;text-align:center">Ces parties ne comptent pas pour le classement.</p>
+      <p class="small muted oneLine" style="margin:0 0 10px;text-align:center">Ces parties ne comptent pas pour le classement.</p>
       <div id="dtBox">
         <div class="lbl">Niveau</div>
         <div class="levels" id="dtLv"><button data-v="tous">Tous</button><button data-v="facile">Facile</button><button data-v="moyen">Moyen</button><button data-v="difficile">Difficile</button></div>
-        <div class="lbl" style="margin-top:8px">Époque</div>
+        <div class="lbl" style="margin-top:8px">Années</div>
         <div class="levels" id="dtEra"><button data-v="toutes">Toutes</button><button data-v="90">1990</button><button data-v="00">2000</button><button data-v="10">2010</button><button data-v="20">2020</button></div>
+        <div class="lbl" style="margin-top:8px">Club</div>
+        <div id="dtClubBox"><div class="dtChips" id="dtClubs"></div><input id="dtClubIn" placeholder="Rechercher un club" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div id="dtClubSug" class="hide"></div></div>
         <div class="small muted" id="dtCount" style="margin:10px 0"></div>
         <button class="primary" id="dtGo" style="width:100%">Commencer l'entraînement</button>
       </div>
@@ -2325,7 +2341,7 @@ const CLM_ERA = { toutes: "toutes époques", "90": "années 1990", "00": "année
 const CLM_ERA_ORDER = ["toutes","90","00","10","20"];
 /* Sélections multiples (niveau / époque) : tableau vide = « Tous » / « Toutes » ; les anciennes valeurs simples sont converties */
 const selArr = (v, all) => Array.isArray(v) ? v : (!v || v === all ? [] : [v]);
-const normSel = o => ({ lv: selArr(o && o.lv, "tous"), era: selArr(o && o.era, "toutes") });
+const normSel = o => ({ lv: selArr(o && o.lv, "tous"), era: selArr(o && o.era, "toutes"), club: Array.isArray(o && o.club) ? o.club.filter(c => typeof c === "string").slice(0, 3) : [] });
 function toggleSel(arr, v, all, n){ if (v === all) return []; const a = arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v); return a.length >= n ? [] : a; }
 function paintSel(boxId, arr, all){ document.querySelectorAll(`#${boxId} button`).forEach(b => b.classList.toggle("on", b.dataset.v === all ? !arr.length : arr.includes(b.dataset.v))); }
 const ERA_SHORT = { "90": "1990", "00": "2000", "10": "2010", "20": "2020" };
@@ -2551,8 +2567,11 @@ function dailyPickRaw(key){
    Ordre des fiches : facile, moyen, facile, difficile, moyen. Règle des 30 jours appliquée tirage par tirage (les jours antérieurs comptent pour tous). */
 const DEC_START = "2026-11-28";
 const DEC_SETS = { A: ["90","00","10","20"], B: ["90","00","10"], C: ["00","10","20"] };
-const DEC_LBL = { A: "1990 · 2000 · 2010 · 2020", B: "1990 · 2000 · 2010", C: "2000 · 2010 · 2020" };
-const decCur = () => { const d = lsGet("ts_dec", null); return DEC_SETS[d] ? d : "A"; };
+const DEC_LBL = { A: "De 1990 à aujourd'hui", B: "1990 · 2000 · 2010", C: "De 2000 à aujourd'hui" };   /* noms dictés par Maxime le 30/11 */
+/* Depuis le 01/12/2026 (demande de Maxime) : 2 choix seulement (A, C). Un tirage commun (A) ; pour C, chaque joueur des années 1990
+   est remplacé, à la même place, par un joueur de 2000 ou plus du même niveau. L'ancien choix B bascule sur A. */
+const DEC2_START = "2026-12-01", DEC_CHOICES = ["A", "C"];
+const decCur = () => { const d = lsGet("ts_dec", null); if (todayKey() < DEC2_START) return DEC_SETS[d] ? d : "A"; return d === "C" ? "C" : "A"; };
 const decFor = key => { const l = lsGet("ts_dec_day", null); return l && l.key === key && DEC_SETS[l.dec] ? l.dec : decCur(); };   // décennies figées pour le jour dès que la partie est lancée
 function dailyPickDec(key, excl, dec){
   const rnd = seededRand("TALLsmall-" + key + "-" + dec), eras = DEC_SETS[dec];
@@ -2561,9 +2580,32 @@ function dailyPickDec(key, excl, dec){
   const f = pick("facile",2), m = pick("moyen",2), d = pick("difficile",1);
   return [f[0], m[0], f[1], d[0], m[1]].filter(i => i !== undefined);
 }
+function dailyPick2(key, dec){
+  const ck = "2" + dec + key;
+  if (DP_CACHE[ck]) return DP_CACHE[ck];
+  if (dec === "C") {
+    const base = dailyPick2(key, "A"), used = new Set(base.map(i => PLAYERS[i].n)), excl = new Set();
+    for (let j = 1; j <= DP_GAP; j++) { const pk = dpKey(dpTime(key) - j*864e5); (pk < DEC_START ? dailyPickRaw(pk) : dailyPick(pk, "C")).forEach(i => excl.add(PLAYERS[i].n)); }
+    for (let j = 1; j <= DP_GAP; j++) dailyPick2(dpKey(dpTime(key) + j*864e5), "A").forEach(i => excl.add(PLAYERS[i].n));   // remplaçant absent du tirage commun des 30 jours suivants
+    const rnd = seededRand("TALLsmall-" + key + "-C2");
+    const out = base.map(i => {
+      if (PLAYERS[i].e !== "90") return i;
+      let c = PLAYERS.map((p,k)=>k).filter(k => (!PLAYERS[k].x || PLAYERS[k].x <= key) && PLAYERS[k].e !== "90" && PLAYERS[k].d === PLAYERS[i].d && !used.has(PLAYERS[k].n)).sort((a,b) => PLAYERS[a].n.localeCompare(PLAYERS[b].n));
+      const f = c.filter(k => !excl.has(PLAYERS[k].n)); if (f.length) c = f;
+      if (!c.length) return i;
+      const r = c[Math.floor(rnd()*c.length)]; used.add(PLAYERS[r].n); return r;
+    });
+    return DP_CACHE[ck] = out;
+  }
+  /* tirage commun : règle des 30 jours sur les tirages « De 1990 à aujourd'hui » précédents */
+  const excl = new Set();
+  for (let j = 1; j <= DP_GAP; j++) { const pk = dpKey(dpTime(key) - j*864e5); (pk < DEC_START ? dailyPickRaw(pk) : dailyPick(pk, "A")).forEach(i => excl.add(PLAYERS[i].n)); }
+  return DP_CACHE[ck] = dailyPickDec(key, excl, "A");
+}
 function dailyPick(key, dec){
   if (key < DEC_START) return dailyPickRaw(key);
   dec = DEC_SETS[dec] ? dec : decFor(key);
+  if (key >= DEC2_START) return dailyPick2(key, dec === "C" ? "C" : "A");
   if (DP_CACHE[dec + key]) return DP_CACHE[dec + key];
   const end = dpTime(key);
   for (let t = dpTime(DEC_START); t <= end; t += 864e5) {
@@ -3170,13 +3212,23 @@ $("soloRankBtn").onclick = () => openRank((el, q) => showSoloRank(el, q, true));
 $("clmPickRank").onclick = () => $("clmRankBtn").onclick();
 $("trioPickRank").onclick = () => $("trioRankBtn").onclick();
 $("soloPickRank").onclick = () => $("soloRankBtn").onclick();
-$("btnDaily").onclick = () => { show("dailyPage"); dpRender(); };
+$("btnDaily").onclick = () => { show("dailyPage"); dpRender(); fitLines(); };
+/* Sous-titres sur une ligne (30/11, demande de Maxime) : la taille du texte baisse par pas de 0,5 px s'il ne tient pas (11 px au minimum) */
+function fitLines(root){
+  (root || document).querySelectorAll(".oneLine").forEach(el => {
+    if (!el.clientWidth) return;
+    el.style.fontSize = ""; let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && fs > 11) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+  });
+}
+window.addEventListener("resize", () => fitLines());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitLines());
 function dpRender(){
   const saved = lsGet("ts_daily", null), key = todayKey();
   const cur = saved && saved.key === key && saved.start ? saved : null, n = (cur && cur.res || []).length, done = n >= 5;
   if (done) {
     const dots = cur.res.map(r => `<span class="dpDot ${r.won ? "ok" : "ko"}" title="${r.won ? "Trouvé" : "Non trouvé"}"></span>`).join("");
-    $("dpDay").innerHTML = `<div class="small dpSum">Partie du jour : <span class="dpDots">${dots}</span></div>`;
+    $("dpDay").innerHTML = `<div class="small dpSum">Aujourd'hui : <span class="dpDots">${dots}</span></div>`;
     $("dpInvite").style.margin = "0"; $("dpInvite").classList.add("primary"); $("dpDesc").classList.add("played");
   } else {
     $("dpDay").innerHTML = `<button class="primary" id="dpGo" style="width:100%">${n ? `Reprendre la partie du jour (fiche ${n + 1} sur 5)` : "Jouer la partie du jour"}</button>`;
@@ -3186,7 +3238,7 @@ function dpRender(){
   $("dtBox").classList.toggle("hide", !done); $("dtLock").classList.toggle("hide", done);
   if (done) dtRender();
   const later = !!cur && decFor(key) !== decCur();
-  $("dpDec").innerHTML = `<button type="button" class="linkBtn" id="dpDecMod">Modifier les années sélectionnées</button>` + (later ? `<div class="muted" style="margin-top:2px">Nouveau choix appliqué demain.</div>` : "");
+  $("dpDec").innerHTML = `<button type="button" class="linkBtn" id="dpDecMod">Modifier décennies\u00a0: ${decCur() === "C" ? "2000" : "1990"} → aujourd'hui</button>` + (later ? `<div class="muted" style="margin-top:2px">Nouveau choix appliqué demain.</div>` : "");
   $("dpDecMod").onclick = decOpen;
   if (lsGet("ts_dec", null) === null && !$("dailyPage").classList.contains("hide")) decOpen();
 }
@@ -3194,30 +3246,75 @@ function dpRender(){
 function decOpen(){
   let m = $("decModal"); if (!m) { m = document.createElement("div"); m.id = "decModal"; document.body.appendChild(m); }
   const key = todayKey(), sv = lsGet("ts_daily", null), started = !!(sv && sv.key === key && sv.start);
-  let sel = decCur();
-  m.innerHTML = `<div class="card qmBox"><h2>Tes décennies</h2><p class="muted">Les 5 fiches du jour comprendront des footballeurs des années suivantes\u00a0:</p>
-    <div class="decOpts">${Object.keys(DEC_SETS).map(k => `<button type="button" data-k="${k}">${DEC_LBL[k]}</button>`).join("")}</div>
+  const opts = DEC_CHOICES;
+  let sel = decCur(); if (!opts.includes(sel)) sel = "A";
+  m.innerHTML = `<div class="card qmBox"><h2>Tes décennies</h2><p class="muted oneLine">Les 5 fiches du jour comprendront des footballeurs\u00a0:</p>
+    <div class="decOpts">${opts.map(k => `<button type="button" data-k="${k}">${DEC_LBL[k]}</button>`).join("")}</div>
     <p class="muted" style="margin:12px 0 10px;font-size:12px">${started ? "Partie du jour déjà lancée\u00a0: ton choix s'appliquera demain." : "Modifiable à tout moment."}</p>
     <button class="primary" type="button" id="decOk">Valider</button></div>`;
   const paint = () => m.querySelectorAll(".decOpts button").forEach(b => b.classList.toggle("on", b.dataset.k === sel));
   m.querySelectorAll(".decOpts button").forEach(b => b.onclick = () => { sel = b.dataset.k; paint(); });
   paint();
   $("decOk").onclick = () => { lsSet("ts_dec", sel); m.classList.add("hide"); dpRender(); };
-  m.classList.remove("hide");
+  m.classList.remove("hide"); fitLines(m);
 }
 $("dpRank").onclick = () => openRank((el, q) => showRank(el, q));
 $("dpWeek").onclick = () => openRank((el, q) => showWeekRank(el, q));
 /* Entraînement des 5 fiches : niveau et époque au choix, sans classement */
 let DT_SEL = normSel(lsGet("ts_dt_sel", null));
-const dtPool = sel => PLAYERS.map((p,i)=>[p,i]).filter(([p]) => (!sel.lv.length || sel.lv.includes(p.d)) && (!sel.era.length || sel.era.includes(p.e))).map(([,i])=>i);
+/* Club (30/11, idée de Maxime) : prêts et équipes réserves (B, C, II, 2, Castilla) comptent pour le club ; plusieurs clubs = joueurs passés par l'un d'eux */
+const CLUB_RES = / (B|C|II|2)$| Castilla$/, CLUB_ALIAS = { "Barcelona": "FC Barcelone" };
+let CLUB_IDX = null;
+function clubIndex(){
+  if (CLUB_IDX) return CLUB_IDX;
+  const noLoan = n => n.replace(/ \(prêt\)$/, ""), raw = new Set();
+  PLAYERS.forEach(p => p.r.forEach(x => raw.add(noLoan(x[1]))));
+  const main = [...raw].filter(n => !CLUB_RES.test(n)), mainSet = new Set(main), map = {};
+  raw.forEach(n => {
+    let b = n;
+    if (!mainSet.has(n)) {
+      b = CLUB_ALIAS[n.replace(CLUB_RES, "")] || n.replace(CLUB_RES, "");
+      if (!mainSet.has(b)) { const w = b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), re = new RegExp("(^|\\s)" + w + "($|\\s)"), c = main.filter(m => re.test(m)); if (c.length === 1) b = c[0]; }
+    }
+    map[n] = b;
+  });
+  const byPlayer = PLAYERS.map(p => new Set(p.r.map(x => map[noLoan(x[1])]))), count = {};
+  byPlayer.forEach(st => st.forEach(c => { count[c] = (count[c] || 0) + 1; }));
+  return CLUB_IDX = { names: Object.keys(count).sort((a, b) => a.localeCompare(b, "fr")), byPlayer, count };
+}
+const dtPool = sel => { const ci = (sel.club || []).length ? clubIndex() : null;
+  return PLAYERS.map((p,i)=>[p,i]).filter(([p,i]) => (!sel.lv.length || sel.lv.includes(p.d)) && (!sel.era.length || sel.era.includes(p.e)) && (!ci || sel.club.some(c => ci.byPlayer[i].has(c)))).map(([,i])=>i); };
 function dtRender(){
   paintSel("dtLv", DT_SEL.lv, "tous"); paintSel("dtEra", DT_SEL.era, "toutes");
+  $("dtClubs").innerHTML = DT_SEL.club.map((c, k) => `<span class="dtChip">${esc(c)}<button type="button" data-k="${k}" aria-label="Retirer">×</button></span>`).join("");
+  $("dtClubs").querySelectorAll("button").forEach(b => b.onclick = () => { DT_SEL.club.splice(+b.dataset.k, 1); lsSet("ts_dt_sel", DT_SEL); dtRender(); });
+  $("dtClubIn").classList.toggle("hide", DT_SEL.club.length >= 3);
+  $("dtClubIn").placeholder = DT_SEL.club.length ? "Ajouter un club" : "Rechercher un club";
   const n = dtPool(DT_SEL).length;
   $("dtCount").textContent = `${n} joueur${n>1?"s":""} possible${n>1?"s":""}`;
   $("dtGo").disabled = n < 5; $("dtGo").textContent = n < 5 ? "Pas assez de joueurs pour ce choix" : "Commencer l'entraînement";
 }
 document.querySelectorAll("#dtLv button").forEach(b => b.onclick = () => { DT_SEL.lv = toggleSel(DT_SEL.lv, b.dataset.v, "tous", 3); lsSet("ts_dt_sel", DT_SEL); dtRender(); });
 document.querySelectorAll("#dtEra button").forEach(b => b.onclick = () => { DT_SEL.era = toggleSel(DT_SEL.era, b.dataset.v, "toutes", 4); lsSet("ts_dt_sel", DT_SEL); dtRender(); });
+(() => {
+  const inp = $("dtClubIn"), sug = $("dtClubSug");
+  const fold = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const show = () => {
+    const q = fold(inp.value.trim()); if (!q) { sug.classList.add("hide"); return; }
+    const ci = clubIndex(), words = q.split(/\s+/);
+    const hits = ci.names.filter(n => !DT_SEL.club.includes(n) && words.every(w => fold(n).includes(w)))
+      .map(n => ({ n, st: fold(n).split(/[\s-]+/).some(w => w.startsWith(words[0])) ? 0 : 1 }))
+      .sort((a, b) => a.st - b.st || ci.count[b.n] - ci.count[a.n]).slice(0, 8);
+    sug.innerHTML = hits.length ? hits.map(h => `<button type="button" data-n="${esc(h.n)}">${esc(h.n)}<span>${ci.count[h.n]} joueur${ci.count[h.n] > 1 ? "s" : ""}</span></button>`).join("") : `<div class="none">Aucun club trouvé</div>`;
+    sug.classList.remove("hide");
+    sug.querySelectorAll("button").forEach(b => b.onpointerdown = e => { e.preventDefault();
+      DT_SEL.club.push(b.dataset.n); lsSet("ts_dt_sel", DT_SEL); inp.value = ""; sug.classList.add("hide"); dtRender(); });
+  };
+  inp.oninput = show;
+  inp.onfocus = () => { show(); setTimeout(() => inp.scrollIntoView({ block: "start", behavior: "smooth" }), 350); };
+  inp.onblur = () => setTimeout(() => sug.classList.add("hide"), 150);
+  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const b = sug.querySelector("button"); if (b) b.onpointerdown(e); } };
+})();
 function dtPick(sel){
   const all = dtPool(sel), shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   if (!sel.lv.length) {   // tous niveaux : même composition que la partie du jour (2 faciles, 2 moyens, 1 difficile) si possible
@@ -3539,7 +3636,7 @@ $("shareImgRetry").onclick = trySharePng;
 $("shareImgClose").onclick = () => $("shareOverlay").classList.add("hide");
 
 /* Lien d'invitation aux 5 fiches du jour (?jour) : ouvre directement la page du jeu */
-if (/[?&]jour\b/.test(location.search)) { show("dailyPage"); dpRender(); }
+if (/[?&]jour\b/.test(location.search)) { show("dailyPage"); dpRender(); fitLines(); }
 /* Première ouverture du site sur ce navigateur : pseudo + code proposés tout de suite (« Plus tard » possible : reproposé à la prochaine visite).
    Pas sur un lien de défi : le pseudo y est demandé en appuyant sur « Commencer ». */
 (function(){
