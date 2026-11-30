@@ -2936,7 +2936,14 @@ async function showWeekRank(el, quiet){
   let body = rows.slice(0, GP.lim).map(line).join("");
   if (mi >= GP.lim) body += (mi > GP.lim ? `<tr><td colspan="5" class="muted">…</td></tr>` : "") + line(rows[mi], mi);
   const [y,m,d] = wk.split("-");
-  const vainq = last && last.length ? `<div class="small" style="margin-top:8px;text-align:center">Vainqueur de la semaine dernière<br><strong>${esc(last[0].pseudo)}</strong> · ${last[0].points}&nbsp;pts</div>` : "";
+  /* Podium de la semaine dernière (1er au centre, 2e à gauche, 3e à droite) à la place du seul vainqueur (30/11, demande de Maxime) */
+  const podCol = (r, k) => { if (!r) return `<div style="width:32%"></div>`;
+    const hh = [24, 18, 15][k], cc = ["#f2c94c", "#d7dde3", "#d9945b"][k];
+    return `<div style="width:32%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0">
+      <div style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:11px;margin-bottom:2px">${esc(r.pseudo)}</div>
+      <div style="width:100%;height:${hh}px;background:${cc};border-radius:3px 3px 0 0;color:#05180b;font-weight:700;font-size:9.5px;line-height:1;display:flex;align-items:flex-start;justify-content:center;padding-top:3px;white-space:nowrap">${r.points}&nbsp;pts</div></div>`; };   /* points dans les marches (30/11) */
+  const vainq = last && last.length ? `<div class="muted" style="margin-top:10px;text-align:center;font-size:11px">Podium de la semaine dernière</div>
+    <div style="display:flex;justify-content:center;align-items:flex-end;gap:4px;max-width:220px;margin:4px auto 14px;border-bottom:2px solid rgba(255,255,255,.25)">${podCol(last[1], 1)}${podCol(last[0], 0)}${podCol(last[2], 2)}</div>` : "";
   el.innerHTML = H3 + GP.bar + `
     <div class="me-line">${!rows.length ? (GP.g ? "Personne du groupe n'a encore joué cette semaine." : "Personne n'a encore joué cette semaine.") : mi >= 0 ? `Tu es ${rangTxt(mi+1)} sur ${rows.length} joueur${rows.length>1?"s":""}` : `${rows.length} joueur${rows.length>1?"s":""} classé${rows.length>1?"s":""}`}</div>
     ${rows.length ? `<table>${body}</table>` : ""}
