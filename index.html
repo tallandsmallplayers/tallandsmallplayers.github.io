@@ -373,10 +373,13 @@ body:not(.home-bg) .playcount{display:none}
   #home .rulescard .rules-more{font-size:12px;line-height:1.35;margin-top:6px}
   #home .rulescard .rules-more h3{font-size:14px;margin:8px 0 1px}
 
-#home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl,#dtCount{text-align:center}
+#home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl{text-align:center}
+#dtCount{font-family:inherit;font-size:13px;font-weight:400;margin-left:8px}
+#dtBox .lbl{font-size:13px}
+#dtGo{margin-top:12px}
 .oneLine{white-space:nowrap;overflow:hidden}
 #dtBox .levels button{padding-top:3px;padding-bottom:3px}
-#dtGo{padding-top:5px;padding-bottom:5px}
+#dtGo,#dpInvite{padding-top:5px;padding-bottom:5px}
 #dtClubBox{position:relative}
 #dtClubIn{width:100%;box-sizing:border-box;padding:6px 10px;font-size:15px}
 #dtClubSug{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:#0c2213;border:1px solid var(--line);border-radius:8px;max-height:216px;overflow:auto}
@@ -389,7 +392,9 @@ body:not(.home-bg) .playcount{display:none}
 .dtChip{display:inline-flex;align-items:center;background:#fff;color:#123d1c;border-radius:14px;padding:2px 2px 2px 10px;font-size:13px;font-weight:600}
 .dtChip button{background:none;border:0;color:#123d1c;padding:0 7px;font-size:16px;line-height:1}
 .dpSum{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}.dpDots{display:inline-flex;gap:6px}.dpDot{width:14px;height:14px;border-radius:50%;display:inline-block}.dpDot.ok{background:#2ecc71}.dpDot.ko{background:#eb5757}
-#dpDesc.played .dpD1{display:none}#dpDesc.played .dpD2{font-size:12px}
+#dpDesc.played .dpD1{display:none}#dpDesc.played .dpD2{font-size:13px}
+#dailyPage>.card>h2.pickTitle{margin-bottom:3px}
+#dpTrain .oneLine{font-size:13px}
 #create label.lbl{font-size:16px;color:var(--text,#f4f7f2);margin:12px 0 6px}#create label.lbl#presetLabel{margin-top:4px}#defiDuree{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}#defiDuree button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal}.pickTitle .ico.ico3{width:27px}
 #codeBox .row{flex-wrap:wrap;gap:8px}#codeBox .row>#sendWa,#codeBox .row>#copyCode{flex:1 1 0;min-width:0;margin:0;text-align:center;white-space:nowrap;font-size:min(16px,3.9vw);padding-left:6px;padding-right:6px;display:flex;align-items:center;justify-content:center}#codeBox #copyMsg{flex-basis:100%;text-align:center}#copyMsg:empty{display:none}
 #home .big .ico4{width:34px}.pickTitle .ico.ico4{width:32px}#home #btnTrio strong .ico3{width:28px}   /* pictos 2 écussons (2 clubs) et 4 personnages (défi), 25/11 */
@@ -528,15 +533,15 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
     <button class="back" data-home>← Accueil</button>
     <div class="card clmPickCard">
       <h2 class="pickTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><text x="12" y="18.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="Inter,Arial">5</text></svg>Les 5 fiches du jour</h2>
-      <p class="small muted" id="dpDesc" style="margin:0 0 10px;text-align:center"><span class="dpD1"></span><span class="dpD2">Une seule partie classée par jour.</span></p>
+      <p class="small muted" id="dpDesc" style="margin:0 0 10px;text-align:center"><span class="dpD1"></span><span class="dpD2" data-fg="dp">Une seule partie classée par jour.</span></p>
       <div id="dpDay"></div>
       <button id="dpInvite" style="width:100%">📲 Envoyer à des amis</button>
       <div class="dpRanks"><button id="dpRank">Classement du jour</button><button id="dpWeek">Classement de la semaine</button></div>
       <div id="dpDec"></div>
     </div>
-    <div class="card clmPickCard" id="dpTrain" style="margin-top:69px">
-      <h3 style="margin:0 0 6px;text-align:center">Entraînement</h3>
-      <p class="small muted oneLine" style="margin:0 0 10px;text-align:center">Ces parties ne comptent pas pour le classement.</p>
+    <div class="card clmPickCard" id="dpTrain" style="margin-top:58px">
+      <h3 style="margin:0 0 3px;text-align:center">Entraînement<span class="muted hide" id="dtCount"></span></h3>
+      <p class="small muted oneLine" data-fg="dp" style="margin:0 0 10px;text-align:center">Ces parties ne comptent pas pour le classement.</p>
       <div id="dtBox">
         <div class="lbl">Niveau</div>
         <div class="levels" id="dtLv"><button data-v="tous">Tous</button><button data-v="facile">Facile</button><button data-v="moyen">Moyen</button><button data-v="difficile">Difficile</button></div>
@@ -544,7 +549,6 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
         <div class="levels" id="dtEra"><button data-v="toutes">Toutes</button><button data-v="90">1990</button><button data-v="00">2000</button><button data-v="10">2010</button><button data-v="20">2020</button></div>
         <div class="lbl" style="margin-top:8px">Club</div>
         <div id="dtClubBox"><div class="dtChips" id="dtClubs"></div><input id="dtClubIn" placeholder="Rechercher un club" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div id="dtClubSug" class="hide"></div></div>
-        <div class="small muted" id="dtCount" style="margin:10px 0"></div>
         <button class="primary" id="dtGo" style="width:100%">Commencer l'entraînement</button>
       </div>
       <div class="small muted" id="dtLock" style="text-align:center">Disponible après la partie du jour.</div>
@@ -3215,11 +3219,15 @@ $("soloPickRank").onclick = () => $("soloRankBtn").onclick();
 $("btnDaily").onclick = () => { show("dailyPage"); dpRender(); fitLines(); };
 /* Sous-titres sur une ligne (30/11, demande de Maxime) : la taille du texte baisse par pas de 0,5 px s'il ne tient pas (11 px au minimum) */
 function fitLines(root){
+  const grp = [...document.querySelectorAll('[data-fg="dp"]')]; grp.forEach(e => { e.style.fontSize = ""; });
   (root || document).querySelectorAll(".oneLine").forEach(el => {
     if (!el.clientWidth) return;
     el.style.fontSize = ""; let fs = parseFloat(getComputedStyle(el).fontSize);
     while (el.scrollWidth > el.clientWidth && fs > 11) { fs -= 0.5; el.style.fontSize = fs + "px"; }
   });
+  /* « Une seule partie classée par jour. » et « Ces parties ne comptent pas pour le classement. » : même taille (30/11, demande de Maxime) */
+  const vis = grp.filter(e => e.getClientRects().length);
+  if (vis.length > 1) { const m = Math.min(...vis.map(e => parseFloat(getComputedStyle(e).fontSize))); vis.forEach(e => { e.style.fontSize = m + "px"; }); }
 }
 window.addEventListener("resize", () => fitLines());
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitLines());
@@ -3235,7 +3243,7 @@ function dpRender(){
     $("dpGo").onclick = dailyGo;
     $("dpInvite").style.margin = "8px 0 0"; $("dpInvite").classList.remove("primary"); $("dpDesc").classList.remove("played");
   }
-  $("dtBox").classList.toggle("hide", !done); $("dtLock").classList.toggle("hide", done);
+  $("dtBox").classList.toggle("hide", !done); $("dtLock").classList.toggle("hide", done); $("dtCount").classList.toggle("hide", !done);
   if (done) dtRender();
   const later = !!cur && decFor(key) !== decCur();
   $("dpDec").innerHTML = `<button type="button" class="linkBtn" id="dpDecMod">Modifier décennies\u00a0: ${decCur() === "C" ? "2000" : "1990"} → aujourd'hui</button>` + (later ? `<div class="muted" style="margin-top:2px">Nouveau choix appliqué demain.</div>` : "");
