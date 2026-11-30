@@ -2202,7 +2202,21 @@ async function sbDefiSend(row){
   const r = await fetch(SB_URL + "/defi_scores", { method: "POST",
     headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify({ ...row, ptoken: myToken() || null }) });
+  if (r.status === 409 && (await scoreRefused(r)) === "pseudo") throw new Error("envoi 409 pseudo");
   if (r.status !== 201 && r.status !== 409) { await scoreRefused(r); throw new Error("envoi " + r.status); }
+}
+/* Résultat de défi non enregistré (pseudo refusé, réseau) : gardé sur le téléphone pour être renvoyé sans rejouer (30/11, choix de Maxime) */
+const pendGet = () => lsGet("ts_defi_pend", {}) || {};
+function pendSet(tok, row){ const P = pendGet(); if (row) P[tok] = row; else delete P[tok]; lsSet("ts_defi_pend", P); }
+function defiResend(el, d){
+  const go = async () => {
+    const row = pendGet()[d.tok]; if (!row) return;
+    row.pseudo = myPseudo() || row.pseudo;
+    const b = el.querySelector(".pendBtn"); if (b) { b.disabled = true; b.textContent = "Envoi…"; }
+    try { await sbDefiSend(row); pendSet(d.tok, null); } catch(e){}
+    showDefiRank(el, d, { pseudo: row.pseudo, ms: row.ms, won: row.won });
+  };
+  if (!hasId()) askId(go); else go();
 }
 async function sbDefiRows(tok){
   const r = await fetch(SB_URL + "/defi_ranking?defi=eq." + encodeURIComponent(tok) + "&select=pseudo,won,essai,ms,createur,created_at,rates&order=created_at.asc&limit=500", { headers: { apikey: SB_KEY } });
@@ -2222,7 +2236,8 @@ async function showDefiRank(el, d, mine){
   rows.forEach(r => { r.off = !r.createur && (!fin || Date.parse(r.created_at) <= fin); });
   const cls = r => r.won && r.off ? 0 : r.won ? 1 : 2;
   rows.sort((a,b) => cls(a) - cls(b) || (cls(a) < 2 ? (a.essai || 1) - (b.essai || 1) || a.ms - b.ms : 0));   // 1er essai devant 2e essai, puis le plus rapide
-  if (!rows.length && !mine) { el.classList.add("hide"); return; }
+  const pend = el.classList.contains("mdRank") ? null : pendGet()[d.tok];
+  if (!rows.length && !mine && !pend) { el.classList.add("hide"); return; }
   el.classList.remove("hide");
   const winners = rows.filter(r => cls(r) === 0);
   const mi = mine ? rows.findIndex(r => r.pseudo === mine.pseudo && r.ms === mine.ms && r.won === mine.won) : -1;
@@ -2259,6 +2274,10 @@ async function showDefiRank(el, d, mine){
     ${rows.length ? `<table>${body}</table>` : ""}
     ${el.classList.contains("mdRank") && fin && Date.now() > fin ? "" : `<div class="small muted" style="margin-top:6px">${note}</div>`}
     ${waRes || el.id !== "rankBox" ? `<div class="row" style="margin-top:10px">${waRes}${el.id === "rankBox" ? "" : `<button class="btnFin" id="${el.id}Refresh">Actualiser</button>`}</div>` : ""}`;   /* boutons fins, sur une ligne ; Défis en cours : « Délai officiel terminé » retiré, doublon de « Terminé à » (30/11) */
+  if (pend) {
+    el.querySelector("h3").insertAdjacentHTML("afterend", `<div class="msg bad small" style="margin:4px 0 8px">Ton résultat n'a pas été enregistré.</div><div class="row" style="margin:0 0 8px"><button class="primary btnFin pendBtn" type="button">Renvoyer mon résultat</button></div>`);
+    el.querySelector(".pendBtn").onclick = () => defiResend(el, d);
+  }
   if ($(el.id + "Refresh")) $(el.id + "Refresh").onclick = () => showDefiRank(el, d, mine);
   if ($(el.id + "ResImg")) $(el.id + "ResImg").onclick = () => shareCanvas(drawDefiResult(DEFI_RES), "tallsmall-defi.png", "Résultat du défi TALL&small players");
   if (el.id === "rankBox" && $("rankBoxResImg")) $("shareImg").classList.add("hide");   /* délai terminé : « Partager le résultat » remplace « Partager mon score à des amis » (doublon, 30/11) */
@@ -2342,7 +2361,9 @@ function endDefi(won){
   defiClearCur();
   const box = $("rankBox"); box.classList.remove("hide");
   box.innerHTML = `<h3>Classement du Défi entre amis</h3><div class="small muted">Envoi de ton résultat…</div>`;
-  sbDefiSend({ defi: DEFI.tok, device: deviceId(), pseudo: ps, won, essai: won ? essai : 0, ms: mine.ms, createur: !!createur, rates: G.tries.length ? G.tries.map(t => t.slice(0, 40)).join(", ").slice(0, 120) : null })
+  const dRow = { defi: DEFI.tok, device: deviceId(), pseudo: ps, won, essai: won ? essai : 0, ms: mine.ms, createur: !!createur, rates: G.tries.length ? G.tries.map(t => t.slice(0, 40)).join(", ").slice(0, 120) : null }, dTok = DEFI.tok;
+  pendSet(dTok, dRow);
+  sbDefiSend(dRow).then(() => pendSet(dTok, null))
     .catch(() => {}).finally(() => showDefiRank(box, DEFI, mine));
 }
 $("shareCopy").onclick = async () => {
