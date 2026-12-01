@@ -379,6 +379,11 @@ body:not(.home-bg) .playcount{display:none}
 #myDefis{margin-top:14px;padding-top:12px;padding-bottom:6px}
 #myDefis h3{margin:0 0 4px;text-align:center}
 .mdItem+.mdItem{border-top:1px solid var(--line)}
+/* liste défilante (01/12) et petite croix pour retirer un défi */
+#myDefis .mdList{max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mdRow{display:flex;align-items:center;gap:6px}
+.mdRow .mdHead{flex:1;min-width:0}
+.mdX{flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:22px;line-height:28px;text-align:center}
 .mdHead{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;background:none;border:0;border-radius:0;padding:9px 2px;text-align:left;color:var(--text)}
 .mdT{font-weight:600;font-size:15px}
 .mdS{font-size:13px}
@@ -2141,8 +2146,8 @@ $("genCode").onclick = async () => {
     const keyNow = $("preset").value + "|" + durTxt;
     const sendIt = link => shareInvite(defiInviteCard(durTxt), "tallsmall-defi.png", "Essaye de trouver ce footballeur !\n" + link);
     if (window._lastDefi && window._lastDefi.key === keyNow && Date.now() - window._lastDefi.at < 600000) { sendIt(window._lastDefi.link); return; }
-    if (hasId() && MYDEFIS.filter(m => m.role === "cree" && Date.now()/1000 < m.end).length >= MYD_MAX)
-      throw "Tu as déjà 2 défis en cours. Attends la fin de l'un d'eux pour en lancer un autre.";
+    if (hasId() && MYDEFIS.filter(m => m.role === "cree" && Date.now()/1000 < m.end).length >= MYD_MAX)   // les défis supprimés par la croix ne comptent plus (01/12)
+      throw `Tu as déjà ${MYD_MAX} défis en cours. Supprime-en un avec la croix ou attends la fin de l'un d'eux.`;
     const ch = readChallenge();
     const t = Math.floor(Date.now()/1000);
     const v = $("preset").value;
@@ -2160,7 +2165,7 @@ $("genCode").onclick = async () => {
     { const dur = (($("defiDuree").querySelector("button.on") || {}).textContent || "1 h").trim();   /* image d'invitation au défi (26/11) */
       $("sendWa").onclick = e => { e.preventDefault(); shareInvite(defiInviteCard(dur), "tallsmall-defi.png", "Essaye de trouver ce footballeur !\n" + link); }; }
     window._lastDefi = { key: keyNow, link, at: Date.now() };
-    if (hasId()) { try { MYDEFIS.unshift({ d: readDefi(tok), role: "cree", creator: myPseudo(), end: t + l }); renderMyDefis(); } catch(e){} }
+    if (hasId()) { try { const nd = { d: readDefi(tok), role: "cree", creator: myPseudo(), end: t + l }; MYDEFIS_ALL.unshift(nd); MYDEFIS.unshift(nd); renderMyDefis(); } catch(e){} }
     sendIt(link);   /* si Safari refuse le partage après la création du lien, la fenêtre de l'image propose « Partager » pour un second toucher */
   }
   catch(err){ $("createMsg").textContent = err; }
@@ -2177,12 +2182,15 @@ $("copyCode").onclick = async () => {
 
 /* ---------- Défis en cours (30/11, demande de Maxime) : défis créés et défis joués, liés au pseudo (fonction Supabase my_defis),
    jusqu'à 12 h après la fin du délai ; 2 défis créés en cours au maximum ---------- */
-const MYD_KEEP = 12 * 3600, MYD_MAX = 2;
-let MYDEFIS = [];
+const MYD_KEEP = 12 * 3600, MYD_MAX = 3;   // 3 défis créés en cours au maximum (01/12, demande de Maxime)
+let MYDEFIS = [], MYDEFIS_ALL = [];   // MYDEFIS_ALL : y compris les défis supprimés de la liste par la croix
+/* Défis supprimés de « Mes défis en cours » par la petite croix (01/12, demande de Maxime) : retirés de la liste et de la limite de défis en cours ;
+   les amis qui ont le lien peuvent encore y jouer (choix de Maxime). Mémorisé sur ce téléphone. */
+const mdHidden = () => lsGet("ts_defi_hide", []);
 const hhmmD = sec => { const d = new Date(sec * 1000); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
 async function loadMyDefis(){
   const box = $("myDefis"); if (!box) return;
-  if (!hasId()) { MYDEFIS = []; box.classList.add("hide"); return; }
+  if (!hasId()) { MYDEFIS = []; MYDEFIS_ALL = []; box.classList.add("hide"); return; }
   let list;
   try {
     const r = await fetch(SB_URL + "/rpc/my_defis", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" },
@@ -2199,17 +2207,26 @@ async function loadMyDefis(){
     seen.add(x.tok); out.push({ d, role: x.role, creator: x.creator, end });
   });
   out.sort((a, b) => ((a.end < now) - (b.end < now)) || (a.end < now ? b.end - a.end : a.end - b.end));   // en cours d'abord
-  MYDEFIS = out; renderMyDefis();
+  MYDEFIS_ALL = out;
+  const hid = new Set(mdHidden()); MYDEFIS = out.filter(m => !hid.has(m.d.tok));
+  lsSet("ts_defi_hide", [...hid].filter(t => { try { const d = readDefi(t); return now <= d.t + d.l + MYD_KEEP; } catch(e){ return false; } }));   // on oublie les défis expirés
+  renderMyDefis();
 }
 function renderMyDefis(){
   const box = $("myDefis"), now = Date.now() / 1000;
   if (!MYDEFIS.length) { box.classList.add("hide"); box.innerHTML = ""; return; }
   box.classList.remove("hide");
-  box.innerHTML = `<h3>Défis en cours</h3>` + MYDEFIS.map((m, i) => {
+  box.innerHTML = `<h3>Mes défis en cours</h3><div class="mdList">` + MYDEFIS.map((m, i) => {
     const fini = now > m.end, cree = m.role === "cree";
     const titre = (cree ? "Ton défi" : (m.creator ? "Défi de " + esc(m.creator) : "Défi d'un ami")) + (cree || fini ? " : " + `<span class="mdN">${esc(m.d.player.n)}</span>` : "");
-    return `<div class="mdItem"><button type="button" class="mdHead" data-i="${i}"><span class="mdT">${titre}</span><span class="mdS muted" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end)}</span></button><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
-  }).join("");
+    return `<div class="mdItem"><div class="mdRow"><button type="button" class="mdHead" data-i="${i}"><span class="mdT">${titre}</span><span class="mdS muted" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end)}</span></button><button type="button" class="mdX" data-i="${i}" aria-label="Supprimer ce défi">×</button></div><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
+  }).join("") + `</div>`;
+  box.querySelectorAll(".mdX").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const m = MYDEFIS[+b.dataset.i]; if (!m) return;
+    lsSet("ts_defi_hide", [...new Set([...mdHidden(), m.d.tok])]);
+    MYDEFIS = MYDEFIS.filter(x => x !== m); renderMyDefis();
+  });
   box.querySelectorAll(".mdHead").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, r = $("mdR" + i), open = r.classList.contains("hide");
     box.querySelectorAll(".mdRank").forEach(x => x.classList.add("hide"));
@@ -2272,7 +2289,7 @@ async function showDefiRank(el, d, mine){
   else head = rows.length ? "Personne n'a encore trouvé" + (fin ? " dans le délai" : "") : "Aucun résultat pour l'instant";
   const etat = r => r.createur ? "créateur" : !r.won ? "pas trouvé" : r.off ? fmtDur(r.ms) : fmtDur(r.ms) + " (hors délai)";   /* « 1 min 43 » (26/11) */
   /* réponses ratées : le créateur les voit toujours ; les autres joueurs seulement après la fin du délai, sauf les leurs (30/11, choix de Maxime) */
-  const createurV = lsGet("ts_crees", []).includes(d.tok) || MYDEFIS.some(m => m.role === "cree" && m.d.tok === d.tok);
+  const createurV = lsGet("ts_crees", []).includes(d.tok) || MYDEFIS_ALL.some(m => m.role === "cree" && m.d.tok === d.tok);
   const voitRates = createurV || ((!fin || Date.now() > fin) && (mine || lsGet("ts_defi_joues", []).includes(d.tok)));
   const moi = (myPseudo() || "").trim().toLowerCase();
   const voit = r => !!r.rates && (voitRates || (moi && (r.pseudo || "").trim().toLowerCase() === moi));
@@ -2692,7 +2709,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-01g";
+const BUILD = "2026-12-01i";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
