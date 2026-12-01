@@ -411,7 +411,7 @@ body:not(.home-bg) .playcount{display:none}
 #dpDesc.played .dpD1{display:none}#dpDesc.played .dpD2{font-size:13px}
 #dailyPage>.card>h2.pickTitle{margin-bottom:3px}
 #dpTrain .oneLine{font-size:13px}
-#create label.lbl{font-size:16px;color:var(--text,#f4f7f2);margin:12px 0 6px}#create label.lbl#presetLabel{margin-top:4px}#defiDuree{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}#defiDuree button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal}.pickTitle .ico.ico3{width:27px}
+#create label.lbl{font-size:16px;color:var(--text,#f4f7f2);margin:12px 0 6px}#create label.lbl#presetLabel{margin-top:4px}#defiDuree{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}#defiDuree button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal}/* « Lien valable » et 3 durées sur une ligne, boutons plus fins (01/12, demande de Maxime ; 5 min retiré) */#create .dureeRow{display:flex;align-items:center;gap:10px;margin:12px 0 0}#create .dureeRow label.lbl{margin:0;white-space:nowrap;flex:0 0 auto}#create .dureeRow #defiDuree{flex:1;min-width:0}#create .dureeRow #defiDuree button{padding:4px 2px}/* écran de création resserré (01/12, demande de Maxime) : sous-titre plus près du titre, champ et bouton plus fins */#create .pickTitle{margin-bottom:4px}#create #presetSearch{padding-top:6px;padding-bottom:6px}#create #genCode{padding-top:6px;padding-bottom:6px}body.typingC #create #presetSearch,body.typingC #create #genCode{padding-top:6px;padding-bottom:6px}.pickTitle .ico.ico3{width:27px}
 #codeBox .row{flex-wrap:wrap;gap:8px}#codeBox .row>#sendWa,#codeBox .row>#copyCode{flex:1 1 0;min-width:0;margin:0;text-align:center;white-space:nowrap;font-size:min(16px,3.9vw);padding-left:6px;padding-right:6px;display:flex;align-items:center;justify-content:center}#codeBox #copyMsg{flex-basis:100%;text-align:center}#copyMsg:empty{display:none}
 #home .big .ico4{width:34px}.pickTitle .ico.ico4{width:32px}#home #btnTrio strong .ico3{width:28px}   /* pictos 2 écussons (2 clubs) et 4 personnages (défi), 25/11 */
 body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* accueil : tout descendu de 10 mm, icône de partage de 5 mm (25/11) */
@@ -713,8 +713,8 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <input id="presetSearch" placeholder="Ex. : Zidane" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <div id="presetHits"></div>
       <select id="preset" hidden style="display:none"><option value="">— Choisis un joueur —</option></select>
-      <label class="lbl">Lien valable</label>
-      <div class="levels" id="defiDuree"><button type="button" data-v="300">5 min</button><button type="button" data-v="900">15 min</button><button type="button" data-v="3600" class="on">1 h</button><button type="button" data-v="10800">3 h</button></div>
+      <div class="dureeRow"><label class="lbl">Lien valable</label>
+      <div class="levels" id="defiDuree"><button type="button" data-v="900">15 min</button><button type="button" data-v="3600" class="on">1 h</button><button type="button" data-v="10800">3 h</button></div></div>
       <div class="msg bad" id="createMsg"></div>
       <button class="primary" id="genCode" style="width:100%;margin-top:12px">Envoyer le défi</button>
       <button id="testCode" class="hide" style="width:100%;margin-top:10px">Tester le défi</button>
@@ -2144,7 +2144,9 @@ $("genCode").onclick = async () => {
        même joueur et même durée dans les 10 minutes : le lien déjà créé est réutilisé */
     const durTxt = (($("defiDuree").querySelector("button.on") || {}).textContent || "1 h").trim();
     const keyNow = $("preset").value + "|" + durTxt;
-    const sendIt = link => shareInvite(defiInviteCard(durTxt), "tallsmall-defi.png", "Essaye de trouver ce footballeur !\n" + link);
+    /* après l'envoi, la fiche du joueur est retirée pour laisser voir « Mes défis en cours » (01/12, demande de Maxime) */
+    const sendIt = link => { const r = shareInvite(defiInviteCard(durTxt), "tallsmall-defi.png", "Essaye de trouver ce footballeur !\n" + link);
+      $("presetSearch").value = ""; $("presetSearch").oninput(); $("createMsg").textContent = ""; return r; };
     if (window._lastDefi && window._lastDefi.key === keyNow && Date.now() - window._lastDefi.at < 600000) { sendIt(window._lastDefi.link); return; }
     if (hasId() && MYDEFIS.filter(m => m.role === "cree" && Date.now()/1000 < m.end).length >= MYD_MAX)   // les défis supprimés par la croix ne comptent plus (01/12)
       throw `Tu as déjà ${MYD_MAX} défis en cours. Supprime-en un avec la croix ou attends la fin de l'un d'eux.`;
@@ -2709,7 +2711,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-01i";
+const BUILD = "2026-12-01l";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
