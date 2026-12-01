@@ -2003,6 +2003,8 @@ function soloEnd(){
   SESSION.key = todayKey();
   lsSet("ts_solo_last", { key: SESSION.key, found: f, played: n });
   if (!SESSION.ranked) { $("resultText").textContent += " Entraînement : partie non classée."; SESSION.sent = true; showSoloRank($("rankBox"), false, true); return; }
+  const db = lsGet("ts_solo_day", null);   /* meilleur score classé du jour, affiché sur l'accueil (01/12) */
+  if (!db || db.key !== SESSION.key || SESSION.total > db.points) lsSet("ts_solo_day", { key: SESSION.key, points: SESSION.total, found: f, played: n });
   const best = lsGet("ts_solo_best5", null);
   if (!best || SESSION.total > best.points) lsSet("ts_solo_best5", { key: SESSION.key, points: SESSION.total });
   showSoloRank($("rankBox"));
@@ -2507,7 +2509,8 @@ function clmGame(combo){ return clmDay().games[combo] || null; }
 function clmRankedDone(){ return Object.values(clmDay().games).some(g => g.done); }
 function clmSaved(){ const d = clmDay(); return d.last ? Object.assign({ key: d.key, combo: d.last }, d.games[d.last]) : null; }
 function clmSub(){
-  const s = clmSaved();
+  const s = clmSaved(), db = lsGet("ts_clm_day", null);
+  if (db && db.key === todayKey()) { $("clmSub").innerHTML = `Mon score du jour :<br>${db.found}/${db.seen}`; return; }   /* 01/12, demande de Maxime */
   $("clmSub").innerHTML = s && s.done
     ? `Dernière partie : ${s.found}${s.seen ? "/" + s.seen : ""} trouvé${s.found>1?"s":""}`
       + (s.res && s.res.length ? `<span class="sq">${s.res.map(x => x ? "🟢" : "🔴").join("")}</span>` : "")
@@ -2603,6 +2606,8 @@ function clmAnswer(v){
 function clmEnd(quit){
   CLM.over = true; clearInterval(window._clmTick);
   CLM.seen = Math.max(0, CLM.seen - 1);   // la fiche en cours au coup de sifflet ne compte pas
+  if (!quit && CLM.ranked) { const db = lsGet("ts_clm_day", null), f = CLM.found, n = CLM.seen;   /* meilleur score du jour, affiché sur l'accueil (01/12) */
+    if (!db || db.key !== CLM.key || f > db.found || (f === db.found && n < db.seen)) lsSet("ts_clm_day", { key: CLM.key, found: f, seen: n }); }
   clmPersist(true); clmSub();
   if (quit) return;
   G.over = true; renderCareer();
@@ -2724,7 +2729,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-01r";
+const BUILD = "2026-12-01s";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3326,6 +3331,8 @@ function trioEnd(){
   TRIO.key = todayKey();
   lsSet("ts_trio_last", { key: TRIO.key, found: f, played: n });
   if (TRIO.lv.length) { TRIO.sent = true; showTrioRank($("trioRankBox"), false, true); return; }
+  const db = lsGet("ts_trio_day", null);   /* meilleur score classé du jour, affiché sur l'accueil (01/12, demande de Maxime) */
+  if (!db || db.key !== TRIO.key || f > db.found || (f === db.found && n < db.played)) lsSet("ts_trio_day", { key: TRIO.key, found: f, played: n });
   const best = lsGet("ts_trio_best3", null);
   if (!best || TRIO.total > best.points) lsSet("ts_trio_best3", { key: TRIO.key, points: TRIO.total });
   showTrioRank($("trioRankBox"));
@@ -3415,8 +3422,12 @@ function rankBtns(){
   const c = clmSaved(); $("clmRankBtn").classList.toggle("hide", !(c && c.done));
   $("soloRankBtn").classList.toggle("hide", !lsGet("ts_solo_best5", null));
   $("trioRankBtn").classList.toggle("hide", !lsGet("ts_trio_best3", null));
-  lastSub("trioSub", "ts_trio_last", "2 minutes pour trouver le maximum de joueurs");
-  lastSub("soloSub", "ts_solo_last", "4 minutes pour marquer le plus de points");
+  { const d = lsGet("ts_trio_day", null);   /* « Mon score du jour » : meilleure partie classée du jour (01/12) */
+    if (d && d.key === todayKey()) $("trioSub").innerHTML = `Mon score du jour :<br>${d.found}/${d.played}`;
+    else lastSub("trioSub", "ts_trio_last", "2 minutes pour trouver le maximum de joueurs"); }
+  { const d = lsGet("ts_solo_day", null);
+    if (d && d.key === todayKey()) $("soloSub").innerHTML = `Mon score du jour :<br>${d.points} point${d.points>1?"s":""}`;
+    else lastSub("soloSub", "ts_solo_last", "4 minutes pour marquer le plus de points"); }
 }
 function lastSub(id, k, def){
   const s = lsGet(k, null);
