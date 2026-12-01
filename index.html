@@ -1670,8 +1670,7 @@ function baseUrl(){ return PUBLIC_URL || (location.origin + location.pathname); 
 $("shareGame").onclick = async () => {   /* partage du jeu entier (24/11) ; sur la page des classements : image du classement affiché (29/11) */
   if (!$("rankView").classList.contains("hide")) { shareRankImage(); return; }
   const url = baseUrl(), txt = "Retrouve le footballeur à partir de sa carrière\u00a0!";   /* texte dicté par Maxime (24/11) */
-  if (navigator.share) { try { await navigator.share({ text: txt + "\n", url }); return; } catch(e){ if (e && e.name === "AbortError") return; } }
-  window.open("https://wa.me/?text=" + encodeURIComponent(txt + "\n" + url), "_blank", "noopener");
+  shareInvite(gameInviteCard(), "tallsmall-jeu.png", url);   /* lien seul : la phrase figure déjà sur l'image (01/12) */ void txt;   /* image d'invitation, comme le défi entre amis (01/12, demande de Maxime) */
 };
 function defiLink(tok){ const c = (lsGet("ts_shorts", {}) || {})[tok]; return baseUrl() + "?d=" + (c || tok); }
 /* Liens courts : le défi est enregistré dans Supabase sous un code de 7 caractères */
@@ -2725,7 +2724,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-01q";
+const BUILD = "2026-12-01r";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3694,9 +3693,21 @@ function drawInviteCard(d){
   } else { x.fillStyle = "#ffffff"; x.fillText(d.title, W/2, 500); }
   if (d.date) { x.fillStyle = "#cfdcd2"; x.font = "500 34px Barlow, Arial, sans-serif"; x.fillText(d.date, W/2, 548); }   /* date, comme l'image de score (30/11) */
   x.fillStyle = "#cfdcd2"; x.font = "500 44px Barlow, Arial, sans-serif"; x.fillText(d.kicker, W/2, d.kickerY || 640);
+  if (d.shirt) {   /* maillot à la place du point d'interrogation (01/12, demande de Maxime) */
+    const cx = W/2, cy = d.shirtY || 790, k = 1;
+    x.save(); x.translate(cx, cy);
+    x.beginPath(); x.moveTo(-48,-150); x.lineTo(-112,-136); x.lineTo(-196,-66); x.lineTo(-150,-8); x.lineTo(-112,-42);
+    x.lineTo(-112,160); x.quadraticCurveTo(0,172,112,160); x.lineTo(112,-42); x.lineTo(150,-8); x.lineTo(196,-66); x.lineTo(112,-136); x.lineTo(48,-150);
+    x.quadraticCurveTo(0,-96,-48,-150); x.closePath();
+    x.lineJoin = "round"; x.lineWidth = 7; x.strokeStyle = "#f2c94c"; x.stroke();
+    x.beginPath(); x.moveTo(-48,-150); x.quadraticCurveTo(0,-96,48,-150); x.lineWidth = 7; x.stroke();
+    if (d.shirtNum) { x.fillStyle = "#f2c94c"; x.font = "700 170px 'Barlow Condensed', Arial, sans-serif"; x.textAlign = "center"; x.fillText(d.shirtNum, 0, 95); }
+    x.restore();
+  } else {
   let fs = d.bigSize || 120; x.font = `700 ${fs}px 'Barlow Condensed', Arial, sans-serif`;
   while (x.measureText(d.big).width > W - 300 && fs > 56) { fs -= 4; x.font = `700 ${fs}px 'Barlow Condensed', Arial, sans-serif`; }
   x.fillStyle = "#ffffff"; x.fillText(d.big, W/2, d.bigY || 790);
+  }
   if (d.sub) { x.fillStyle = "#cfdcd2"; x.font = "500 40px Barlow, Arial, sans-serif"; x.fillText(d.sub, W/2, d.subY || 900); }
   if (d.sub2) { x.fillStyle = "#cfdcd2"; x.font = "500 40px Barlow, Arial, sans-serif"; x.fillText(d.sub2, W/2, (d.subY || 900) + 60); }
   x.fillStyle = "#f2c94c"; x.font = "600 46px Barlow, Arial, sans-serif"; x.fillText(d.cta, W/2, 1250);
@@ -3719,6 +3730,10 @@ function groupInviteCard(name){
 function dailyInviteCard(){
   return drawInviteCard({ icon: "btnDaily", title: "Les 5 fiches du jour", date: fmtDate(todayKey()).replace(/\s\d{2,4}$/, ""),
     kicker: "5 footballeurs à retrouver", kickerY: 680, big: "?", bigSize: 250, bigY: 930, cta: "À toi de jouer\u00a0!" });
+}
+function gameInviteCard(){
+  return drawInviteCard({ title: "Retrouve le footballeur", kicker: "à partir de sa carrière", kickerY: 580, shirt: true, shirtNum: "?", shirtY: 780,
+    sub: "4 jeux pour jouer seul ou entre amis", subY: 1045, cta: "Clique sur le lien pour jouer" });
 }
 function defiInviteCard(dur){
   return drawInviteCard({ icon: "btnCreate", title: "Défi entre amis", kicker: "J'ai un joueur à te faire deviner", big: "?", bigSize: 250, bigY: 880,
