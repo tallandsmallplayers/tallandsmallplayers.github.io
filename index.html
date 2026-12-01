@@ -2781,7 +2781,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-01u";
+const BUILD = "2026-12-01v";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -2794,7 +2794,10 @@ function goFresh(nb, jour){
   const o = document.createElement("div"); o.id = "updMsg";
   o.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.72);color:#fff;font-size:18px;font-weight:600;text-align:center";
   o.textContent = "Nouvelle version du jeu, mise à jour\u2026"; document.body.appendChild(o);
-  setTimeout(() => location.replace(location.pathname + (jour ? "?jour&v=" : "?v=") + encodeURIComponent(nb)), 1200);
+  /* rafraîchit aussi la copie de la page d'accueil gardée par le téléphone (jusqu'à 10 min chez GitHub) :
+     sans cela, le message revenait à chaque ouverture tant que cette copie n'avait pas expiré (01/12) */
+  const go = () => location.replace(location.pathname + (jour ? "?jour&v=" : "?v=") + encodeURIComponent(nb));
+  Promise.race([fetch(location.pathname, { cache: "reload" }).catch(() => {}), new Promise(r => setTimeout(r, 3000))]).then(() => setTimeout(go, 600));
 }
 async function freshOrGo(jour){ const nb = await onlineBuild(); if (nb && nb !== BUILD) { goFresh(nb, jour); return false; } return true; }
 const decCur = () => { const d = lsGet("ts_dec", null); if (todayKey() < DEC2_START) return DEC_SETS[d] ? d : "A"; return d === "C" ? "C" : "A"; };
