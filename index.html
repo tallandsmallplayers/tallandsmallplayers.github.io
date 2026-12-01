@@ -109,6 +109,8 @@
   .rank table{width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}
   .rank td{padding:4px 4px;border-bottom:1px solid var(--line);width:auto}
   .rank td.p{width:100%;overflow:hidden;text-overflow:ellipsis;max-width:0;white-space:nowrap}
+  /* petit point gris avant les ronds : participant ayant choisi « De 2000 à aujourd'hui » (01/12, demande de Maxime) */
+  .rank td.dots i.no90{width:3px;height:3px;background:#9aa59c;margin-right:8px}
   .rank td.n{text-align:right;white-space:nowrap}
 .rank td.dots{white-space:nowrap;text-align:right;font-size:0;line-height:0}
 .rank td.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:3px;vertical-align:middle}
@@ -2644,7 +2646,12 @@ $("clmGo").onclick = clmStart;
 /* ---------- série du jour ---------- */
 let DAILY = { list: [], idx: 0, res: [], key: "", start: 0, end: 0 };
 function fmtDur(ms){ const s = Math.max(0, Math.round(ms/1000)); const m = Math.floor(s/60); return `${m}\u00a0min ${String(s%60).padStart(2,"0")}`; }   /* « 4 min 35 », sans « s » (25/11, demande de Maxime) */
-function todayKey(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+/* Date du jour à l'heure de Paris pour tous les joueurs, où qu'ils soient (01/12/2026, demande de Maxime) : le tirage change partout à minuit, heure de Paris */
+function todayKey(){
+  const d = new Date();
+  try { const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d), g = t => p.find(x => x.type === t).value; return g("year") + "-" + g("month") + "-" + g("day"); }
+  catch(e){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+}
 function seededRand(str){
   let h = 1779033703 ^ str.length;
   for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
@@ -2684,7 +2691,7 @@ const DEC2_START = "2026-12-01", DEC_CHOICES = ["A", "C"];
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-01a";
+const BUILD = "2026-12-01d";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -2892,6 +2899,23 @@ async function sbSend(saved, pseudo){
   const sum = dailySummary(saved);
   const r = await fetch(SB_URL + "/daily_scores", { method: "POST",
     headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ day: saved.key, device: deviceId(), pseudo, found: sum.found, points: sum.points, ms: sum.ms, res: dailyRes(saved), ptoken: myToken() || null, dec: decFor(saved.key) }) });
+  if (r.status === 400 && /dec/.test(await r.clone().text().catch(() => ""))) {   // colonne « dec » absente : envoi sans le choix
+    return sbSendNoDec(saved, pseudo);
+  }
+  if (r.status !== 201) {
+    const why = await scoreRefused(r);
+    if (why === "token") throw new Error("token");
+    if (why === "pseudo") { saved.sent = { pseudo, ...sum, dup: true }; lsSet("ts_daily", saved); return; }
+    if (why !== "device") throw new Error("envoi " + r.status);
+  }
+  saved.sent = { pseudo, ...sum };
+  lsSet("ts_daily", saved);
+}
+async function sbSendNoDec(saved, pseudo){
+  const sum = dailySummary(saved);
+  const r = await fetch(SB_URL + "/daily_scores", { method: "POST",
+    headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify({ day: saved.key, device: deviceId(), pseudo, found: sum.found, points: sum.points, ms: sum.ms, res: dailyRes(saved), ptoken: myToken() || null }) });
   if (r.status !== 201) {
     const why = await scoreRefused(r);
@@ -2903,43 +2927,51 @@ async function sbSend(saved, pseudo){
   lsSet("ts_daily", saved);
 }
 async function sbRanking(key){
-  const r = await fetch(SB_URL + "/daily_ranking?day=eq." + key + "&select=pseudo,found,points,ms,res&order=found.desc,points.desc,ms.asc&limit=1000", { headers: { apikey: SB_KEY } });
+  const u = c => SB_URL + "/daily_ranking?day=eq." + key + "&select=pseudo,found,points,ms,res" + c + "&order=found.desc,points.desc,ms.asc&limit=1000";
+  let r = await fetch(u(",dec"), { headers: { apikey: SB_KEY } });
+  if (r.status === 400) r = await fetch(u(""), { headers: { apikey: SB_KEY } });   // vue sans la colonne « dec »
   if (!r.ok) throw new Error("lecture " + r.status);
   return r.json();
 }
 const mmss = ms => { const t = Math.round(ms/1000); return Math.floor(t/60) + ":" + String(t%60).padStart(2,"0"); };
 const rangTxt = n => n === 1 ? "1er" : n + "e";
 async function showRank(el, quiet){
-  const st = lsGet("ts_daily", null);
-  const played = !!(st && st.key === todayKey() && (st.res||[]).length >= 5);
+  const st = lsGet("ts_daily", null), tk = todayKey();
+  /* Partie commencée avant minuit (heure de Paris) et finie après : elle compte pour la veille (01/12, règle de Maxime).
+     Son classement (celui de la veille) s'affiche tant que le score n'est pas envoyé, puis pendant 30 minutes après la fin. */
+  const stDone = !!(st && (st.res||[]).length >= 5);
+  const late = stDone && st.key === dpKey(dpTime(tk) - 864e5) && (!st.sent || Date.now() - (st.end || 0) < 30*60*1000);
+  const played = stDone && (st.key === tk || late);
+  const H = `<h3>Classement des 5 fiches ${late ? "d'hier" : "du jour"}</h3>`;
   if (!played && el.id === "rankBox") { el.classList.add("hide"); return; }
-  const saved = played ? st : { key: todayKey(), sent: null };   // pas encore joué : on montre le classement sans sa ligne
+  const saved = played ? st : { key: tk, sent: null };   // pas encore joué : on montre le classement sans sa ligne
   el.classList.remove("hide");
   if (played && !saved.sent) {
     const ps = myPseudo();
-    if (!hasId()) { idPrompt(el, `<h3>Classement des 5 fiches du jour</h3>`, "Choisis ton pseudo pour apparaître dans le classement de tous les joueurs.", () => showRank(el)); return; }
-    el.innerHTML = `<h3>Classement des 5 fiches du jour</h3><div class="small muted">Envoi de ton score…</div>`;
+    if (!hasId()) { idPrompt(el, H, "Choisis ton pseudo pour apparaître dans le classement de tous les joueurs.", () => showRank(el)); return; }
+    el.innerHTML = `${H}<div class="small muted">Envoi de ton score…</div>`;
     try { await sbSend(saved, ps); }
     catch(e){
-      if (e.message === "token") { idPrompt(el, `<h3>Classement des 5 fiches du jour</h3>`, "Confirme ton pseudo avec ton code pour publier ton score.", () => showRank(el)); return; }
-      el.innerHTML = `<h3>Classement des 5 fiches du jour</h3><div class="small muted">Classement indisponible pour le moment. Ton score sera envoyé à la prochaine ouverture des 5 fiches du jour.</div>`; return; }
+      if (e.message === "token") { idPrompt(el, H, "Confirme ton pseudo avec ton code pour publier ton score.", () => showRank(el)); return; }
+      el.innerHTML = `${H}<div class="small muted">Classement indisponible pour le moment. Ton score sera envoyé à la prochaine ouverture des 5 fiches du jour.</div>`; return; }
   } else if (!quiet) {
-    el.innerHTML = `<h3>Classement des 5 fiches du jour</h3><div class="small muted">Chargement du classement…</div>`;
+    el.innerHTML = `${H}<div class="small muted">Chargement du classement…</div>`;
   }
   let rows;
   try { rows = await sbRanking(saved.key); }
-  catch(e){ if (!quiet) el.innerHTML = `<h3>Classement des 5 fiches du jour</h3><div class="small muted">Classement indisponible pour le moment.</div>`; return; }
-  const GP = await grpPrep(el, rows, (e, q) => showRank(e, q), "Pas encore joué aujourd'hui"); rows = GP.rows;
+  catch(e){ if (!quiet) el.innerHTML = `${H}<div class="small muted">Classement indisponible pour le moment.</div>`; return; }
+  const GP = await grpPrep(el, rows, (e, q) => showRank(e, q), late ? "Pas joué hier" : "Pas encore joué aujourd'hui"); rows = GP.rows;
   const me = saved.sent || {};
   const pk = v => String(v || "").trim().toLowerCase();
   const mi = me.dup ? rows.findIndex(r => pk(r.pseudo) === pk(me.pseudo))   // partie déjà comptée sur un autre appareil : on repère la ligne du pseudo
     : rows.findIndex(r => r.pseudo === me.pseudo && r.found === me.found && r.points === me.points && r.ms === me.ms);
-  if (mi >= 0 && !rows[mi].res && played) rows[mi].res = dailyRes(saved);   // ma partie envoyée avant l'ajout des ronds : détail pris sur le téléphone
+  if (mi >= 0 && !rows[mi].res && played) rows[mi].res = dailyRes(saved);
+  if (mi >= 0 && !rows[mi].dec && played) rows[mi].dec = decFor(saved.key);   // mon choix d'années, connu du téléphone   // ma partie envoyée avant l'ajout des ronds : détail pris sur le téléphone
   const dots = r => /^[0-3]{5}$/.test(r.res || "") ? r.res.split("").map(c => `<i class="d${c}"></i>`).join("") : `<span>${r.found}/5</span>`;
-  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td><td class="dots">${dots(r)}</td><td class="n">${r.points} pts</td><td class="n">${mmss(r.ms)}</td></tr>`;
+  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td><td class="dots">${r.dec === "C" ? `<i class="no90" title="Sans les années 1990"></i>` : ""}${dots(r)}</td><td class="n">${r.points} pts</td><td class="n">${mmss(r.ms)}</td></tr>`;
   let body = rows.slice(0, GP.lim).map(line).join("");
   if (mi >= GP.lim) body += (mi > GP.lim ? `<tr><td colspan="5" class="muted">…</td></tr>` : "") + line(rows[mi], mi);
-  el.innerHTML = `<h3>Classement des 5 fiches du jour</h3>${GP.bar}
+  el.innerHTML = `${H}${GP.bar}
     <div class="me-line">${mi >= 0 ? `Tu es ${rangTxt(mi+1)} sur ${rows.length} joueur${rows.length>1?"s":""}` : `${rows.length} joueur${rows.length>1?"s":""} classé${rows.length>1?"s":""}`}</div>
     ${me.dup ? `<div class="small muted" style="margin:0 0 6px">Ton pseudo avait déjà une partie du jour enregistrée sur un autre appareil : seule la première compte.</div>` : ""}
     <table>${body}</table>${GP.foot}
