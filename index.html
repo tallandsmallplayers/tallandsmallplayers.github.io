@@ -386,7 +386,7 @@ body:not(.home-bg) .playcount{display:none}
 .mdX{flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:22px;line-height:28px;text-align:center}
 .mdHead{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;background:none;border:0;border-radius:0;padding:9px 2px;text-align:left;color:var(--text)}
 .mdT{font-weight:600;font-size:15px}
-.mdS{font-size:13px}
+.mdS{font-size:13px}#myDefis .mdS{display:block;max-width:100%;white-space:nowrap;overflow:hidden}
 .mdN{color:var(--accent)}
 .mdRank{padding:0 0 10px}
 .mdRank h3{display:none}
@@ -395,7 +395,7 @@ body:not(.home-bg) .playcount{display:none}
 #dtGo{margin-top:12px}
 .oneLine{white-space:nowrap;overflow:hidden}
 #dtBox .levels button{padding-top:3px;padding-bottom:3px}
-#dtGo,#dpInvite,#dpGo,.btnFin{padding-top:5px;padding-bottom:5px}
+#dtGo,#dpInvite,#dpGo,.btnFin{padding-top:5px;padding-bottom:5px}#myDefis .mdRank .btnFin{padding:2px 14px;font-size:14px}
 #dtClubBox{position:relative}
 #dtClubIn{width:100%;box-sizing:border-box;padding:6px 10px;font-size:15px}
 #dtClubSug{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:#0c2213;border:1px solid var(--line);border-radius:8px;max-height:216px;overflow:auto}
@@ -2234,11 +2234,25 @@ function renderMyDefis(){
     box.querySelectorAll(".mdRank").forEach(x => x.classList.add("hide"));
     if (open) { r.classList.remove("hide"); showDefiRank(r, MYDEFIS[i].d, { pseudo: myPseudo() }); }
   });
-  MYDEFIS.forEach((m, i) => sbDefiRows(m.d.tok).then(rows => {
-    const j = rows.filter(r => !r.createur), f = j.filter(r => r.won).length, el = $("mdS" + i); if (!el) return;
-    el.textContent += j.length ? ` · ${j.length} joueur${j.length > 1 ? "s" : ""} · ${f} trouvé${f > 1 ? "s" : ""}` : " · Personne n'a encore joué";
-  }).catch(() => {}));
+  mdRefreshCounts();
 }
+/* Ligne d'état d'un défi (« En cours jusqu'à … · 2 joueurs · 1 trouvé ») : recalculée à chaque lecture du classement,
+   au dépliage, avec « Actualiser » et toutes les 30 s tant que la page est ouverte (01/12 : restait sur « Personne n'a encore joué ») */
+function mdSetStatus(i, rows){
+  const m = MYDEFIS[i], el = $("mdS" + i); if (!m || !el) return;
+  const fini = Date.now() / 1000 > m.end, base = fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end);
+  const j = rows.filter(r => !r.createur), f = j.filter(r => r.won).length;
+  el.textContent = base + (j.length ? ` · ${j.length}\u00a0participant${j.length > 1 ? "s" : ""} · ${f}\u00a0trouvé${f > 1 ? "s" : ""}` : " · Personne n'a encore joué");
+  mdFit(el);
+}
+/* la ligne d'état tient toujours sur une ligne : police réduite si besoin (01/12, demande de Maxime) */
+function mdFit(el){
+  if (!el) return; el.style.fontSize = "";
+  let fs = parseFloat(getComputedStyle(el).fontSize) || 13;
+  while (el.scrollWidth > el.clientWidth + 0.5 && fs > 9) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+}
+function mdRefreshCounts(){ MYDEFIS.forEach((m, i) => sbDefiRows(m.d.tok).then(rows => mdSetStatus(i, rows)).catch(() => {})); }
+setInterval(() => { const c = $("create"); if (c && !c.classList.contains("hide") && document.visibilityState === "visible" && MYDEFIS.length) mdRefreshCounts(); }, 30000);
 /* ---------- classement commun d'un défi entre amis ---------- */
 let DEFI_TIMER = null;
 async function sbDefiSend(row){
@@ -2269,7 +2283,7 @@ async function sbDefiRows(tok){
 async function showDefiRank(el, d, mine){
   if (DEFI_TIMER) { clearTimeout(DEFI_TIMER); DEFI_TIMER = null; }
   let rows;
-  try { rows = await sbDefiRows(d.tok); }
+  try { rows = await sbDefiRows(d.tok); if (el.classList.contains("mdRank")) mdSetStatus(+el.id.slice(3), rows); }
   catch(e){
     if (mine) { el.classList.remove("hide"); el.innerHTML = `<h3>Classement du Défi entre amis</h3><div class="small muted">Classement indisponible pour le moment.</div>`; }
     else el.classList.add("hide");
@@ -2315,7 +2329,7 @@ async function showDefiRank(el, d, mine){
   }
   el.innerHTML = `<h3>Classement du Défi entre amis</h3>`   /* ligne « En tête… / Tu es… » retirée (26/11, demande de Maxime) */ + `
     ${rows.length ? `<table>${body}</table>` : ""}
-    ${el.classList.contains("mdRank") && fin && Date.now() > fin ? "" : `<div class="small muted" style="margin-top:6px">${note}</div>`}
+    ${el.classList.contains("mdRank") ? "" : `<div class="small muted" style="margin-top:6px">${note}</div>`}
     ${waRes || el.id !== "rankBox" ? `<div class="row" style="margin-top:10px">${waRes}${el.id === "rankBox" ? "" : `<button class="btnFin" id="${el.id}Refresh">Actualiser</button>`}</div>` : ""}`;   /* boutons fins, sur une ligne ; Défis en cours : « Délai officiel terminé » retiré, doublon de « Terminé à » (30/11) */
   if (pend) {
     el.querySelector("h3").insertAdjacentHTML("afterend", `<div class="msg bad small" style="margin:4px 0 8px">Ton résultat n'a pas été enregistré.</div><div class="row" style="margin:0 0 8px"><button class="primary btnFin pendBtn" type="button">Renvoyer mon résultat</button></div>`);
@@ -2711,7 +2725,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-01m";
+const BUILD = "2026-12-01q";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
