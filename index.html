@@ -2681,6 +2681,25 @@ const DEC_LBL = { A: "De 1990 à aujourd'hui", B: "1990 · 2000 · 2010", C: "De
 /* Depuis le 01/12/2026 (demande de Maxime) : 2 choix seulement (A, C). Un tirage commun (A) ; pour C, chaque joueur des années 1990
    est remplacé, à la même place, par un joueur de 2000 ou plus du même niveau. L'ancien choix B bascule sur A. */
 const DEC2_START = "2026-12-01", DEC_CHOICES = ["A", "C"];
+/* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
+   Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
+   À changer à chaque publication. */
+const BUILD = "2026-12-01a";
+async function onlineBuild(){
+  try {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
+    const txt = await fetch(location.pathname + "?build=" + Date.now(), { cache: "no-store", signal: ac.signal }).then(r => r.ok ? r.text() : "");
+    clearTimeout(t);
+    const m = /const BUILD = "([^"]+)"/.exec(txt); return m ? m[1] : null;
+  } catch (e) { return null; }   // hors ligne : on joue avec la version présente
+}
+function goFresh(nb, jour){
+  const o = document.createElement("div"); o.id = "updMsg";
+  o.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.72);color:#fff;font-size:18px;font-weight:600;text-align:center";
+  o.textContent = "Nouvelle version du jeu, mise à jour\u2026"; document.body.appendChild(o);
+  setTimeout(() => location.replace(location.pathname + (jour ? "?jour&v=" : "?v=") + encodeURIComponent(nb)), 1200);
+}
+async function freshOrGo(jour){ const nb = await onlineBuild(); if (nb && nb !== BUILD) { goFresh(nb, jour); return false; } return true; }
 const decCur = () => { const d = lsGet("ts_dec", null); if (todayKey() < DEC2_START) return DEC_SETS[d] ? d : "A"; return d === "C" ? "C" : "A"; };
 const decFor = key => { const l = lsGet("ts_dec_day", null); return l && l.key === key && DEC_SETS[l.dec] ? l.dec : decCur(); };   // décennies figées pour le jour dès que la partie est lancée
 function dailyPickDec(key, excl, dec){
@@ -3465,7 +3484,13 @@ function dtStart(){
   DAILY = { list: dtPick(DT_SEL), idx: 0, res: [], key: todayKey(), start: Date.now(), end: 0, train: true };
   dailyStart();
 }
-function dailyGo(){
+async function dailyGo(){
+  const k0 = todayKey(), s0 = lsGet("ts_daily", null);
+  if (!(s0 && s0.key === k0 && s0.start)) {   // nouvelle partie : vérifier d'abord que la page est la version en ligne
+    const b = $("dpGo"); if (b) b.disabled = true;
+    const ok = await freshOrGo(true); if (b) b.disabled = false;
+    if (!ok) return;
+  }
   const key = todayKey();
   DAILY = { list: dailyPick(key), idx: 0, res: [], key, start: Date.now(), end: 0 };
   const saved = lsGet("ts_daily", null);
@@ -3761,6 +3786,17 @@ $("shareImg").onclick = () => {
 $("shareImgRetry").onclick = trySharePng;
 $("shareImgClose").onclick = () => $("shareOverlay").classList.add("hide");
 
+/* Nouvelle version en ligne : rechargement automatique depuis l'accueil ou la page des 5 fiches (jamais pendant une partie) */
+async function checkBuildIdle(){
+  const vis = id => { const e = $(id); return !!e && !e.classList.contains("hide"); };
+  if (/[?&#][dg]=/.test(location.search + location.hash)) return;   // lien de défi ou de groupe en cours d'ouverture
+  const onHome = vis("home"), onDaily = vis("dailyPage");
+  if (!onHome && !onDaily) return;
+  const nb = await onlineBuild();
+  if (nb && nb !== BUILD && (vis("home") || vis("dailyPage"))) goFresh(nb, vis("dailyPage"));
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkBuildIdle(); });
+setTimeout(checkBuildIdle, 1500);
 /* Lien d'invitation aux 5 fiches du jour (?jour) : ouvre directement la page du jeu */
 if (/[?&]jour\b/.test(location.search)) { show("dailyPage"); dpRender(); fitLines(); }
 /* Première ouverture du site sur ce navigateur : pseudo + code proposés tout de suite (« Plus tard » possible : reproposé à la prochaine visite).
