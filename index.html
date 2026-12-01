@@ -2688,10 +2688,11 @@ const DEC_LBL = { A: "De 1990 à aujourd'hui", B: "1990 · 2000 · 2010", C: "De
 /* Depuis le 01/12/2026 (demande de Maxime) : 2 choix seulement (A, C). Un tirage commun (A) ; pour C, chaque joueur des années 1990
    est remplacé, à la même place, par un joueur de 2000 ou plus du même niveau. L'ancien choix B bascule sur A. */
 const DEC2_START = "2026-12-01", DEC_CHOICES = ["A", "C"];
+const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jour dans le tirage commun
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-01e";
+const BUILD = "2026-12-01f";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -2714,7 +2715,22 @@ function dailyPickDec(key, excl, dec){
   const byName = PLAYERS.map((p,i)=>i).filter(i => (!PLAYERS[i].x || PLAYERS[i].x <= key) && eras.includes(PLAYERS[i].e)).sort((a,b) => PLAYERS[a].n.localeCompare(PLAYERS[b].n));
   const pick = (lvl, n) => { let c = byName.filter(i => PLAYERS[i].d === lvl); const f = c.filter(i => !excl.has(PLAYERS[i].n)); if (f.length >= n) c = f; const out = []; while (out.length < n && c.length) out.push(c.splice(Math.floor(rnd()*c.length),1)[0]); return out; };
   const f = pick("facile",2), m = pick("moyen",2), d = pick("difficile",1);
-  return [f[0], m[0], f[1], d[0], m[1]].filter(i => i !== undefined);
+  const out = [f[0], m[0], f[1], d[0], m[1]].filter(i => i !== undefined);
+  /* Depuis le 02/12/2026 (choix de Maxime) : au plus un joueur des années 1990 par jour dans le tirage commun,
+     pour que les deux choix d'années aient au moins 4 joueurs communs sur 5 (sans indiquer qu'il y en a toujours un). */
+  if (key >= DEC3_START) {
+    const p90 = out.map((i, k) => PLAYERS[i].e === "90" ? k : -1).filter(k => k >= 0);
+    if (p90.length > 1) {
+      const keep = p90[Math.floor(rnd() * p90.length)], used = new Set(out.map(i => PLAYERS[i].n));
+      p90.filter(k => k !== keep).forEach(k => {
+        const lvl = PLAYERS[out[k]].d;
+        let c = byName.filter(i => PLAYERS[i].d === lvl && PLAYERS[i].e !== "90" && !used.has(PLAYERS[i].n));
+        const fr = c.filter(i => !excl.has(PLAYERS[i].n)); if (fr.length) c = fr;
+        if (c.length) { const r = c[Math.floor(rnd() * c.length)]; used.add(PLAYERS[r].n); out[k] = r; }
+      });
+    }
+  }
+  return out;
 }
 function dailyPick2(key, dec){
   const ck = "2" + dec + key;
