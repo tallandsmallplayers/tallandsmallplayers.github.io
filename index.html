@@ -307,7 +307,7 @@ body #home .grid{grid-template-columns:1fr 1fr}
 #installBox .instTabs button{padding:4px 8px}
 /* Icône « Partager le jeu » en haut à gauche de l'accueil (24/11, choix de Maxime) */
 h1.brand{position:relative}#shareGame{display:none;position:absolute;top:-17px;left:-6px;width:40px;height:40px;padding:0;border:none;background:none;align-items:center;justify-content:center;color:var(--accent)}body.home-bg:not(.typing) #shareGame,body.rank-bg:not(.typing) #shareGame{display:flex}
-.friendSearch{margin-top:8px}.friendSearch .fsInput{width:100%;box-sizing:border-box;margin:0;padding:6px 10px;font-size:16px;text-align:left}.fsRes{margin-top:4px}
+.friendSearch{margin-top:8px}.rank .rkRow>button:only-child{flex:1 1 auto;width:100%}.friendSearch .fsInput{width:100%;box-sizing:border-box;margin:0;padding:6px 10px;font-size:16px;text-align:left}.fsRes{margin-top:4px}
 .soloBlock .soloSettings{margin:0 !important;border-top-left-radius:0;border-top-right-radius:0;border-top:none}
 .playcount{text-align:center;font-size:10.5px;line-height:1.45;color:#fff;margin:12px 0 0;font-weight:500}.playcount span{white-space:nowrap}.playcount .sep{margin:0 10px}
 body:not(.home-bg) .playcount{display:none}
@@ -423,6 +423,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
 
 /* classements : bloc remonté, liste des groupes et « Rechercher un ami » plus fins (30/11, demande de Maxime) */
 .card.rank{padding-top:8px}.rank select.grpSel{padding-top:4px;padding-bottom:4px}.rank .fsInput{padding-top:4px!important;padding-bottom:4px!important}
+.rank select.grpSel{background:rgba(0,0,0,.35);color:var(--text);border:1px solid var(--line);padding:4px 10px}.rank select.grpSel option{color:#1d3a1a;background:#fff}   /* même aspect que « Rechercher un ami » (02/12, demande de Maxime) */
 #dtClubIn{height:25px;padding-top:0;padding-bottom:0}   /* même hauteur que les boutons Tous / Toutes (30/11) */
   /* alerte « un ami a trouvé ton défi » (01/12, demande de Maxime) */
   #defiAlert{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border:1px solid #f2c94c;border-radius:14px;background:rgba(5,24,11,.82);cursor:pointer}
@@ -447,7 +448,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <div class="dailyWrap"><button class="big" id="btnTrio"><strong><svg class="ico ico3" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 4.5 L8 2.5 L14 4.5 V11 C14 15.5 11.3 18.6 8 20.5 C4.7 18.6 2 15.5 2 11 Z"/><path d="M16 4.5 L22 2.5 L28 4.5 V11 C28 15.5 25.3 18.6 22 20.5 C18.7 18.6 16 15.5 16 11 Z"/><path d="M5 8.5 H11 M19 8.5 H25" stroke-linecap="round"/></svg>Qui a joué dans ces 2 clubs ?</strong><small id="trioSub">2 min pour trouver le maximum de joueurs</small></button><button class="rankBtn hide" id="trioRankBtn">Classement</button></div>
     </div>
     <div class="soloBlock">
-      <div class="dailyWrap jeuLibre"><button class="big" id="btnSolo"><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 7.6V3.2M15.3 10l4.2-1.4M14 13.9l2.6 3.6M10 13.9l-2.6 3.6M8.7 10 4.5 8.6"/></svg>Jeu libre</strong><small id="soloSub">4 minutes pour marquer le plus de points</small></button><button class="rankBtn hide" id="soloRankBtn">Classement</button></div>
+      <div class="dailyWrap jeuLibre"><button class="big" id="btnSolo"><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 7.6V3.2M15.3 10l4.2-1.4M14 13.9l2.6 3.6M10 13.9l-2.6 3.6M8.7 10 4.5 8.6"/></svg>Jeu libre</strong><small id="soloSub">4 min pour marquer le plus de points</small></button><button class="rankBtn hide" id="soloRankBtn">Classement</button></div>
       <button class="big" id="btnCreate"><strong><svg class="ico ico4" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="8.5" r="2.4"/><path d="M1.2 18.5c0-2.5 1.7-4.5 3.8-4.5.9 0 1.7.3 2.4.8"/><circle cx="29" cy="8.5" r="2.4"/><path d="M32.8 18.5c0-2.5-1.7-4.5-3.8-4.5-.9 0-1.7.3-2.4.8"/><circle cx="12.6" cy="7.6" r="2.9"/><path d="M7.6 20.5c0-3.1 2.2-5.6 5-5.6 1.3 0 2.5.5 3.4 1.4"/><circle cx="21.4" cy="7.6" r="2.9"/><path d="M26.4 20.5c0-3.1-2.2-5.6-5-5.6-1.3 0-2.5.5-3.4 1.4"/></svg>Défi entre amis</strong><small>Choisis un joueur et fais-le deviner</small></button>
     </div>
     <div id="defiAlert" class="hide" role="button"><div class="daT" id="defiAlertT"></div><button type="button" class="daX" id="defiAlertX" aria-label="Fermer">×</button></div>
@@ -499,7 +500,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
     <button class="back" data-home>← Accueil</button>
     <div class="card hide" id="trioPick">
       <h2 class="pickTitle"><svg class="ico ico3" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 4.5 L8 2.5 L14 4.5 V11 C14 15.5 11.3 18.6 8 20.5 C4.7 18.6 2 15.5 2 11 Z"/><path d="M16 4.5 L22 2.5 L28 4.5 V11 C28 15.5 25.3 18.6 22 20.5 C18.7 18.6 16 15.5 16 11 Z"/><path d="M5 8.5 H11 M19 8.5 H25" stroke-linecap="round"/></svg>Qui a joué dans ces 2 clubs&nbsp;?</h2>
-      <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">2 minutes pour trouver le plus de joueurs.</p>
+      <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">2 min pour trouver le plus de joueurs.</p>
       <div class="lbl">Niveau</div>
       <div class="levels" id="trioLv">
         <button data-v="tous">Tous</button><button data-v="facile">Facile</button><button data-v="moyen">Moyen</button><button data-v="difficile">Difficile</button>
@@ -520,7 +521,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <div class="trioClubs" id="trioClubs"></div>
       <div class="trioCount" id="trioCount"></div>
       <form id="trioForm" class="row">
-        <input id="trioInput" type="search" name="reponse-footballeur" placeholder="Écris le nom du joueur" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <input id="trioInput" type="search" name="reponse-footballeur" placeholder="Ex. : Zidane" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
         <button class="primary" type="submit">Valider</button>
       </form>
       <div class="msg" id="trioMsg"></div>
@@ -544,7 +545,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
     <button class="back" data-home>← Accueil</button>
     <div class="card clmPickCard">
       <h2 class="pickTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5"/></svg>Contre-la-montre</h2>
-      <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">30 secondes maximum par fiche pendant 2 minutes.</p>
+      <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">30 sec maximum par fiche pendant 2 min.</p>
       <div class="lbl">Niveau</div>
       <div class="levels" id="clmLv">
         <button data-v="tous">Tous</button><button data-v="facile">Facile</button><button data-v="moyen">Moyen</button><button data-v="difficile">Difficile</button>
@@ -591,7 +592,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
     <button class="back" data-home>← Accueil</button>
     <div class="card clmPickCard">
       <h2 class="pickTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 7.6V3.2M15.3 10l4.2-1.4M14 13.9l2.6 3.6M10 13.9l-2.6 3.6M8.7 10 4.5 8.6"/></svg>Jeu libre</h2>
-      <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">4 minutes pour marquer le plus de points.</p>
+      <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">4 min pour marquer le plus de points.</p>
       <div class="lbl">Niveau</div>
       <div class="levels" id="levels">
         <button data-level="tous">Tous</button><button data-level="facile">Facile</button><button data-level="moyen">Moyen</button><button data-level="difficile">Difficile</button>
@@ -628,7 +629,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
         <li>Classement du jour&nbsp;: joueurs trouvés, puis points, puis temps. Classement de la semaine&nbsp;: total des points du lundi au dimanche.</li>
       </ul></div>
       <div class="rsec" data-g="clm"><h3>Contre-la-montre</h3>
-      <p>2 minutes pour trouver un maximum de joueurs. Une nouvelle fiche arrive toutes les 30&nbsp;secondes.</p>
+      <p>2 min pour trouver un maximum de joueurs. Une nouvelle fiche arrive toutes les 30&nbsp;sec.</p>
       <ul>
         <li>Une seule réponse par fiche, sans indice.</li>
         <li>Choisis tes niveaux et tes époques. Seules les parties «&nbsp;Tous&nbsp;» niveaux sont classées.</li>
@@ -643,7 +644,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
         <li>Celui qui envoie le défi n'est pas classé.</li>
       </ul></div>
       <div class="rsec" data-g="trio"><h3>Qui a joué dans ces 2 clubs&nbsp;?</h3>
-      <p>Deux clubs s'affichent&nbsp;: trouve un joueur qui a joué dans les deux. Tu as 2&nbsp;minutes.</p>
+      <p>Deux clubs s'affichent&nbsp;: trouve un joueur qui a joué dans les deux. Tu as 2&nbsp;min.</p>
       <ul>
         <li>Les prêts comptent, les équipes réserves non. Chaque paire a au moins deux réponses&nbsp;: une seule suffit.</li>
         <li>Une seule réponse par paire, sans indice. «&nbsp;Passer&nbsp;» change de paire.</li>
@@ -652,7 +653,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       </ul></div>
       <h3 class="jeuLibre">Jeu libre</h3>
       <ul class="jeuLibre">
-        <li>Une partie dure 4 minutes. Les joueurs sont tirés au hasard selon le niveau et l'époque choisis ; on peut cocher plusieurs niveaux et plusieurs époques (ex. : facile et moyen, années 2000, 2010 et 2020). Le téléphone retient le dernier choix.</li>
+        <li>Une partie dure 4 min. Les joueurs sont tirés au hasard selon le niveau et l'époque choisis ; on peut cocher plusieurs niveaux et plusieurs époques (ex. : facile et moyen, années 2000, 2010 et 2020). Le téléphone retient le dernier choix.</li>
         <li>Trois propositions par joueur (100, 60 ou 30 points), indices et « Passer », mais les points d'un joueur moyen sont multipliés par 1,5 et ceux d'un difficile par 2, indices et fautes compris : un difficile trouvé du premier coup rapporte 200 points.</li>
         <li>Seules les parties « Tous » niveaux sont classées, quelles que soient les époques cochées. Le classement général retient le meilleur score de chaque joueur ; il n'est pas remis à zéro chaque jour. On peut rejouer autant qu'on veut. Une partie quittée avant la fin n'est pas classée.</li>
       </ul>
@@ -680,7 +681,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
     <div class="card" id="guessCard">
       <div id="clmLive" class="hide"><div id="clmTime"></div></div>
       <form id="guessForm" class="row">
-        <input id="guessInput" type="search" name="reponse-footballeur" placeholder="Écris le nom du joueur" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <input id="guessInput" type="search" name="reponse-footballeur" placeholder="Ex. : Zidane" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
         <button class="primary" type="submit">Valider</button>
       </form>
       <div class="msg" id="msg"></div>
@@ -2052,6 +2053,8 @@ function soloEnd(){
 }
 /* Recherche d'un ami dans un classement (24/11) : affichée dès qu'il y a plus de 10 joueurs */
 function friendSearch(el, rows, line){
+  /* page des classements : bouton Actualiser supprimé, la mise à jour se fait seule toutes les 30 s (02/12, décision de Maxime) */
+  if (el.id === "viewRankBox") { const rb = el.querySelector('.row button[id$="Refresh"]'); if (rb) { const rw = rb.parentElement; rb.remove(); if (!rw.children.length) rw.remove(); } }
   if (!rows || rows.length <= 15) return;
   const t = el.querySelector("table"); if (!t) return;
   const q0 = el.dataset.fq || "";
@@ -2094,7 +2097,7 @@ async function showSoloRank(el, quiet, view){
   if (mi >= 15) body += (mi > 15 ? `<tr><td colspan="4" class="muted">…</td></tr>` : "") + line(rows[mi], mi);
   el.innerHTML = H3 + `<div class="me-line">${mi >= 0 ? `Tu es ${rangTxt(mi+1)} sur ${rows.length} joueur${rows.length>1?"s":""}` : `${rows.length} joueur${rows.length>1?"s":""} classé${rows.length>1?"s":""}`}</div>
     <table>${body}</table>
-    <div class="small muted" style="margin-top:6px">Meilleur score de chaque joueur sur 4 minutes. Le classement est conservé d'un jour à l'autre.${el.id === "viewRankBox" ? " Mise à jour toutes les 30 secondes." : ""}</div>
+    <div class="small muted" style="margin-top:6px">Meilleur score de chaque joueur sur 4 min. Le classement est conservé d'un jour à l'autre.${el.id === "viewRankBox" ? " Mise à jour toutes les 30 sec." : ""}</div>
     ${el.id === "rankBox" ? "" : `<div class="row"><button id="${el.id}SoloRefresh">Actualiser</button></div>`}`;
   friendSearch(el, rows, line);
   if ($(el.id + "SoloRefresh")) $(el.id + "SoloRefresh").onclick = () => showSoloRank(el, false, view);
@@ -2707,7 +2710,7 @@ function clmEnd(quit){
   $("resultTitle").textContent = "Temps écoulé !";
   $("resultText").innerHTML = `${CLM.found} trouvé${CLM.found>1?"s":""} sur ${CLM.seen}<br>Dernière fiche : ${esc(G.p.n)}`;   /* résultat allégé (choix de Maxime, 24/11) */
   $("careerCard").classList.add("hide");   /* fiche du dernier joueur masquée en fin de partie (24/11) */
-  G.shareText = `TALL&small players – Contre-la-montre du ${fmtDate(CLM.key)} (${clmLabel(CLM.combo)}) : ${CLM.found} joueur${CLM.found>1?"s":""} trouvé${CLM.found>1?"s":""} en 2 minutes` + (CLM.found ? ` (${fmtTime(avg)} en moyenne)` : "") + ".\n" + (PUBLIC_URL || location.href.split("?")[0]);
+  G.shareText = `TALL&small players – Contre-la-montre du ${fmtDate(CLM.key)} (${clmLabel(CLM.combo)}) : ${CLM.found} joueur${CLM.found>1?"s":""} trouvé${CLM.found>1?"s":""} en 2 min` + (CLM.found ? ` (${fmtTime(avg)} en moyenne)` : "") + ".\n" + (PUBLIC_URL || location.href.split("?")[0]);
   $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent(G.shareText);
   $("shareWa").textContent = "Envoyer mon score à des amis";   /* libellé dicté par Maxime (25/11) */
   $("shareWa").removeAttribute("href"); $("shareWa").onclick = e => { e.preventDefault(); $("shareImg").onclick(); };   /* partage de l'image du score, comme les 5 fiches (25/11) */
@@ -2818,7 +2821,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-02c";
+const BUILD = "2026-12-02d";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3228,17 +3231,17 @@ async function grpRefresh(force){
 async function grpPrep(el, rows, rerender, waitTxt){
   await grpRefresh();
   const g = grpCur(), list = grpList();
-  const opts = `<option value="">Tous les joueurs</option>`
+  const opts = `<option value="">Tous les participants</option>`
     + list.map(x => `<option value="${esc(x.code)}"${g && g.code === x.code ? " selected" : ""}>${esc(x.name)}</option>`).join("")
     + (list.length < 10 ? `<option value="+">+ Créer un groupe</option>` : "");
-  const bar = `<div class="grpBar"><select class="grpSel" aria-label="Classement à afficher">${opts}</select></div>`;
-  if (!g) return { rows, lim: 15, g: null, bar: bar + `<div style="height:8px"></div>`, foot: "", bind: () => grpBind(el, rerender, null) };
+  const bar = (x = "") => `<div class="grpBar"><select class="grpSel" aria-label="Classement à afficher">${opts}</select>${x}</div>`;   /* liste remise en haut du classement (02/12, Maxime) */
+  if (!g) return { rows, lim: 15, g: null, bar: bar(`<div style="height:8px"></div>`), foot: "", bind: () => grpBind(el, rerender, null) };
   const f = rows.filter(r => g.set.has(pkeyOf(r.pseudo)));
   const seen = new Set(f.map(r => pkeyOf(r.pseudo)));
   const wait = (g.members || []).filter(m => m.a && !seen.has(pkeyOf(m.p))).map(m => esc(m.p));
   const nb = seen.size + wait.length;
   return { rows: f, lim: 1e4, g,
-    bar: bar + `<div class="small muted grpCount">${nb} membre${nb > 1 ? "s" : ""}</div>`,
+    bar: bar(`<div class="small muted grpCount">${nb} membre${nb > 1 ? "s" : ""}</div>`),
     foot: (wait.length ? `<div class="small muted grpWait">${waitTxt || "Pas encore joué"} : ${wait.join(", ")}</div>` : "")
       + `<div class="grpActs"><button type="button" class="grpInvite">Inviter dans ce groupe</button><button type="button" class="grpLeave linkBtn">Quitter le groupe</button></div>`,
     bind: () => grpBind(el, rerender, g) };
@@ -3431,7 +3434,7 @@ function trioEnd(){
   $("trioPlay").classList.add("hide"); $("trioEnd").classList.remove("hide");
   const f = TRIO.found, n = TRIO.played;
   const lbl = selLabel(TRIO);
-  $("trioEndText").textContent = `${f}/${n} en 2 minutes` + (!TRIO.lv.length ? "" : " · entraînement, non classé");
+  $("trioEndText").textContent = `${f}/${n} en 2 min` + (!TRIO.lv.length ? "" : " · entraînement, non classé");
   TRIO.key = todayKey();
   lsSet("ts_trio_last", { key: TRIO.key, found: f, played: n });
   if (TRIO.lv.length) { TRIO.sent = true; showTrioRank($("trioRankBox"), false, true); return; }
@@ -3531,7 +3534,7 @@ function rankBtns(){
     else lastSub("trioSub", "ts_trio_last", "2 min pour trouver le maximum de joueurs"); }
   { const d = lsGet("ts_solo_day", null);
     if (d && d.key === todayKey()) $("soloSub").innerHTML = `Mon score du jour :<br>${d.points} point${d.points>1?"s":""}`;
-    else lastSub("soloSub", "ts_solo_last", "4 minutes pour marquer le plus de points"); }
+    else lastSub("soloSub", "ts_solo_last", "4 min pour marquer le plus de points"); }
 }
 function lastSub(id, k, def){
   const s = lsGet(k, null);
