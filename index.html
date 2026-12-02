@@ -632,7 +632,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <ul>
         <li>Une seule réponse par fiche, sans indice.</li>
         <li>Choisis tes niveaux et tes époques. Seules les parties «&nbsp;Tous&nbsp;» niveaux sont classées.</li>
-        <li>Rejoue autant que tu veux&nbsp;: le classement garde ta meilleure partie, au nombre de joueurs trouvés, puis au temps moyen.</li>
+        <li>Rejoue autant que tu veux&nbsp;: le classement garde ta meilleure partie, au nombre de joueurs trouvés, puis au plus petit nombre de fiches vues, puis au temps moyen.</li>
       </ul></div>
       <div class="rsec" data-g="defi"><h3>Défi entre amis</h3>
       <p>Choisis un joueur et envoie le défi à tes amis.</p>
@@ -2633,6 +2633,11 @@ function clmStart(){
   window._clmTick = setInterval(clmTick, 100);
   clmNext();
 }
+/* ligne du classement : « 6/8 » (trouvés / fiches vues) puis temps moyen (02/12, choix de Maxime) */
+function clmCells(r){
+  const f = r.found, v = r.seen || f;
+  return `<td class="n">${f}/${v}</td><td class="n">${f ? fmtTime(r.avg_ms) : "–"}</td>`;
+}
 function clmPersist(done){
   if (!CLM || !CLM.ranked) return;
   const avg = CLM.ms.length ? Math.round(CLM.ms.reduce((a,b)=>a+b,0) / CLM.ms.length) : 0;
@@ -2740,15 +2745,16 @@ async function showClmRank(el, quiet, combo){
   bindSel();
   let rows;
   try {
-    /* meilleurs scores depuis le début, meilleure partie de chaque pseudo (30/11, demande de Maxime ; avant : semaine en cours) */
-    const r = await fetch(SB_URL + "/clm_ranking?combo=like.tous-*&select=pseudo,found,avg_ms,combo&order=found.desc,avg_ms.asc&limit=5000", { headers: { apikey: SB_KEY } });
+    /* meilleurs scores depuis le début, meilleure partie de chaque pseudo (30/11, demande de Maxime ; avant : semaine en cours)
+       règle (02/12, demande de Maxime) : trouvés, puis le moins de fiches vues, puis le temps moyen */
+    const r = await fetch(SB_URL + "/clm_ranking?combo=like.tous-*&select=pseudo,found,seen,avg_ms,combo&order=found.desc,seen.asc.nullslast,avg_ms.asc&limit=5000", { headers: { apikey: SB_KEY } });
     if (!r.ok) throw new Error("lecture " + r.status);
     const seen = new Set(); rows = (await r.json()).filter(x => { const k = (x.pseudo || "").trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
   } catch(e) { if (!quiet) { el.innerHTML = H3 + sel() + `<div class="small muted">Classement indisponible pour le moment.</div>`; bindSel(); } return; }
   const GP = await grpPrep(el, rows, (e, q) => showClmRank(e, q, combo), "Pas encore joué"); rows = GP.rows;
   const me = s.sent || {};
   const mp = (me.pseudo || myPseudo() || "").trim().toLowerCase(), mi = mp ? rows.findIndex(r => (r.pseudo || "").trim().toLowerCase() === mp) : -1;
-  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.found} trouvé${r.found>1?"s":""}</td><td class="n">${r.found ? fmtTime(r.avg_ms) : "–"}</td></tr>`;
+  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td>${clmCells(r)}</tr>`;
   let body = rows.slice(0, GP.lim).map(line).join("");
   if (mi >= GP.lim) body += (mi > GP.lim ? `<tr><td colspan="4" class="muted">…</td></tr>` : "") + line(rows[mi], mi);
   el.innerHTML = H3 + GP.bar + sel() + `
