@@ -112,6 +112,8 @@
   /* petit point gris avant les ronds : participant ayant choisi « De 2000 à aujourd'hui » (01/12, demande de Maxime) */
   .rank td.dots i.no90{width:3px;height:3px;background:#9aa59c;margin-right:8px}
   .rank td.n{text-align:right;white-space:nowrap}
+  .rank .decLeg{margin:4px 0 0;font-size:8px;color:var(--muted);text-align:left}
+  .rank .decLeg i{display:inline-block;width:3px;height:3px;border-radius:50%;background:#9aa59c;margin:0 7px 2px 3px;vertical-align:middle}
 .rank td.dots{white-space:nowrap;text-align:right;font-size:0;line-height:0}
 .rank td.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:3px;vertical-align:middle}
 .rank td.dots i.d0{background:#2ecc71}.rank td.dots i.d1,.rank td.dots i.d2{background:#2ecc71}.rank td.dots i.d3{background:#eb5757}
@@ -3107,7 +3109,7 @@ async function showRank(el, quiet){
   el.innerHTML = `${H}${GP.bar}
     <div class="me-line">${mi >= 0 ? `Tu es ${rangTxt(mi+1)} sur ${rows.length} joueur${rows.length>1?"s":""}` : `${rows.length} joueur${rows.length>1?"s":""} classé${rows.length>1?"s":""}`}</div>
     ${me.dup ? `<div class="small muted" style="margin:0 0 6px">Ton pseudo avait déjà une partie du jour enregistrée sur un autre appareil : seule la première compte.</div>` : ""}
-    <table>${body}</table>${GP.g ? "" : podiumHtml(await lastWeekRows().catch(() => []))}${GP.foot}
+    <table>${body}</table>${rows.some(r => r.dec === "C") ? `<div class="decLeg"><i></i>sans les années 90</div>` : ""}${GP.g ? "" : podiumHtml(await lastWeekRows().catch(() => []))}${GP.foot}
     ${el.id === "rankBox" ? "" : `<div class="row rkRow"><button id="rkRefresh">Actualiser</button>${el.id === "viewRankBox" ? `<button id="rkToWeek">Classement de la semaine</button>` : ""}</div>`}`;
   GP.bind(); friendSearch(el, GP.g ? [] : rows, line);
   if ($("rkRefresh")) $("rkRefresh").onclick = () => showRank(el);
@@ -3157,7 +3159,7 @@ async function showWeekRank(el, quiet){
   const GP = await grpPrep(el, rows, (e, q) => showWeekRank(e, q), "Pas encore joué cette semaine"); rows = GP.rows;
   const ps = (lsGet("ts_pseudo", "") || "").trim().toLowerCase();
   const mi = ps ? rows.findIndex(r => (r.pseudo || "").trim().toLowerCase() === ps) : -1;
-  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.days}&nbsp;j</td><td class="n">${r.points} pts</td><td class="n">${mmss(r.ms)}</td></tr>`;
+  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.days}&nbsp;j</td><td class="n">${r.points} pts</td><td class="n">${Math.max(1, Math.round((r.ms || 0) / 60000))}min</td></tr>`;   /* temps en minutes ; le classement départage toujours à la seconde (02/12, demande de Maxime) */
   let body = rows.slice(0, GP.lim).map(line).join("");
   if (mi >= GP.lim) body += (mi > GP.lim ? `<tr><td colspan="5" class="muted">…</td></tr>` : "") + line(rows[mi], mi);
   const [y,m,d] = wk.split("-");
