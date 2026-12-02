@@ -2812,7 +2812,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-02a";
+const BUILD = "2026-12-02b";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3852,8 +3852,8 @@ function rankImageData(){
   const box = $("viewRankBox"); if (!box) return null;
   const tr = [...box.querySelectorAll("table tr")].filter(t => t.cells.length >= 3);
   if (!tr.length) return null;
-  const cell = td => { const d = [...td.querySelectorAll("i")].map(i => +((i.className.match(/d(\d)/) || [])[1]));
-    return d.length ? { dots: d } : { t: td.textContent.trim() }; };
+  const cell = td => { const d = [...td.querySelectorAll("i:not(.no90)")].map(i => +((i.className.match(/d(\d)/) || [])[1]));   /* point gris à part (02/12 : il sortait en rouge) */
+    return d.length ? { dots: d, no90: !!td.querySelector("i.no90") } : { t: td.textContent.trim() }; };
   const all = tr.map(t => ({ me: t.classList.contains("me"), c: [...t.cells].map(cell) }));
   const top = all.slice(0, 10), mi = all.findIndex(r => r.me);
   const gap = mi >= 10;
@@ -3898,7 +3898,8 @@ function drawRankCard(d){
     for (let k = r.c.length - 1; k >= 2; k--) {
       const v = r.c[k];
       if (v.dots) { const w = dW(v.dots.length);
-        v.dots.forEach((n, j) => { x.fillStyle = col[n] || col[3]; x.beginPath(); x.arc(right - w + R + j * (2*R + DG), y - 13, R, 0, Math.PI*2); x.fill(); }); }
+        v.dots.forEach((n, j) => { x.fillStyle = col[n] || col[3]; x.beginPath(); x.arc(right - w + R + j * (2*R + DG), y - 13, R, 0, Math.PI*2); x.fill(); });
+        if (v.no90) { x.fillStyle = "#9aa59c"; x.beginPath(); x.arc(right - w - 16, y - 13, 4, 0, Math.PI*2); x.fill(); } }
       else if (v.t) { x.textAlign = "right"; x.fillStyle = fg; x.fillText(v.t, right, y); }
       right -= (cw[k] || 0) + 30;
     }
@@ -3906,6 +3907,10 @@ function drawRankCard(d){
     x.fillText(fit((r.c[1] && r.c[1].t) || "", right - 255), 245, y);
     y += RH;
   });
+  if (d.rows.some(r => r.c.some(v => v.no90))) {   /* légende du point gris (02/12) */
+    x.textAlign = "left"; x.fillStyle = "#9aa59c"; x.beginPath(); x.arc(162, y - 26, 4, 0, Math.PI*2); x.fill();
+    x.font = "500 26px Barlow, Arial, sans-serif"; x.fillText("sans les années 90", 180, y - 17);
+  }
   x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "600 34px Barlow, Arial, sans-serif"; x.fillText("tallandsmallplayers.com", W/2, H - 150);
   return c;
 }
