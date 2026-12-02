@@ -47,6 +47,8 @@
   .big{width:100%;text-align:left;padding:16px}
   .big strong{display:block;font-size:18px;margin-bottom:2px}
   .big small{color:var(--muted)}
+  input[type=search]{-webkit-appearance:none;appearance:none}   /* champs de réponse : type « search » pour éviter « Préremplir le contact » sur iPhone (02/12) */
+  input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
   input,textarea,select{font:inherit;color:var(--text);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
   textarea{min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
   label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
@@ -196,7 +198,7 @@
 #clmLive{margin:-4px 0 8px}
 #clmTime{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;font-weight:600;font-size:.85rem}
 #clmTime .clmbar{flex-basis:100%;height:4px;margin:0}
-#clmFlash{margin-top:4px;font-size:.85rem;line-height:1.2}
+#clmFlash{flex:1 1 0;min-width:0;margin:0;font-size:.85rem;line-height:1.2}   /* sous le champ, à gauche de Passer (02/12) */
 #clmFlash:empty{display:none}
 #clmFlash.good{color:var(--good,#7bd88f)}#clmFlash.bad{color:var(--bad)}
 /* Saisie fixée en haut, compacte */
@@ -518,7 +520,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <div class="trioClubs" id="trioClubs"></div>
       <div class="trioCount" id="trioCount"></div>
       <form id="trioForm" class="row">
-        <input id="trioInput" name="reponse-footballeur" placeholder="Écris le nom du joueur" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <input id="trioInput" type="search" name="reponse-footballeur" placeholder="Écris le nom du joueur" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
         <button class="primary" type="submit">Valider</button>
       </form>
       <div class="msg" id="trioMsg"></div>
@@ -676,14 +678,15 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
     </div>
 
     <div class="card" id="guessCard">
-      <div id="clmLive" class="hide"><div id="clmTime"></div><div id="clmFlash"></div></div>
+      <div id="clmLive" class="hide"><div id="clmTime"></div></div>
       <form id="guessForm" class="row">
-        <input id="guessInput" name="reponse-footballeur" placeholder="Écris le nom du joueur" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <input id="guessInput" type="search" name="reponse-footballeur" placeholder="Écris le nom du joueur" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
         <button class="primary" type="submit">Valider</button>
       </form>
       <div class="msg" id="msg"></div>
       <div class="tries" id="tries"></div>
       <div class="gcTools">
+        <div id="clmFlash"></div>
         <div class="hints" id="hints"></div>
         <div class="row">
           <button id="giveUp" style="flex:0 0 auto">Abandonner</button>
@@ -1782,6 +1785,7 @@ function setGameTitle(kind, badge){   /* titre centré de l'écran de jeu (24/11
   document.querySelector("#game .topbar").style.display = kind === "clm" ? "none" : "";
 }
 function startGame(player, mode){
+  $("clmFlash").textContent = "";
   $("clmLive").classList.add("hide"); $("careerCard").classList.remove("hide");
   $("rankBox").classList.add("hide");
   $("shareImg").classList.remove("hide");
