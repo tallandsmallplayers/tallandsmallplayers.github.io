@@ -327,7 +327,8 @@ body:not(.home-bg) .playcount{display:none}
 #decModal .qmBox{max-width:360px;width:100%;text-align:center;margin:0;background:#0b2413}#decModal h2{margin:0 0 6px;font-size:19px}#decModal p{margin:0 0 10px;font-size:14.5px;line-height:1.4}
 #decModal .decOpts{display:flex;flex-direction:column;gap:8px;margin-top:12px}#decModal .decOpts button{width:100%;white-space:nowrap}
 #decModal .decOpts button.on{background:#fff;border-color:#fff;color:#123d1c;font-weight:600}#decModal #decOk{width:100%;margin-top:21px}
-#dpDec{margin:12px 0 0;text-align:center;font-size:12px}#dpDec .linkBtn{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:inherit;padding:0;width:auto;white-space:nowrap}
+#dpDec .decVal{color:var(--accent)}
+#dpDec{margin:12px 0 0;text-align:center;font-size:12px}#dpDec .linkBtn{background:none;border:0;color:#fff;text-decoration:none;font-size:inherit;padding:0;width:auto;white-space:nowrap}
 #grpModal .qmBox{max-width:360px;width:100%;text-align:center;margin:0;background:#0b2413}
 #grpModal h2{margin:0 0 6px;font-size:19px}
 #grpModal p{margin:0 0 10px;font-size:14.5px;line-height:1.4}
@@ -615,7 +616,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
         <li>Envie de te mesurer à tes amis&nbsp;? Crée un groupe depuis un classement et envoie-leur le lien.</li>
       </ul></div>
       <div class="rsec" data-g="daily"><h3>Les 5 fiches du jour</h3>
-      <p>Chaque jour, 5 joueurs tirés dans les décennies de ton choix&nbsp;: 2 faciles, 2 moyens, 1 difficile. Un seul classement pour tous.</p>
+      <p>Chaque jour, 5 joueurs tirés dans les années de ton choix&nbsp;: 2 faciles, 2 moyens, 1 difficile. Un seul classement pour tous.</p>
       <ul>
         <li>Une seule réponse par fiche&nbsp;: 100 points si c'est juste.</li>
         <li>Un coup de pouce&nbsp;? Le poste coûte 25 points, la nationalité 40. Une faute de frappe, 10.</li>
@@ -3560,7 +3561,7 @@ function dpRender(){
   $("dtBox").classList.toggle("hide", !done); $("dtLock").classList.toggle("hide", done); $("dtCount").classList.toggle("hide", !done);
   if (done) dtRender();
   const later = !!cur && decFor(key) !== decCur();
-  $("dpDec").innerHTML = `<button type="button" class="linkBtn" id="dpDecMod">Modifier décennies\u00a0: ${decCur() === "C" ? "2000" : "1990"} → aujourd'hui</button>` + (later ? `<div class="muted" style="margin-top:2px">Nouveau choix appliqué demain.</div>` : "");
+  $("dpDec").innerHTML = `<button type="button" class="linkBtn" id="dpDecMod">Modifier années\u00a0: <span class="decVal">${decCur() === "C" ? "2000" : "1990"} à aujourd'hui</span></button>` + (later ? `<div class="muted" style="margin-top:2px">Nouveau choix appliqué demain.</div>` : "");
   $("dpDecMod").onclick = decOpen;
   if (lsGet("ts_dec", null) === null && !$("dailyPage").classList.contains("hide")) decOpen();
 }
@@ -3570,7 +3571,7 @@ function decOpen(){
   const key = todayKey(), sv = lsGet("ts_daily", null), started = !!(sv && sv.key === key && sv.start);
   const opts = DEC_CHOICES;
   let sel = decCur(); if (!opts.includes(sel)) sel = "A";
-  m.innerHTML = `<div class="card qmBox"><h2>Tes décennies</h2><p class="muted oneLine">Les 5 fiches du jour comprendront des footballeurs\u00a0:</p>
+  m.innerHTML = `<div class="card qmBox"><h2>Tes années</h2><p class="muted oneLine">Les 5 fiches du jour comprendront des footballeurs\u00a0:</p>
     <div class="decOpts">${opts.map(k => `<button type="button" data-k="${k}">${DEC_LBL[k]}</button>`).join("")}</div>
     <p class="muted" style="margin:12px 0 10px;font-size:12px">${started ? "Partie du jour déjà lancée\u00a0: ton choix s'appliquera demain." : "Modifiable à tout moment."}</p>
     <button class="primary" type="button" id="decOk">Valider</button></div>`;
