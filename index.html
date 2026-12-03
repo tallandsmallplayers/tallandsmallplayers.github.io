@@ -190,6 +190,10 @@
 
   /* Résultat : bouton suivant à côté du titre */
 .resHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;margin-bottom:6px}
+#trioEndText{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.trioBig{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;font-size:3.4rem;line-height:1;color:#f2c94c}
+.trioBig small{font-size:.5em;color:#f2c94c}
+.trioSub{font-size:1.1rem;color:#cfdcd2;line-height:1.3}
 .resHead h2{margin:0;flex:1 1 auto;min-width:0;font-size:1.25rem;line-height:1.2}
 .resHead #nextBtn{flex:0 0 auto;padding:10px 14px;white-space:nowrap}
 .resFoot{gap:8px;justify-content:center}
@@ -262,7 +266,7 @@ body.typingC #create .pickDesc{display:none}
 body.typingC #presetSearch{padding-top:7px;padding-bottom:7px}
 body.typingC #create label.lbl{margin:8px 0 4px;font-size:14px}
 body.typingC #defiDuree button{padding:5px 2px}
-body.typingC #genCode{padding-top:8px;padding-bottom:8px;margin-top:8px!important}
+body.typingC #genCode{padding-top:8px;padding-bottom:8px}
 
 #presetHits{margin-top:6px;font-size:14px;color:#7bd88f;min-height:0}
 #presetHits:empty{display:none}
@@ -306,7 +310,7 @@ body #home .grid{grid-template-columns:1fr 1fr}
 #installBox .installTitle{font-size:14px;margin:0 0 5px}
 #installBox .instTabs button{padding:4px 8px}
 /* Icône « Partager le jeu » en haut à gauche de l'accueil (24/11, choix de Maxime) */
-h1.brand{position:relative}#shareGame{display:none;position:absolute;top:-17px;left:-6px;width:40px;height:40px;padding:0;border:none;background:none;align-items:center;justify-content:center;color:var(--accent)}body.home-bg:not(.typing) #shareGame,body.rank-bg:not(.typing) #shareGame{display:flex}
+h1.brand{position:relative}#shareGame{display:none;position:absolute;top:-17px;left:-6px;width:40px;height:40px;padding:0;border:none;background:none;align-items:center;justify-content:center;color:var(--accent)}body.home-bg:not(.typing) #shareGame{display:flex}
 .friendSearch{margin-top:8px}.rank .rkRow>button:only-child{flex:1 1 auto;width:100%}.friendSearch .fsInput{width:100%;box-sizing:border-box;margin:0;padding:6px 10px;font-size:16px;text-align:left}.fsRes{margin-top:4px}
 .soloBlock .soloSettings{margin:0 !important;border-top-left-radius:0;border-top-right-radius:0;border-top:none}
 .playcount{text-align:center;font-size:10.5px;line-height:1.45;color:#fff;margin:12px 0 0;font-weight:500}.playcount span{white-space:nowrap}.playcount .sep{margin:0 10px}
@@ -513,6 +517,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <div class="small muted" style="margin:2px 0 10px">Seul le niveau «&nbsp;Tous&nbsp;» est classé.</div>
       <button class="primary" id="trioGo" style="width:100%">Commencer</button>
       <button id="trioPickRank" style="width:100%;margin-top:10px">Voir le classement</button>
+      <button id="trioShareGame" type="button" style="width:100%;margin-top:10px;padding:6px 12px !important;min-height:0 !important;font-size:.85rem !important">📲 Partage ce jeu à des amis</button>   <!-- 03/12, demande de Maxime -->
     </div>
     <h2 class="pickTitle gameTitle" id="trioTitle"><svg class="ico ico3" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 4.5 L8 2.5 L14 4.5 V11 C14 15.5 11.3 18.6 8 20.5 C4.7 18.6 2 15.5 2 11 Z"/><path d="M16 4.5 L22 2.5 L28 4.5 V11 C28 15.5 25.3 18.6 22 20.5 C18.7 18.6 16 15.5 16 11 Z"/><path d="M5 8.5 H11 M19 8.5 H25" stroke-linecap="round"/></svg>Qui a joué dans ces 2 clubs&nbsp;?</h2>
     <div class="card" id="trioPlay">
@@ -558,6 +563,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <div class="small muted" style="margin:2px 0 10px">Seul le niveau «&nbsp;Tous&nbsp;» est classé.</div>
       <button class="primary" id="clmGo" style="width:100%">Commencer</button>
       <button id="clmPickRank" style="width:100%;margin-top:10px">Voir le classement</button>
+      <button id="clmShareGame" type="button" style="width:100%;margin-top:10px;padding:6px 12px !important;min-height:0 !important;font-size:.85rem !important">📲 Partage ce jeu à des amis</button>   <!-- 03/12, demande de Maxime -->
     </div>
   </section>
 
@@ -569,7 +575,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <h2 class="pickTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><text x="12" y="18.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="Inter,Arial">5</text></svg>Les 5 fiches du jour</h2>
       <p class="small muted" id="dpDesc" style="margin:0 0 10px;text-align:center"><span class="dpD1"></span><span class="dpD2" data-fg="dp">Une seule partie classée par jour.</span></p>
       <div id="dpDay"></div>
-      <button id="dpInvite" style="width:100%">📲 Envoyer à des amis</button>
+      <button id="dpInvite" style="width:100%">📲 Partage ce jeu à des amis</button>
       <div class="dpRanks"><button id="dpRank">Classement du jour</button><button id="dpWeek">Classement de la semaine</button></div>
       <div id="dpDec"></div>
     </div>
@@ -666,6 +672,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
   <section id="rankView" class="hide">
     <button class="back" id="rkBack">← Retour</button>
     <div class="card rank" id="viewRankBox"></div>
+    <button id="rankShareBtn" type="button" style="width:100%;margin-top:10px;padding:6px 12px !important;min-height:0 !important;font-size:.85rem !important">📸 Partage ce classement</button>   <!-- remplace l'icône en haut à gauche (03/12, choix de Maxime) -->
   </section>
 
   <!-- PARTIE -->
@@ -725,14 +732,17 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <h2 class="pickTitle"><svg class="ico ico4" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="8.5" r="2.4"/><path d="M1.2 18.5c0-2.5 1.7-4.5 3.8-4.5.9 0 1.7.3 2.4.8"/><circle cx="29" cy="8.5" r="2.4"/><path d="M32.8 18.5c0-2.5-1.7-4.5-3.8-4.5-.9 0-1.7.3-2.4.8"/><circle cx="12.6" cy="7.6" r="2.9"/><path d="M7.6 20.5c0-3.1 2.2-5.6 5-5.6 1.3 0 2.5.5 3.4 1.4"/><circle cx="21.4" cy="7.6" r="2.9"/><path d="M26.4 20.5c0-3.1-2.2-5.6-5-5.6-1.3 0-2.5.5-3.4 1.4"/></svg>Défi entre amis</h2>
       <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">Choisis un joueur et fais-le deviner à tes amis.</p>
       <label for="presetSearch" id="presetLabel" class="lbl" style="display:none">Choisir un joueur de la base</label>
-      <input id="presetSearch" placeholder="Ex. : Zidane" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div style="display:flex;gap:8px;align-items:stretch">   <!-- « Envoyer le défi » à côté du champ (03/12, demande de Maxime) -->
+        <input id="presetSearch" placeholder="Ex. : Zidane" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="flex:1 1 auto;min-width:0">
+        <button class="primary" id="genCode" style="flex:0 0 auto;white-space:nowrap;margin:0">Envoyer le défi</button>
+      </div>
       <div id="presetHits"></div>
       <select id="preset" hidden style="display:none"><option value="">— Choisis un joueur —</option></select>
       <div class="dureeRow"><label class="lbl">Lien valable</label>
       <div class="levels" id="defiDuree"><button type="button" data-v="900">15 min</button><button type="button" data-v="3600" class="on">1 h</button><button type="button" data-v="10800">3 h</button></div></div>
       <div class="msg bad" id="createMsg"></div>
-      <button class="primary" id="genCode" style="width:100%;margin-top:12px">Envoyer le défi</button>
       <button id="testCode" class="hide" style="width:100%;margin-top:10px">Tester le défi</button>
+      <button id="shareDefiGame" type="button" style="width:100%;margin-top:10px;padding:6px 12px !important;min-height:0 !important;font-size:.85rem !important">📲 Partage ce jeu à des amis</button>   <!-- envoie la page « Défi entre amis » à un ami qui ne connaît pas le jeu (03/12, demande de Maxime) -->
       <div id="codeBox" class="hide" style="margin-top:14px">
         <!-- « Lien à envoyer » et le lien affiché retirés (26/11, demande de Maxime) ; le lien reste en mémoire pour « Copier le lien » -->
         <code class="code hide" id="codeOut"></code>
@@ -1737,6 +1747,11 @@ $("shareGame").onclick = async () => {   /* partage du jeu entier (24/11) ; sur 
   const url = baseUrl(), txt = "Retrouve le footballeur à partir de sa carrière\u00a0!";   /* texte dicté par Maxime (24/11) */
   shareInvite(gameInviteCard(), "tallsmall-jeu.png", url);   /* lien seul : la phrase figure déjà sur l'image (01/12) */ void txt;   /* image d'invitation, comme le défi entre amis (01/12, demande de Maxime) */
 };
+$("shareDefiGame").onclick = () => {   /* lien vers la page « Défi entre amis » (03/12, demande de Maxime) */
+  shareInvite(defiGameCard(), "tallsmall-defi-amis.png", baseUrl() + "?p=defi");
+};
+$("trioShareGame").onclick = () => shareInvite(trioGameCard(), "tallsmall-2-clubs.png", baseUrl() + "?p=trio");   /* 03/12 */
+$("clmShareGame").onclick = () => shareInvite(clmGameCard(), "tallsmall-contre-la-montre.png", baseUrl() + "?p=clm");
 function defiLink(tok){ const c = (lsGet("ts_shorts", {}) || {})[tok]; return baseUrl() + "?d=" + (c || tok); }
 /* Liens courts : le défi est enregistré dans Supabase sous un code de 7 caractères */
 const SHORT_RE = /^[A-Za-z0-9]{7}$/;
@@ -3488,7 +3503,8 @@ function trioEnd(){
   $("trioPlay").classList.add("hide"); $("trioEnd").classList.remove("hide");
   const f = TRIO.found, n = TRIO.played;
   const lbl = selLabel(TRIO);
-  $("trioEndText").textContent = `${f}/${n} en 2 min` + (!TRIO.lv.length ? "" : " · entraînement, non classé");
+  /* score mis en valeur (03/12, demande de Maxime) */
+  $("trioEndText").innerHTML = `<span class="trioBig">${f}<small>/${n}</small></span>${!TRIO.lv.length ? "" : `<span class="trioSub">entraînement, non classé</span>`}`;
   TRIO.key = todayKey();
   lsSet("ts_trio_last", { key: TRIO.key, found: f, played: n });
   if (TRIO.lv.length) { TRIO.sent = true; showTrioRank($("trioRankBox"), false, true); return; }
@@ -3915,6 +3931,18 @@ function gameInviteCard(){
   return drawInviteCard({ title: "Retrouve le footballeur", kicker: "à partir de sa carrière", kickerY: 580, shirt: true, shirtNum: "?", shirtY: 780,
     sub: "4 jeux pour jouer seul ou entre amis", subY: 1045, cta: "Clique sur le lien pour jouer" });
 }
+function trioGameCard(){
+  return drawInviteCard({ icon: "btnTrio", title: "Qui a joué dans ces 2 clubs ?", kicker: "2 clubs, un footballeur à retrouver", kickerY: 640, big: "?", bigSize: 250, bigY: 880,
+    sub: "2 min pour en trouver le plus possible", subY: 975, cta: "Clique sur le lien pour jouer" });
+}
+function clmGameCard(){
+  return drawInviteCard({ icon: "btnClm", title: "Contre-la-montre", kicker: "Retrouve le footballeur", kickerY: 640, big: "?", bigSize: 250, bigY: 880,
+    sub: "30 sec maximum par fiche pendant 2 min", subY: 975, cta: "Clique sur le lien pour jouer" });
+}
+function defiGameCard(){
+  return drawInviteCard({ icon: "btnCreate", title: "Défi entre amis", kicker: "Fais deviner un footballeur", kickerY: 640, big: "?", bigSize: 250, bigY: 880,
+    sub: "à un ami ou à tout un groupe", subY: 975, cta: "Clique sur le lien pour créer ton défi" });
+}
 function defiInviteCard(dur){
   return drawInviteCard({ icon: "btnCreate", title: "Défi entre amis", kicker: "J'ai un joueur à te faire deviner", big: "?", bigSize: 250, bigY: 880,
     sub: "Sois le plus rapide !", sub2: `Tu as ${dur} pour jouer`, subY: 975, cta: "Clique sur le lien pour jouer" });
@@ -3985,6 +4013,7 @@ function drawRankCard(d){
   x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "600 34px Barlow, Arial, sans-serif"; x.fillText("tallandsmallplayers.com", W/2, H - 150);
   return c;
 }
+$("rankShareBtn").onclick = () => shareRankImage();
 function shareRankImage(){
   const d = rankImageData(); if (!d) return;
   shareCanvas(drawRankCard(d), "tallsmall-classement.png", (/5 fiches du jour/.test(d.title) ? "5 fiches du jour\u00a0: le classement" : d.title + " sur TALL&small players") + "\n" + baseUrl());   /* texte dicté par Maxime (30/11) */
@@ -4097,6 +4126,13 @@ if (/[?&]jour\b/.test(location.search)) { show("dailyPage"); dpRender(); fitLine
   const code = extractToken(s);
   if (SHORT_RE.test(code)) { resolveShort(code).then(tok => openDefi(readDefi(tok))).catch(() => {}); return; }
   try { openDefi(readDefi(s)); } catch(e){}
+})();
+
+/* Ouverture directe de la page « Défi entre amis » (?p=defi, 03/12) */
+(function(){
+  const m = /[?&]p=(defi|trio|clm)(?![A-Za-z0-9])/.exec(location.search); if (!m) return;   /* ?p=trio et ?p=clm ajoutés (03/12) */
+  try { history.replaceState(null, "", location.pathname); } catch(e){}
+  setTimeout(() => $({ defi: "btnCreate", trio: "btnTrio", clm: "btnClm" }[m[1]]).onclick(), 300);
 })();
 
 /* Ouverture directe d'un lien d'invitation à un groupe (?g=CODE) */
