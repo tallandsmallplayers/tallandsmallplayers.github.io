@@ -2449,7 +2449,7 @@ async function showDefiRank(el, d, mine){
     ? `Défi officiel jusqu'à ${finTxt(fin/1000).replace(/(\d{1,2}):(\d{2})/, "$1 h $2")}`   /* une ligne (26/11, demande de Maxime) */
     : `Délai officiel terminé ${/^\d/.test(finTxt(fin/1000)) ? "à " : ""}${finTxt(fin/1000)}.`;
   let waRes = "";
-  if (fin && Date.now() > fin) {   // après la fin du délai : bouton visible par tous (la mémoire du créateur n'est pas partagée entre Safari et l'icône de l'écran d'accueil)
+  if (fin && Date.now() > fin && rows.filter(r => !r.createur).length >= 2) {   /* au moins 2 participants, créateur exclu (03/12, demande de Maxime) */ // après la fin du délai : bouton visible par tous (la mémoire du créateur n'est pas partagée entre Safari et l'icône de l'écran d'accueil)
     DEFI_RES = { name: d.player.n, top: winners.slice(0, 5).map(r => ({ p: r.pseudo, ms: r.ms, rates: r.rates || "" })),
       ko: rows.filter(r => !r.won && !r.createur && r.off).map(r => ({ p: r.pseudo, rates: r.rates || "" })) };
     waRes = `<button class="primary btnFin" id="${el.id}ResImg">📸 Partager le résultat</button>`;
@@ -2543,6 +2543,7 @@ function endDefi(won){
   const mine = { pseudo: ps, ms: Math.round(ms), won };
   const joues = lsGet("ts_defi_joues", []); if (!joues.includes(DEFI.tok)) { joues.push(DEFI.tok); lsSet("ts_defi_joues", joues.slice(-200)); }
   defiClearCur();
+  $("shareImg").classList.add("hide");   /* pas de « Partager mon score à des amis » en défi : seul « Partager le résultat » (délai terminé, 2 participants ou plus) (03/12, choix de Maxime) */
   const box = $("rankBox"); box.classList.remove("hide");
   box.innerHTML = `<h3>Classement du Défi entre amis</h3><div class="small muted">Envoi de ton résultat…</div>`;
   const dRow = { defi: DEFI.tok, device: deviceId(), pseudo: ps, won, essai: won ? essai : 0, ms: mine.ms, createur: !!createur, rates: G.tries.length ? G.tries.map(t => t.slice(0, 40)).join(", ").slice(0, 120) : null }, dTok = DEFI.tok;
@@ -2861,7 +2862,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-02f";
+const BUILD = "2026-12-03a";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3859,6 +3860,14 @@ function drawInviteCard(d){
     x.quadraticCurveTo(0,-96,-48,-150); x.closePath();
     x.lineJoin = "round"; x.lineWidth = 7; x.strokeStyle = "#f2c94c"; x.stroke();
     x.beginPath(); x.moveTo(-48,-150); x.quadraticCurveTo(0,-96,48,-150); x.lineWidth = 7; x.stroke();
+    { /* écusson sur le cœur (03/12, demande de Maxime) : blason générique, étoile au centre */
+      const ex = 72, ey = -62;
+      x.save(); x.translate(ex, ey); x.scale(.7, .7); x.translate(-ex, -ey);
+      x.beginPath(); x.moveTo(ex-24,ey-30); x.lineTo(ex+24,ey-30); x.lineTo(ex+24,ey+2); x.quadraticCurveTo(ex+22,ey+24,ex,ey+34); x.quadraticCurveTo(ex-22,ey+24,ex-24,ey+2); x.closePath();
+      x.lineWidth = 5; x.stroke();
+      x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 5.5 : 13, a = -Math.PI/2 + i*Math.PI/5; x.lineTo(ex + r*Math.cos(a), ey - 1 + r*Math.sin(a)); } x.closePath();
+      x.fillStyle = "#f2c94c"; x.fill(); x.restore();
+    }
     if (d.shirtNum) { x.fillStyle = "#f2c94c"; x.font = "700 170px 'Barlow Condensed', Arial, sans-serif"; x.textAlign = "center"; x.fillText(d.shirtNum, 0, 95); }
     x.restore();
   } else {
