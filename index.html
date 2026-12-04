@@ -1725,7 +1725,20 @@ function decode(code){ return JSON.parse(decodeURIComponent(escape(atob(code.rep
 /* ---------- liens de défi ---------- */
 const PUBLIC_URL = "https://tallandsmallplayers.com/";            // adresse publique du jeu, à renseigner une fois hébergé
 const DEFI_DELAI = 0;             // défis créés avant le 22/11 : pas de délai officiel, tout le monde est classé
-const defiDelai = d => (d && d.l) || DEFI_DELAI;   // délai choisi par le créateur (5 min, 15 min, 1 h, 3 h ; 24 h pour les défis créés le 22/11 avant 21 h 30) ; anciens défis : aucun
+/* « Donner la réponse » (04/12, demande de Maxime) : le créateur arrête le défi plus tôt ; heure d'arrêt lue dans Supabase (defi_close), gardée sur le téléphone */
+let DEFI_CLOSED = null;
+const closedMap = () => DEFI_CLOSED || (DEFI_CLOSED = (() => { try { return JSON.parse(localStorage.getItem("ts_defi_closed")) || {}; } catch(e){ return {}; } })());
+async function fetchClosed(toks){
+  toks = [...new Set((toks || []).filter(Boolean))]; if (!toks.length) return false;
+  const r = await fetch(SB_URL + "/defi_close?select=tok,closed_at&tok=in.(" + toks.map(t => '"' + t + '"').join(",") + ")", { headers: { apikey: SB_KEY } });
+  if (!r.ok) return false;
+  const M = closedMap(); let ch = false;
+  (await r.json()).forEach(x => { const sec = Math.floor(Date.parse(x.closed_at) / 1000); if (sec && M[x.tok] !== sec) { M[x.tok] = sec; ch = true; } });
+  if (ch) { const now = Date.now() / 1000; Object.keys(M).forEach(t => { if (now - M[t] > 7 * 86400) delete M[t]; }); try { localStorage.setItem("ts_defi_closed", JSON.stringify(M)); } catch(e){} }
+  return ch;
+}
+const defiClosedAt = d => (d && d.tok && closedMap()[d.tok]) || 0;
+const defiDelai = d => { const l = (d && d.l) || DEFI_DELAI, c = defiClosedAt(d); return l && c && d.t ? Math.max(1, Math.min(l, c - d.t)) : l; };   // délai choisi par le créateur (5 min, 15 min, 1 h, 3 h ; 24 h pour les défis créés le 22/11 avant 21 h 30) ; anciens défis : aucun
 const finTxt = sec => { const d = new Date(sec*1000), n = new Date(), dm = new Date(); dm.setDate(n.getDate()+1);
   if (d.toDateString() === n.toDateString()) return hhmm(sec);
   if (d.toDateString() === dm.toDateString()) return "demain " + hhmm(sec);
@@ -2024,6 +2037,14 @@ function endGame(won){
   $("guessCard").classList.add("hide");
   const rc = $("resultCard"); rc.classList.remove("hide"); rc.classList.toggle("lost", !won);
   $("resultTitle").textContent = won ? `Bravo : ${G.p.n}` : `Il s'agissait de ${G.p.n}`;
+  /* défi entre amis perdu ou abandonné : réponse cachée jusqu'à la fin du délai, puis affichée (04/12, choix de Maxime) */
+  if (!won && G.mode === "chrono" && DEFI) {
+    const fin = DEFI.t && defiDelai(DEFI) ? DEFI.t + defiDelai(DEFI) : 0, att = defiRepAtt(DEFI);
+    if (att) {
+      const t = $("resultTitle"), tok = DEFI.tok, nom = G.p.n; t.textContent = att; t.dataset.tok = tok;
+      setTimeout(() => { if (t.dataset.tok === tok) { t.textContent = `Il s'agissait de ${nom}`; delete t.dataset.tok; } }, Math.max(0, fin * 1000 - Date.now()) + 1000);
+    }
+  }
   const n = G.tries.length;
   $("resultText").textContent = won
     ? `Trouvé ${n === 0 ? "du premier coup" : "après " + n + " proposition" + (n>1?"s":"") + " erronée" + (n>1?"s":"")}. Score : ${G.score} points.`
@@ -2310,13 +2331,14 @@ async function loadMyDefis(){
       body: JSON.stringify({ p_pseudo: myPseudo(), p_token: myToken() }) });
     if (!r.ok) throw 0; list = (await r.json()) || [];
   } catch(e){ return; }
+  try { await fetchClosed(list.map(x => x && x.tok)); } catch(e){}
   const now = Date.now() / 1000, seen = new Set(), out = [];
   list.sort((a, b) => (a.role === "cree" ? 0 : 1) - (b.role === "cree" ? 0 : 1));   // un défi créé puis joué par son créateur reste « Ton défi »
   list.forEach(x => {
     if (!x || !x.tok || seen.has(x.tok)) return;
     let d; try { d = readDefi(x.tok); } catch(e){ return; }
     if (!d.t || !d.l) return;
-    const end = d.t + d.l; if (now > end + MYD_KEEP) return;
+    const end = d.t + defiDelai(d); if (now > end + MYD_KEEP) return;
     seen.add(x.tok); out.push({ d, role: x.role, creator: x.creator, end });
   });
   out.sort((a, b) => ((a.end < now) - (b.end < now)) || (a.end < now ? b.end - a.end : a.end - b.end));   // en cours d'abord
@@ -2393,7 +2415,8 @@ function renderMyDefis(){
    au dépliage et toutes les 30 s tant que la page est ouverte (01/12 : restait sur « Personne n'a encore joué ») */
 function mdSetStatus(i, rows){
   const m = MYDEFIS[i], el = $("mdS" + i); if (!m || !el) return;
-  const fini = Date.now() / 1000 > m.end, base = fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end);
+  m.end = m.d.t + defiDelai(m.d);
+  const fini = Date.now() / 1000 > m.end, base = fini ? (defiClosedAt(m.d) && m.d.t + m.d.l > m.end ? "Réponse donnée à " : "Terminé à ") + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end);
   const j = rows.filter(r => !r.createur), f = j.filter(r => r.won).length;
   el.textContent = base + (j.length ? ` · ${j.length}\u00a0participant${j.length > 1 ? "s" : ""} · ${f}\u00a0trouvé${f > 1 ? "s" : ""}` : " · Personne n'a encore joué");
   mdFit(el);
@@ -2408,6 +2431,9 @@ function mdRefreshCounts(){ MYDEFIS.forEach((m, i) => sbDefiRows(m.d.tok).then(r
 setInterval(() => { const c = $("create"); if (c && !c.classList.contains("hide") && document.visibilityState === "visible" && MYDEFIS.length) mdRefreshCounts(); }, 30000);
 /* ---------- classement commun d'un défi entre amis ---------- */
 let DEFI_TIMER = null;
+/* propositions ratées : majuscule initiale à chacune ; moins de 2 propositions = abandon (04/12, choix de Maxime) */
+const ratesList = s => (s || "").split(",").map(t => t.trim()).filter(Boolean).map(t => t.charAt(0).toUpperCase() + t.slice(1));
+const ratesTxt = s => ratesList(s).join(", ");
 async function sbDefiSend(row){
   const r = await fetch(SB_URL + "/defi_scores", { method: "POST",
     headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -2431,6 +2457,7 @@ function defiResend(el, d){
 async function sbDefiRows(tok){
   const r = await fetch(SB_URL + "/defi_ranking?defi=eq." + encodeURIComponent(tok) + "&select=pseudo,won,essai,ms,createur,created_at,rates&order=created_at.asc&limit=500", { headers: { apikey: SB_KEY } });
   if (!r.ok) throw new Error("lecture " + r.status);
+  try { await fetchClosed([tok]); } catch(e){}
   return r.json();
 }
 async function showDefiRank(el, d, mine){
@@ -2456,18 +2483,18 @@ async function showDefiRank(el, d, mine){
   if (mi >= 0 && cls(rows[mi]) === 0) head = mi === 0 ? `Tu es en tête (${winners.length} joueur${winners.length>1?"s ont":" a"} trouvé${dl})` : `Tu es ${rangTxt(mi+1)} sur ${winners.length}${dl}`;
   else if (winners.length) head = `${fin && Date.now() > fin ? "Vainqueur" : "En tête"} : ${esc(winners[0].pseudo)} (${fmtDur(winners[0].ms)})`;
   else head = rows.length ? "Personne n'a encore trouvé" + (fin ? " dans le délai" : "") : "Aucun résultat pour l'instant";
-  const etat = r => r.createur ? "créateur" : !r.won ? "pas trouvé" : r.off ? fmtDur(r.ms) : fmtDur(r.ms) + " (hors délai)";   /* « 1 min 43 » (26/11) */
+  const etat = r => r.createur ? "créateur" : !r.won ? (ratesList(r.rates).length < 2 ? "abandon" : "pas trouvé") : r.off ? fmtDur(r.ms) : fmtDur(r.ms) + " (hors délai)";   /* « 1 min 43 » (26/11) */
   /* réponses ratées : le créateur les voit toujours ; les autres joueurs seulement après la fin du délai, sauf les leurs (30/11, choix de Maxime) */
   const createurV = lsGet("ts_crees", []).includes(d.tok) || MYDEFIS_ALL.some(m => m.role === "cree" && m.d.tok === d.tok);
   const voitRates = createurV || ((!fin || Date.now() > fin) && (mine || lsGet("ts_defi_joues", []).includes(d.tok)));
   const moi = (myPseudo() || "").trim().toLowerCase();
   const voit = r => !!r.rates && (voitRates || (moi && (r.pseudo || "").trim().toLowerCase() === moi));
-  const rate = r => voit(r) ? ` <span class="rates">Raté : ${esc(r.rates)}</span>` : "";   /* sur la même ligne que le pseudo (26/11) */
+  const rate = r => voit(r) ? ` <span class="rates">Raté : ${esc(ratesTxt(r.rates))}</span>` : "";   /* sur la même ligne que le pseudo (26/11) */
   let n = 0;
   const body = rows.map((r,i) => {
     const rang = cls(r) === 0 ? rangTxt(++n) : "–";
     if (!r.won && !r.createur && voit(r))   /* propositions ratées sur la ligne du joueur, à gauche de « pas trouvé » (26/11) */
-      return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p" colspan="2" style="white-space:normal">${esc(r.pseudo)} <span class="rates">Raté : ${esc(r.rates)}</span></td><td class="n">${etat(r)}</td></tr>`;
+      return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p" colspan="2" style="white-space:normal">${esc(r.pseudo)} <span class="rates">Raté : ${esc(ratesTxt(r.rates))}</span></td><td class="n">${etat(r)}</td></tr>`;
     return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.won ? (r.essai === 1 ? "1er essai" : "2e essai") : ""}</td><td class="n">${etat(r)}</td></tr>`;
   }).join("");
   const live = fin ? Date.now() < fin + 60000 : true;
@@ -2480,6 +2507,10 @@ async function showDefiRank(el, d, mine){
       ko: rows.filter(r => !r.won && !r.createur && r.off).map(r => ({ p: r.pseudo, rates: r.rates || "" })) };
     waRes = `<button class="primary btnFin" id="${el.id}ResImg">📸 Partager le résultat</button>`;
   }
+  const tt = $("resultTitle");
+  if (tt && tt.dataset.tok === d.tok && fin && Date.now() > fin) { tt.textContent = `Il s'agissait de ${d.player.n}`; delete tt.dataset.tok; }
+  if (el.classList.contains("mdRank") && createurV && fin && Date.now() < fin)
+    waRes += `<button class="btnFin mdGive" id="${el.id}Give" type="button">Donner la réponse</button>`;
   el.innerHTML = `<h3>Classement du Défi entre amis</h3>`   /* ligne « En tête… / Tu es… » retirée (26/11, demande de Maxime) */ + `
     ${rows.length ? `<table>${body}</table>` : ""}
     ${el.classList.contains("mdRank") ? "" : `<div class="small muted" style="margin-top:6px">${note}</div>`}
@@ -2489,13 +2520,35 @@ async function showDefiRank(el, d, mine){
     el.querySelector(".pendBtn").onclick = () => defiResend(el, d);
   }
   if ($(el.id + "Refresh")) $(el.id + "Refresh").onclick = () => showDefiRank(el, d, mine);
+  if ($(el.id + "Give")) $(el.id + "Give").onclick = () => defiGive(d);
   if ($(el.id + "ResImg")) $(el.id + "ResImg").onclick = () => shareCanvas(drawDefiResult(DEFI_RES), "tallsmall-defi.png", "Résultat du défi TALL&small players");
   if (el.id === "rankBox" && $("rankBoxResImg")) $("shareImg").classList.add("hide");   /* délai terminé : « Partager le résultat » remplace « Partager mon score à des amis » (doublon, 30/11) */
   if (live) DEFI_TIMER = setTimeout(() => { if (el.offsetParent !== null) showDefiRank(el, d, mine); }, 15000);
 }
 /* ---------- défi chronométré ---------- */
+function defiGive(d){
+  let m = $("quitModal");
+  if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
+  m.innerHTML = `<div class="qmBox card"><h2>Donner la réponse&nbsp;?</h2><p class="small muted" style="margin:0 0 12px">Le défi s'arrête maintenant pour tout le monde. Ceux qui n'ont pas trouvé verront « ${esc(d.player.n)} ».</p>
+    <button class="primary" id="qmStay">Non</button><button id="qmQuit">Oui</button><div class="msg bad small" id="qmMsg"></div></div>`;
+  m.classList.remove("hide");
+  $("qmStay").onclick = () => m.classList.add("hide");
+  $("qmQuit").onclick = async () => {
+    $("qmQuit").disabled = true; $("qmMsg").textContent = "";
+    try {
+      const r = await fetch(SB_URL + "/rpc/defi_close", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_pseudo: myPseudo(), p_token: myToken(), p_tok: d.tok }) });
+      const j = r.ok ? await r.json() : null;
+      if (!j || j.status !== "ok") throw j && j.status === "not_creator" ? "Ce défi n'a pas été retrouvé sous ton pseudo : impossible de l'arrêter." : "Impossible pour le moment. Réessaie dans un instant.";
+      const M = closedMap(); M[d.tok] = Math.floor(Date.parse(j.closed_at) / 1000) || Math.floor(Date.now() / 1000);
+      try { localStorage.setItem("ts_defi_closed", JSON.stringify(M)); } catch(e){}
+      m.classList.add("hide"); loadMyDefis();
+    } catch(e){ $("qmMsg").textContent = typeof e === "string" ? e : "Impossible pour le moment. Réessaie dans un instant."; $("qmQuit").disabled = false; }
+  };
+}
 let DEFI = null;
 function openDefi(d){
+  if (!defiClosedAt(d)) fetchClosed([d.tok]).then(ch => { if (ch && DEFI === d && !$("intro").classList.contains("hide")) openDefi(d); }).catch(() => {});
   DEFI = d;
   const now = Math.floor(Date.now()/1000);
   const fin = d.t && defiDelai(d) ? d.t + defiDelai(d) : 0;
@@ -2515,7 +2568,7 @@ function openDefi(d){
   const dejaJoue = !createurDefi && !cur && lsGet("ts_defi_joues", []).includes(d.tok);
   $("startDefi").classList.toggle("hide", dejaJoue);
   $("startDefi").textContent = cur ? "Reprendre (le chrono a continué)" : "Commencer";
-  if (dejaJoue) $("introCreator").textContent = "Tu as déjà joué ce défi : voici le classement."
+  if (dejaJoue) $("introCreator").textContent = defiRepAtt(d) ? `Tu as déjà joué ce défi. ${defiRepAtt(d)} : voici le classement.` : `Tu as déjà joué ce défi. C'était ${d.player.n} : voici le classement.`;   /* réponse visible après le délai (04/12) */
   if (dejaJoue) { $("pseudoKnown").classList.add("hide"); $("pseudoAsk").classList.add("hide"); }
   show("intro");
   $("introRank").classList.add("hide");
@@ -2544,6 +2597,12 @@ function defiSaveCur(start){
   lsSet("ts_defi_cur", all);
 }
 function defiClearCur(){ const all = lsGet("ts_defi_cur", {}) || {}; if (DEFI && all[DEFI.tok]) { delete all[DEFI.tok]; lsSet("ts_defi_cur", all); } }
+/* « Réponse à 17 h 08 » tant que le délai court (sauf créateur), sinon "" */
+function defiRepAtt(d){
+  const fin = d && d.t && defiDelai(d) ? d.t + defiDelai(d) : 0;
+  if (!fin || Date.now() / 1000 >= fin || lsGet("ts_crees", []).includes(d.tok)) return "";
+  return "Réponse à " + finTxt(fin).replace(/(\d{1,2}):(\d{2})/, "$1 h $2");
+}
 function endDefi(won){
   const ms = G.end - G.start;
   const fin = DEFI.t && defiDelai(DEFI) ? DEFI.t + defiDelai(DEFI) : 0;
@@ -2888,7 +2947,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-03c";
+const BUILD = "2026-12-04a";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4055,13 +4114,13 @@ function drawDefiResult(r){
     x.fillStyle = i === 0 ? "rgba(242,201,76,.16)" : "rgba(255,255,255,.06)"; roundRect(x, 140, y - 50, W - 280, h - 8, 18); x.fill();
     x.textAlign = "left"; x.fillStyle = medal[i]; x.font = "700 46px 'Barlow Condensed', Arial, sans-serif"; x.fillText(i === 0 ? "1er" : (i+1) + "e", 170, y);
     x.fillStyle = "#ffffff"; x.font = "600 44px Barlow, Arial, sans-serif"; x.fillText(fit(t.p, 520), 260, y);
-    x.textAlign = "right"; x.fillStyle = "#ffffff"; x.font = "600 44px 'Barlow Condensed', Arial, sans-serif"; x.fillText(fmtTime(t.ms), W - 170, y);
-    if (t.rates) { x.textAlign = "left"; x.fillStyle = "#ff8a8a"; x.font = "italic 400 32px Barlow, Arial, sans-serif"; x.fillText(fit("raté : " + t.rates, W - 450), 260, y + 40); }
+    x.textAlign = "right"; x.fillStyle = "#ffffff"; x.font = "600 44px 'Barlow Condensed', Arial, sans-serif"; x.fillText(fmtDur(t.ms), W - 170, y);   /* « 1 min 15 » comme le classement (04/12, demande de Maxime) */
+    if (t.rates) { x.textAlign = "left"; x.fillStyle = "#ff8a8a"; x.font = "italic 400 32px Barlow, Arial, sans-serif"; x.fillText(fit("raté : " + ratesTxt(t.rates), W - 450), 260, y + 40); }
     y += h + 6;
   });
   if (r.ko.length) {
     y += 20; x.textAlign = "left"; x.fillStyle = "#cfdcd2"; x.font = "600 36px Barlow, Arial, sans-serif"; x.fillText("Pas trouvé", 170, y); y += 52;
-    const two = s => { const a = (s || "").split(",").map(t => t.trim()).filter(Boolean); while (a.length < 2) a.push("–"); return a.slice(0, 2).join(", "); };
+    const two = s => { const a = ratesList(s); return a.length < 2 ? a.concat("abandon").join(", ") : a.slice(0, 2).join(", "); };
     const lines = r.ko.map(k => k.p + " (" + two(k.rates) + ")");
     const max = 12;
     x.fillStyle = "#ff8a8a"; x.font = "italic 400 34px Barlow, Arial, sans-serif";
