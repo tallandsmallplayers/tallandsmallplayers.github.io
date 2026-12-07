@@ -385,7 +385,7 @@ body:not(.home-bg) .playcount{display:none}
   #home .rulescard .rules-more{font-size:12px;line-height:1.35;margin-top:6px}
   #home .rulescard .rules-more h3{font-size:14px;margin:8px 0 1px}
 
-#home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl{text-align:center}
+#home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank .koH{font-weight:600;color:#cfdcd2;margin:12px 0 4px;font-size:15px}.rank .koL{color:#ff8a8a;font-style:italic;font-size:15px;line-height:1.5}.rank .koL.me{font-weight:600}.rank .koL span{font-weight:400}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl{text-align:center}
 #myDefis{margin-top:14px;padding-top:12px;padding-bottom:6px}
 #myDefis h3{margin:0 0 4px;text-align:center}
 .mdItem+.mdItem{border-top:1px solid var(--line)}
@@ -2490,13 +2490,16 @@ async function showDefiRank(el, d, mine){
   const moi = (myPseudo() || "").trim().toLowerCase();
   const voit = r => !!r.rates && (voitRates || (moi && (r.pseudo || "").trim().toLowerCase() === moi));
   const rate = r => voit(r) ? ` <span class="rates">Raté : ${esc(ratesTxt(r.rates))}</span>` : "";   /* sur la même ligne que le pseudo (26/11) */
+  /* présentation alignée sur l'image « Partager le résultat » (04/12, choix B de Maxime) : tableau des joueurs qui ont trouvé, puis bloc « Pas trouvé » */
   let n = 0;
-  const body = rows.map((r,i) => {
+  const body = rows.map((r,i) => [r,i]).filter(([r]) => r.won || r.createur).map(([r,i]) => {
     const rang = cls(r) === 0 ? rangTxt(++n) : "–";
-    if (!r.won && !r.createur && voit(r))   /* propositions ratées sur la ligne du joueur, à gauche de « pas trouvé » (26/11) */
-      return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p" colspan="2" style="white-space:normal">${esc(r.pseudo)} <span class="rates">Raté : ${esc(ratesTxt(r.rates))}</span></td><td class="n">${etat(r)}</td></tr>`;
-    return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.won ? (r.essai === 1 ? "1er essai" : "2e essai") : ""}</td><td class="n">${etat(r)}</td></tr>`;
+    return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p" style="white-space:normal">${esc(r.pseudo)}${rate(r)}</td><td class="n">${r.won ? (r.essai === 1 ? "1er essai" : "2e essai") : ""}</td><td class="n">${etat(r)}</td></tr>`;
   }).join("");
+  const koTxt = r => { const a = voit(r) ? ratesList(r.rates) : [], ab = ratesList(r.rates).length < 2;
+    return a.length ? a.slice(0, 2).join(", ") + (ab ? ", abandon" : "") : ab ? "abandon" : "deux essais ratés"; };
+  const ko = rows.map((r,i) => [r,i]).filter(([r]) => !r.won && !r.createur).map(([r,i]) =>
+    `<div class="koL${i === mi ? " me" : ""}">${esc(r.pseudo)} <span>(${esc(koTxt(r))})</span></div>`).join("");
   const live = fin ? Date.now() < fin + 60000 : true;
   const note = !fin ? "Classement : 1er essai devant 2e essai, puis du plus rapide au plus lent (de « Commencer » à la bonne réponse). Il se met à jour automatiquement." : Date.now() < fin
     ? `Défi officiel jusqu'à ${finTxt(fin/1000).replace(/(\d{1,2}):(\d{2})/, "$1 h $2")}`   /* une ligne (26/11, demande de Maxime) */
@@ -2512,7 +2515,8 @@ async function showDefiRank(el, d, mine){
   if (el.classList.contains("mdRank") && createurV && fin && Date.now() < fin)
     waRes += `<button class="btnFin mdGive" id="${el.id}Give" type="button">Donner la réponse</button>`;
   el.innerHTML = `<h3>Classement du Défi entre amis</h3>`   /* ligne « En tête… / Tu es… » retirée (26/11, demande de Maxime) */ + `
-    ${rows.length ? `<table>${body}</table>` : ""}
+    ${body ? `<table>${body}</table>` : rows.length ? `<div class="small muted" style="margin:4px 0">Personne n'a encore trouvé.</div>` : ""}
+    ${ko ? `<div class="koH">Pas trouvé</div>${ko}` : ""}
     ${el.classList.contains("mdRank") ? "" : `<div class="small muted" style="margin-top:6px">${note}</div>`}
     ${waRes ? `<div class="row" style="margin-top:10px">${waRes}</div>` : ""}`;   /* bouton Actualiser supprimé (02/12, décision de Maxime) : mise à jour seule toutes les 15 s pendant le défi */   /* boutons fins, sur une ligne ; Défis en cours : « Délai officiel terminé » retiré, doublon de « Terminé à » (30/11) */
   if (pend) {
@@ -2947,7 +2951,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-04a";
+const BUILD = "2026-12-07b";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3057,6 +3061,7 @@ function dailyRestoreCur(){
 function dailyStart(){
   startGame(JSON.parse(JSON.stringify(PLAYERS[DAILY.list[DAILY.idx]])), "daily");
   dailyRestoreCur();
+  awayDaily();   /* page rechargée après une sortie pendant cette fiche : règle des 15 s appliquée à la reprise */
   clearInterval(window._dtick); window._dtick = setInterval(renderSession, 1000);
 }
 function dailyEnd(won){
@@ -3814,6 +3819,17 @@ function dtStart(){
 }
 async function dailyGo(){
   const k0 = todayKey(), s0 = lsGet("ts_daily", null);
+  /* Règle des sorties (15 s) annoncée une seule fois par appareil, avant la première partie (07/12, choix de Maxime) */
+  if (!lsGet("ts_away_info", false) && !(s0 && s0.key === k0 && (s0.res || []).length >= 5)) {
+    let m = $("quitModal");
+    if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
+    m.innerHTML = `<div class="qmBox card"><h2>Avant de commencer</h2>
+      <p>Ne quitte pas le jeu pendant une fiche. Si tu t'absentes plus de 15&nbsp;secondes, la fiche compte comme non trouvée.</p>
+      <button class="primary" id="awInfoOk">J'ai compris</button></div>`;
+    m.classList.remove("hide");
+    $("awInfoOk").onclick = () => { m.classList.add("hide"); lsSet("ts_away_info", true); dailyGo(); };
+    return;
+  }
   if (!(s0 && s0.key === k0 && s0.start)) {   // nouvelle partie : vérifier d'abord que la page est la version en ligne
     const b = $("dpGo"); if (b) b.disabled = true;
     const ok = await freshOrGo(true); if (b) b.disabled = false;
@@ -4164,6 +4180,62 @@ $("shareImg").onclick = () => {
 };
 $("shareImgRetry").onclick = trySharePng;
 $("shareImgClose").onclick = () => $("shareOverlay").classList.add("hide");
+
+/* Sorties du jeu (07/12, choix de Maxime).
+   5 fiches du jour (partie classée) : une sortie de plus de 15 s pendant une fiche en cours la fait compter comme non trouvée ;
+   fenêtre « Fiche perdue » au retour, sans la réponse ; règle annoncée une seule fois par appareil (dailyGo, ts_away_info). Entraînement non concerné.
+   Hors partie : retour à l'accueil après une absence d'au moins 1 min (au-dessous, l'écran reste : partage, notification…). */
+const AWAY_MAX = 15000, AWAY_HOME = 60000;
+let awayAt = 0;
+const awayClear = () => { try { localStorage.removeItem("ts_away"); } catch(e){} };
+function dailyFicheEnCours(){ return dailyInProgress() && G && !G.over; }
+function partieEnCours(){
+  const vis = id => !$(id).classList.contains("hide");
+  if (vis("trio")) return !!(TRIO && !TRIO.over);
+  if (!vis("game") || !G) return false;
+  if (!G.over) return true;
+  if (G.mode === "daily") return DAILY.res.length < DAILY.list.length;
+  if (G.mode === "solo") return !!(SESSION.live && !SESSION.over);
+  if (G.mode === "clm") return !!(CLM && !CLM.over);
+  return false;
+}
+function awayMark(){
+  if (!awayAt) awayAt = Date.now();
+  if (!dailyFicheEnCours()) return;
+  const a = lsGet("ts_away", null);
+  if (!(a && a.key === DAILY.key && a.idx === DAILY.idx)) lsSet("ts_away", { key: DAILY.key, idx: DAILY.idx, t: awayAt });
+}
+function awayDaily(){   // true si une sortie a été traitée pour la fiche en cours
+  const a = lsGet("ts_away", null);
+  if (!a) return false;
+  if (!(dailyFicheEnCours() && a.key === DAILY.key && a.idx === DAILY.idx)) { if (a.key !== todayKey() || dailyFicheEnCours()) awayClear(); return false; }
+  awayClear();
+  const ms = Date.now() - a.t;
+  if (ms > AWAY_MAX) awayLose(ms);
+  return true;
+}
+function awayLose(ms){
+  G.score = 0; endGame(false);
+  const last = DAILY.res.length >= DAILY.list.length;
+  let m = $("quitModal");
+  if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
+  m.innerHTML = `<div class="qmBox card"><h2>Fiche perdue</h2>
+    <p>Tu as quitté le jeu pendant <strong>${fmtDur(ms)}</strong> alors que la fiche était en cours. Au-delà de 15&nbsp;secondes, la fiche compte comme non trouvée.</p>
+    <button class="primary" id="awOk">${last ? "Voir mon résultat" : "Joueur suivant"}</button></div>`;
+  m.classList.remove("hide");
+  $("awOk").onclick = () => { m.classList.add("hide"); if (!last) $("nextBtn").onclick(); };
+}
+function awayBack(){
+  const t0 = awayAt; awayAt = 0;
+  if (awayDaily()) return;
+  if (t0 && Date.now() - t0 >= AWAY_HOME && !partieEnCours() && $("home").classList.contains("hide")) {
+    const so = $("shareOverlay"); if (so) so.classList.add("hide");
+    show("home");
+  }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") awayMark(); else awayBack(); });
+window.addEventListener("pagehide", awayMark);
+window.addEventListener("pageshow", e => { if (e.persisted) awayBack(); });
 
 /* Nouvelle version en ligne : rechargement automatique depuis l'accueil ou la page des 5 fiches (jamais pendant une partie) */
 async function checkBuildIdle(){
