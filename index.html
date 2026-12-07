@@ -2465,6 +2465,12 @@ async function homeOpenCount(){
 setTimeout(homeOpenCount, 1800);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !$("home").classList.contains("hide")) homeOpenCount(); });
 document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click", () => { OD_LAST = 0; setTimeout(homeOpenCount, 400); }));
+/* logo TALL&small players : un clic ramène à l'accueil, comme « ← Accueil » (même garde pendant les 5 fiches du jour) — 07/12, demande de Maxime.
+   Le bouton de partage placé dans le titre garde son propre rôle. */
+document.querySelectorAll(".brand > img, .brand > span").forEach(el => {
+  el.style.cursor = "pointer"; el.setAttribute("role", "link"); el.title = "Accueil";
+  el.addEventListener("click", () => { const b = document.querySelector("[data-home]"); if (b) b.click(); else show("home"); });
+});
 /* « Trouvé en 1 min 15 · 2e » / « Trouvé hors délai » / « Pas trouvé » à la place de « Joué » (07/12, demande de Maxime) ;
    même ordre que le classement du défi (showDefiRank) */
 async function odResult(i, o){
@@ -3076,7 +3082,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-07e";
+const BUILD = "2026-12-07f";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
