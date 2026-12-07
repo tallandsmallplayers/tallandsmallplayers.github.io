@@ -387,6 +387,13 @@ body:not(.home-bg) .playcount{display:none}
 
 #home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank .koH{font-weight:600;color:#cfdcd2;margin:12px 0 4px;font-size:15px}.rank .koL{color:#ff8a8a;font-style:italic;font-size:15px;line-height:1.5}.rank .koL.me{font-weight:600}.rank .koL span{font-weight:400}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl{text-align:center}
 #myDefis{margin-top:14px;padding-top:12px;padding-bottom:6px}
+#openDefis{margin-top:14px;padding-top:12px;padding-bottom:6px}#openDefis h3{margin:0 0 4px;text-align:center}
+#openDefis .odList{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.odWin{color:var(--accent);font-weight:600}#home .big small.odBadge{color:var(--accent);font-weight:600;margin-top:2px}
+.odItem{display:flex;align-items:center;gap:10px;padding:8px 2px}.odBlk+.odBlk{border-top:1px solid var(--line)}#openDefis .odList{max-height:340px}
+.odTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.odTxt .mdS{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.odItem button{flex:0 0 auto;padding:6px 14px}.odItem button[data-r]{padding:5px 10px;font-size:14px}.odTxt .mdS{text-overflow:clip}
+.pubRow{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px;color:var(--text)}.pubRow input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 #myDefis h3{margin:0 0 4px;text-align:center}
 .mdItem+.mdItem{border-top:1px solid var(--line)}
 /* liste défilante (01/12) et petite croix pour retirer un défi */
@@ -454,7 +461,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
     </div>
     <div class="soloBlock">
       <div class="dailyWrap jeuLibre"><button class="big" id="btnSolo"><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 7.6V3.2M15.3 10l4.2-1.4M14 13.9l2.6 3.6M10 13.9l-2.6 3.6M8.7 10 4.5 8.6"/></svg>Jeu libre</strong><small id="soloSub">4 min pour marquer le plus de points</small></button><button class="rankBtn hide" id="soloRankBtn">Classement</button></div>
-      <button class="big" id="btnCreate"><strong><svg class="ico ico4" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="8.5" r="2.4"/><path d="M1.2 18.5c0-2.5 1.7-4.5 3.8-4.5.9 0 1.7.3 2.4.8"/><circle cx="29" cy="8.5" r="2.4"/><path d="M32.8 18.5c0-2.5-1.7-4.5-3.8-4.5-.9 0-1.7.3-2.4.8"/><circle cx="12.6" cy="7.6" r="2.9"/><path d="M7.6 20.5c0-3.1 2.2-5.6 5-5.6 1.3 0 2.5.5 3.4 1.4"/><circle cx="21.4" cy="7.6" r="2.9"/><path d="M26.4 20.5c0-3.1-2.2-5.6-5-5.6-1.3 0-2.5.5-3.4 1.4"/></svg>Défi entre amis</strong><small>Choisis un joueur et fais-le deviner</small></button>
+      <button class="big" id="btnCreate"><strong><svg class="ico ico4" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="8.5" r="2.4"/><path d="M1.2 18.5c0-2.5 1.7-4.5 3.8-4.5.9 0 1.7.3 2.4.8"/><circle cx="29" cy="8.5" r="2.4"/><path d="M32.8 18.5c0-2.5-1.7-4.5-3.8-4.5-.9 0-1.7.3-2.4.8"/><circle cx="12.6" cy="7.6" r="2.9"/><path d="M7.6 20.5c0-3.1 2.2-5.6 5-5.6 1.3 0 2.5.5 3.4 1.4"/><circle cx="21.4" cy="7.6" r="2.9"/><path d="M26.4 20.5c0-3.1-2.2-5.6-5-5.6-1.3 0-2.5.5-3.4 1.4"/></svg>Défi entre amis</strong><small>Choisis un joueur et fais-le deviner</small><small class="odBadge hide" id="odBadge"></small></button>
     </div>
     <div id="defiAlert" class="hide" role="button"><div class="daT" id="defiAlertT"></div><button type="button" class="daX" id="defiAlertX" aria-label="Fermer">×</button></div>
     <p class="playcount hide" id="playCount" style="margin-top:143px"></p>
@@ -647,7 +654,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <ul>
         <li>Chacun a 2 essais, sans indice. Le nom de famille doit être écrit sans faute, et les surnoms ne comptent pas.</li>
         <li>Le classement place d'abord ceux qui ont trouvé au 1er essai, puis au 2e. À égalité, le plus rapide gagne.</li>
-        <li>Le défi dure 5&nbsp;min, 15&nbsp;min, 1&nbsp;h ou 3&nbsp;h, au choix de celui qui l'envoie. Après, on peut encore jouer, mais hors classement.</li>
+        <li>Le défi dure 15&nbsp;min, 1&nbsp;h ou 3&nbsp;h, au choix de celui qui l'envoie. Après, on ne peut plus jouer&nbsp;: seul le classement reste visible.</li>
         <li>Celui qui envoie le défi n'est pas classé.</li>
       </ul></div>
       <div class="rsec" data-g="trio"><h3>Qui a joué dans ces 2 clubs&nbsp;?</h3>
@@ -741,6 +748,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <select id="preset" hidden style="display:none"><option value="">— Choisis un joueur —</option></select>
       <div class="dureeRow"><label class="lbl">Lien valable</label>
       <div class="levels" id="defiDuree"><button type="button" data-v="900">15 min</button><button type="button" data-v="3600" class="on">1 h</button><button type="button" data-v="10800">3 h</button></div></div>
+      <label class="pubRow"><input type="checkbox" id="defiPublic" checked> Visible par tous les joueurs</label>   <!-- choix 3 de Maxime (07/12) : coché par défaut -->
       <div class="msg bad" id="createMsg"></div>
       <button id="testCode" class="hide" style="width:100%;margin-top:10px">Tester le défi</button>
       <button id="shareDefiGame" type="button" style="width:100%;margin-top:10px;padding:6px 12px !important;min-height:0 !important;font-size:.85rem !important">📲 Partage ce jeu à des amis</button>   <!-- envoie la page « Défi entre amis » à un ami qui ne connaît pas le jeu (03/12, demande de Maxime) -->
@@ -773,6 +781,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <textarea id="cRows" placeholder="1992-93 ; Bordeaux ; 35 ; 10&#10;1993-94 ; Bordeaux ; 34 ; 6"></textarea>
       </div>
     </div>
+    <div class="card hide" id="openDefis"></div>   <!-- défis ouverts à tous (07/12, demande de Maxime) ; sous le bloc de création (22 h 24) -->
     <div class="card hide" id="myDefis"></div>
   </section>
 
@@ -1779,13 +1788,15 @@ function rememberShort(tok, code){
   lsSet("ts_shorts", m);
 }
 async function makeShortLink(tok){
+  let pub = !!($("defiPublic") && $("defiPublic").checked);
   for (let i = 0; i < 3; i++) {
     const code = newShortCode();
     try {
       const r = await fetch(SB_URL + "/defi_links", { method: "POST",
         headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify(hasId() ? { code, tok, creator: myPseudo(), ptoken: myToken() } : { code, tok }) });
+        body: JSON.stringify(Object.assign(hasId() ? { code, tok, creator: myPseudo(), ptoken: myToken() } : { code, tok }, pub ? { public: true } : {})) });
       if (r.status === 201) { rememberShort(tok, code); return baseUrl() + "?d=" + code; }
+      if (pub && r.status === 400) { pub = false; i--; continue; }   /* colonne « public » absente (defis-ouverts.sql non exécuté) : lien privé */
       if (r.status !== 409) break;
     } catch(e){ break; }
   }
@@ -1989,6 +2000,7 @@ $("guessForm").onsubmit = e => {
   if (!G || G.over) return;
   const v = $("guessInput").value.trim(); if (!v) return;
   if (G.mode === "clm") { clmAnswer(v); return; }
+  if (defiStopDelai()) return;
   const res = G.mode === "chrono" ? checkGuessDefi(v, G.p) : checkGuess(v, G.p);
   if (res) { G.approx = (res === "approx") ? v : null; G.score = computeScore(); endGame(true); return; }
   G.tries.push(v); G.score = computeScore();
@@ -2222,7 +2234,7 @@ function fillPreset(){
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
   $("presetLabel").textContent = `Choisir un joueur de la base (${PLAYERS.length} joueurs)`;
 }
-$("btnCreate").onclick = () => { if (!$("defiAlert").classList.contains("hide")) defiAlertSeen(); fillPreset(); show("create"); loadMyDefis(); };
+$("btnCreate").onclick = () => { if (!$("defiAlert").classList.contains("hide")) defiAlertSeen(); fillPreset(); show("create"); loadMyDefis().finally(loadOpenDefis); };
 $("preset").addEventListener("change", () => { const v = $("preset").value; $("presetSearch").value = v !== "" ? PLAYERS[v].n : ""; });
 $("presetSearch").oninput = () => {
   const q = $("presetSearch").value, box = $("presetHits");
@@ -2395,7 +2407,7 @@ function renderMyDefis(){
   box.classList.remove("hide");
   box.innerHTML = `<h3>Mes défis en cours</h3><div class="mdList">` + MYDEFIS.map((m, i) => {
     const fini = now > m.end, cree = m.role === "cree";
-    const titre = (cree ? "Ton défi" : (m.creator ? "Défi de " + esc(m.creator) : "Défi d'un ami")) + (cree || fini ? " : " + `<span class="mdN">${esc(m.d.player.n)}</span>` : "");
+    const titre = (cree ? "Ton défi" : (m.creator ? defiDe(m.creator) : "Défi d'un ami")) + (cree || fini ? " : " + `<span class="mdN">${esc(m.d.player.n)}</span>` : "");
     return `<div class="mdItem"><div class="mdRow"><button type="button" class="mdHead" data-i="${i}"><span class="mdT">${titre}</span><span class="mdS muted" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end)}</span></button><button type="button" class="mdX" data-i="${i}" aria-label="Supprimer ce défi">×</button></div><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
   }).join("") + `</div>`;
   box.querySelectorAll(".mdX").forEach(b => b.onclick = e => {
@@ -2410,6 +2422,83 @@ function renderMyDefis(){
     if (open) { r.classList.remove("hide"); showDefiRank(r, MYDEFIS[i].d, { pseudo: myPseudo() }); }
   });
   mdRefreshCounts();
+}
+/* Défis ouverts à tous (07/12, demande de Maxime) : défis en cours dont le créateur a laissé « Visible par tous » coché.
+   Fonction Supabase open_defis (outils/defis-ouverts.sql) ; exclus : ses propres défis, ceux déjà joués, ceux terminés. */
+/* « Défi d'Alex », « Défi de Seba » : élision devant une voyelle ou un h (07/12) */
+const defiDe = p => (/^[aeiouyhàâäéèêëîïôöùûü]/i.test((p || "").trim()) ? "Défi d'" : "Défi de ") + esc(p);
+/* Liste des défis ouverts utiles au joueur (07/12, demandes de Maxime) :
+   à jouer (pas les siens, en cours) ; déjà joués, gardés 12 h après la fin, seulement s'ils ne figurent pas dans « Mes défis en cours ». */
+async function fetchOpenDefis(){
+  let list = [];
+  try {
+    const r = await fetch(SB_URL + "/rpc/open_defis", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: "{}" });
+    if (r.ok) list = (await r.json()) || [];
+  } catch(e){}
+  try { await fetchClosed(list.map(x => x && x.tok)); } catch(e){}
+  const now = Date.now() / 1000, me = (myPseudo() || "").trim().toLowerCase();
+  const crees = new Set([...lsGet("ts_crees", []), ...MYDEFIS_ALL.filter(m => m.role === "cree").map(m => m.d.tok)]);
+  const dansMes = new Set(MYDEFIS_ALL.map(m => m.d.tok));
+  const joues = new Set([...lsGet("ts_defi_joues", []), ...dansMes]);
+  const out = [];
+  list.forEach(x => {
+    if (!x || !x.tok || !x.code || crees.has(x.tok) || (me && (x.creator || "").trim().toLowerCase() === me)) return;
+    let d; try { d = readDefi(x.tok); } catch(e){ return; }
+    if (!d.t || !d.l) return;
+    const end = d.t + defiDelai(d), joue = joues.has(x.tok);
+    if (joue && dansMes.has(x.tok)) return;   /* déjà dans « Mes défis en cours » : pas de doublon */
+    if (now >= end + (joue ? MYD_KEEP : 0)) return;
+    out.push({ code: x.code, creator: x.creator, n: +x.players || 0, end, joue, d });
+  });
+  return out;
+}
+/* accueil : « 3 défis ouverts à jouer » sous le bloc Défi entre amis */
+let OD_LAST = 0;
+async function homeOpenCount(){
+  const el = $("odBadge"); if (!el || Date.now() - OD_LAST < 15000) return;
+  OD_LAST = Date.now();
+  if (hasId() && !MYDEFIS_ALL.length) { try { await loadMyDefis(); } catch(e){} }
+  const n = (await fetchOpenDefis()).filter(o => !o.joue).length;
+  el.textContent = n ? `${n}\u00a0défi${n > 1 ? "s" : ""} ouvert${n > 1 ? "s" : ""} à jouer` : "";
+  el.classList.toggle("hide", !n);
+}
+setTimeout(homeOpenCount, 1800);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !$("home").classList.contains("hide")) homeOpenCount(); });
+document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click", () => { OD_LAST = 0; setTimeout(homeOpenCount, 400); }));
+/* « Trouvé en 1 min 15 · 2e » / « Trouvé hors délai » / « Pas trouvé » à la place de « Joué » (07/12, demande de Maxime) ;
+   même ordre que le classement du défi (showDefiRank) */
+async function odResult(i, o){
+  let rows; try { rows = await sbDefiRows(o.d.tok); } catch(e){ return; }
+  const el = $("odS" + i), me = (myPseudo() || "").trim().toLowerCase(); if (!el) return;
+  const fin = (o.d.t + defiDelai(o.d)) * 1000;
+  const j = rows.filter(r => !r.createur).map(r => Object.assign(r, { off: !fin || Date.parse(r.created_at) <= fin }));
+  const cls = r => r.won && r.off ? 0 : r.won ? 1 : 2;
+  j.sort((a, b) => cls(a) - cls(b) || (cls(a) < 2 ? (a.essai || 1) - (b.essai || 1) || a.ms - b.ms : 0));
+  const k = me ? j.findIndex(r => (r.pseudo || "").trim().toLowerCase() === me) : -1, r = j[k];
+  const res = !r ? "Joué" : !r.won ? "Pas trouvé" : r.off ? `Trouvé en ${fmtDur(r.ms)} · ${rangTxt(k + 1)}` : "Trouvé hors délai";
+  const now = Date.now() / 1000;
+  el.innerHTML = `<span class="${r && r.won && r.off ? "odWin" : ""}">${res}</span> · ${now > o.end ? "terminé à " : "jusqu'à "}${hhmmD(o.end)}`;
+  mdFit(el);
+}
+async function loadOpenDefis(){
+  const box = $("openDefis"); if (!box) return;
+  const now = Date.now() / 1000, out = await fetchOpenDefis();
+  out.sort((a, b) => (a.joue - b.joue) || a.end - b.end);   /* à jouer d'abord, puis ceux déjà joués */
+  if (!out.length) { box.classList.add("hide"); box.innerHTML = ""; return; }
+  box.classList.remove("hide");
+  const part = n => n ? n + "\u00a0participant" + (n > 1 ? "s" : "") : "aucun participant";
+  box.innerHTML = `<h3>Défis ouverts à tous</h3><div class="odList">` + out.map((o, i) => `<div class="odBlk"><div class="odItem"><div class="odTxt"><span class="mdT">${defiDe(o.creator)}</span>`
+    + `<span class="mdS muted" id="odS${i}">${o.joue ? (now > o.end ? "Terminé à " : "Jusqu'à ") : "Jusqu'à "}${hhmmD(o.end)} · ${part(o.n)}</span></div>`
+    + (o.joue ? `<button type="button" data-r="${i}">Classement</button>` : `<button type="button" class="primary" data-c="${esc(o.code)}">Jouer</button>`)
+    + `</div><div class="mdRank rank hide" id="odR${i}"></div></div>`).join("") + `</div>`;
+  box.querySelectorAll(".odTxt .mdS").forEach(mdFit);   /* ligne d'état sur une ligne, police réduite si besoin */
+  out.forEach((o, i) => { if (o.joue) odResult(i, o); });
+  box.querySelectorAll("button[data-c]").forEach(b => b.onclick = () => { location.href = baseUrl() + "?d=" + encodeURIComponent(b.dataset.c); });
+  box.querySelectorAll("button[data-r]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.r, r = $("odR" + i), open = r.classList.contains("hide");
+    box.querySelectorAll(".odBlk .mdRank").forEach(x => x.classList.add("hide"));
+    if (open) { r.classList.remove("hide"); showDefiRank(r, out[i].d, { pseudo: myPseudo() }); }
+  });
 }
 /* Ligne d'état d'un défi (« En cours jusqu'à … · 2 joueurs · 1 trouvé ») : recalculée à chaque lecture du classement,
    au dépliage et toutes les 30 s tant que la page est ouverte (01/12 : restait sur « Personne n'a encore joué ») */
@@ -2463,7 +2552,7 @@ async function sbDefiRows(tok){
 async function showDefiRank(el, d, mine){
   if (DEFI_TIMER) { clearTimeout(DEFI_TIMER); DEFI_TIMER = null; }
   let rows;
-  try { rows = await sbDefiRows(d.tok); if (el.classList.contains("mdRank")) mdSetStatus(+el.id.slice(3), rows); }
+  try { rows = await sbDefiRows(d.tok); if (el.classList.contains("mdRank") && el.id.startsWith("mdR")) mdSetStatus(+el.id.slice(3), rows); }
   catch(e){
     if (mine) { el.classList.remove("hide"); el.innerHTML = `<h3>Classement du Défi entre amis</h3><div class="small muted">Classement indisponible pour le moment.</div>`; }
     else el.classList.add("hide");
@@ -2558,7 +2647,7 @@ function openDefi(d){
   const fin = d.t && defiDelai(d) ? d.t + defiDelai(d) : 0;
   $("introDeadline").textContent = !fin ? "" : now < fin
     ? `Défi officiel jusqu'à ${finTxt(fin)} : seuls ceux qui trouvent avant cette heure sont classés (1er essai devant 2e essai, puis le plus rapide).`
-    : `Le délai officiel s'est terminé ${/^\d/.test(finTxt(fin)) ? "à " : ""}${finTxt(fin)}. Tu peux jouer, mais ton résultat sera hors délai.`;
+    : `Ce défi s'est terminé ${/^\d/.test(finTxt(fin)) ? "à " : ""}${finTxt(fin)}.`;   /* plus de partie hors délai (07/12, demande de Maxime) */
   const mine = lsGet("ts_crees", []);
   $("introCreator").textContent = mine.includes(d.tok) ? "Tu as créé ce défi : tu connais la réponse, ton résultat ne comptera pas." : "";
   const knownPs = hasId() ? myPseudo() : "";
@@ -2570,16 +2659,30 @@ function openDefi(d){
   /* Une seule partie par défi et par téléphone : une partie commencée reprend où elle en était (chrono compris), une partie terminée ne se rejoue pas */
   const createurDefi = mine.includes(d.tok), cur = defiCur(d.tok);
   const dejaJoue = !createurDefi && !cur && lsGet("ts_defi_joues", []).includes(d.tok);
-  $("startDefi").classList.toggle("hide", dejaJoue);
+  const fini = !!fin && now >= fin;   /* défi terminé : plus de partie, même commencée (07/12, demande de Maxime) */
+  if (fini && cur) { const all = lsGet("ts_defi_cur", {}) || {}; delete all[d.tok]; lsSet("ts_defi_cur", all); }
+  $("startDefi").classList.toggle("hide", dejaJoue || fini);
   $("startDefi").textContent = cur ? "Reprendre (le chrono a continué)" : "Commencer";
   if (dejaJoue) $("introCreator").textContent = defiRepAtt(d) ? `Tu as déjà joué ce défi. ${defiRepAtt(d)} : voici le classement.` : `Tu as déjà joué ce défi. C'était ${d.player.n} : voici le classement.`;   /* réponse visible après le délai (04/12) */
-  if (dejaJoue) { $("pseudoKnown").classList.add("hide"); $("pseudoAsk").classList.add("hide"); }
+  if (fini && !dejaJoue) $("introCreator").textContent = defiRepAtt(d) ? `${defiRepAtt(d)} : voici le classement.` : `C'était ${d.player.n} : voici le classement.`;
+  if (dejaJoue || fini) { $("pseudoKnown").classList.add("hide"); $("pseudoAsk").classList.add("hide"); }
+  { const consigne = document.querySelector("#intro .card > p"); if (consigne) consigne.classList.toggle("hide", fini); }   /* « Trouve le nom de famille… » inutile une fois le défi terminé */
   show("intro");
   $("introRank").classList.add("hide");
   showDefiRank($("introRank"), d, null);
 }
 $("pseudoChange").onclick = () => askId(ps => { $("pseudoName").textContent = ps; $("pseudoKnown").classList.remove("hide"); }, { change: true });
+/* délai écoulé pendant la partie : elle s'arrête, comptée non trouvée (07/12, demande de Maxime) */
+function defiFinPassee(){ const d = DEFI; return !!(d && d.t && defiDelai(d) && Date.now() / 1000 >= d.t + defiDelai(d)); }
+function defiStopDelai(){
+  if (!G || G.over || G.mode !== "chrono" || !defiFinPassee()) return false;
+  G.score = 0; endGame(false);
+  $("msg").textContent = "Le délai du défi est terminé."; $("msg").className = "msg bad";
+  return true;
+}
+setInterval(defiStopDelai, 1000);
 $("startDefi").onclick = () => {
+  if (defiFinPassee()) { openDefi(DEFI); return; }
   if (!hasId()) { askId(() => $("startDefi").onclick()); return; }
   const ps = myPseudo();
   const cur = defiCur(DEFI.tok);
@@ -2973,7 +3076,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-07b";
+const BUILD = "2026-12-07c";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
