@@ -115,12 +115,12 @@
   .rank td.dots i.no90{width:3px;height:3px;background:#9aa59c;margin-right:8px}
   .rank td.n{text-align:right;white-space:nowrap}
   .rank .decLeg{margin:4px 0 0;font-size:8px;color:var(--muted);text-align:left}
-  .rank .decLeg i{display:inline-block;width:3px;height:3px;border-radius:50%;background:#9aa59c;margin:0 7px 2px 3px;vertical-align:middle}
+  .rank .recLeg .recTag{width:9px;height:9px;margin:0 5px 0 1px;vertical-align:-1px}.decLeg i{display:inline-block;width:3px;height:3px;border-radius:50%;background:#9aa59c;margin:0 7px 2px 3px;vertical-align:middle}
 .rank td.dots{white-space:nowrap;text-align:right;font-size:0;line-height:0}
 .rank td.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:3px;vertical-align:middle}
 .rank td.dots i.d0{background:#2ecc71}.rank td.dots i.d1,.rank td.dots i.d2{background:#2ecc71}.rank td.dots i.d3{background:#eb5757}
 .rank td.dots span{font-size:13.5px;line-height:normal}
-  .rank tr.me td{color:var(--accent);font-weight:600}
+  .rank tr.me td{color:var(--accent);font-weight:600}tr.rec td{color:#8fd3ff}tr.rec.me td{color:var(--accent)}.recTag{width:14px;height:14px;margin-left:5px;vertical-align:-2px;color:#8fd3ff}
   .rank .row{margin-top:6px}
   .rank .rkRow{flex-wrap:nowrap;gap:8px}.rank .rkRow button{white-space:nowrap;padding-left:10px;padding-right:10px;font-size:14.5px}.rank .rkRow button+button{flex:1}
   /* classements resserrés pour tenir sur un écran d'iPhone (26/11, choix B de Maxime) */
@@ -2850,13 +2850,32 @@ function clmEnd(quit){
   $("resHome").classList.add("hide");   // « ← Accueil » en haut suffit
   showClmRank($("rankBox"), false, CLM.combo);
 }
+/* Classements contre-la-montre et « 2 clubs » (07/12, demande de Maxime) : classement de la semaine (rang),
+   plus le record de chaque pseudo dans le même tableau (ligne bleue, classée à sa place), s'il date d'une semaine précédente et dépasse le score de la semaine. */
+function weekRec(all, week, cmp){
+  const k = r => (r.pseudo || "").trim().toLowerCase();
+  const rec = new Map(all.map(r => [k(r), r]));
+  const out = week.map((r, i) => Object.assign({}, r, { rk: i + 1, rec: false }));
+  const inWeek = new Map(out.map(r => [k(r), r]));
+  all.forEach(r => { const w = inWeek.get(k(r)); if (!w || cmp(r, w) < 0) out.push(Object.assign({}, r, { rk: 0, rec: true })); });
+  return out.sort((a, b) => cmp(a, b) || (a.rec ? 1 : 0) - (b.rec ? 1 : 0)).map((r, i) => Object.assign(r, { rk: i + 1 }));   /* records classés eux aussi, à leur place (07/12, Maxime) */
+}
+const CUP_D = "M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M9 17h6";   /* petite coupe à la place de « record » (07/12, Maxime) */
+const recTag = r => r.rec ? `<svg class="recTag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="record"><path d="${CUP_D}"/></svg>` : "";
+const recLeg = rows => rows.some(r => r.rec) ? `<div class="decLeg recLeg">${recTag({ rec: true })}record personnel</div>` : "";   /* légende de la coupe, comme « sans les années 90 » (07/12) */
+const rowCls = (r, me) => [me ? "me" : "", r.rec ? "rec" : ""].join(" ").trim();
+const meLine = (rows, mi, g) => { const n = rows.filter(r => !r.rec).length;
+  return !rows.length ? (g ? "Personne du groupe n'a encore été classé." : "Personne n'a encore été classé.")
+    : mi >= 0 ? `Tu es ${rangTxt(rows[mi].rk)} · ${n} joueur${n>1?"s":""} cette semaine`
+    : `${n} joueur${n>1?"s":""} classé${n>1?"s":""} cette semaine`; };
+const RK_SUB = `<div class="rkSub">Classement de la semaine</div>`;
 async function showClmRank(el, quiet, combo){
   const d = clmDay();
   combo = d.last || "tous-toutes";   // la partie classée du jour (niveau « Tous ») ; le classement réunit toutes les époques
   el.dataset.combo = combo;
   const s = Object.assign({ key: d.key, combo }, d.games[combo] || {});
   el.classList.remove("hide");
-  const H3 = el.id === "rankBox" ? "" : `<h3>Contre-la-montre</h3><div class="rkSub">Meilleurs scores</div>`;   /* fin de partie : titre retiré (24/11) */
+  const H3 = el.id === "rankBox" ? "" : `<h3>Contre-la-montre</h3>` + RK_SUB;   /* fin de partie : titre retiré (24/11) */
   const sel = () => ""; const selOld = () => { const [lv, era] = combo.split("-");
     return `<div class="clmSel"><select id="${el.id}ClmLv">${Object.entries(CLM_LV).map(([k,v]) => `<option value="${k}" ${k===lv?"selected":""}>${v}</option>`).join("")}</select>`
       + `<select id="${el.id}ClmEra">${CLM_ERA_ORDER.map(k => [k, CLM_ERA[k]]).map(([k,v]) => `<option value="${k}" ${k===era?"selected":""}>${v.charAt(0).toUpperCase()+v.slice(1)}</option>`).join("")}</select></div>`; };
@@ -2880,19 +2899,22 @@ async function showClmRank(el, quiet, combo){
   try {
     /* meilleurs scores depuis le début, meilleure partie de chaque pseudo (30/11, demande de Maxime ; avant : semaine en cours)
        règle (02/12, demande de Maxime) : trouvés, puis le moins de fiches vues, puis le temps moyen */
-    const r = await fetch(SB_URL + "/clm_ranking?combo=like.tous-*&select=pseudo,found,seen,avg_ms,combo&order=found.desc,seen.asc.nullslast,avg_ms.asc&limit=5000", { headers: { apikey: SB_KEY } });
+    const r = await fetch(SB_URL + "/clm_ranking?combo=like.tous-*&select=pseudo,found,seen,avg_ms,combo,day&order=found.desc,seen.asc.nullslast,avg_ms.asc&limit=5000", { headers: { apikey: SB_KEY } });
     if (!r.ok) throw new Error("lecture " + r.status);
-    const seen = new Set(); rows = (await r.json()).filter(x => { const k = (x.pseudo || "").trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    const all = await r.json(), wk = weekKey(todayKey());
+    const best = list => { const seen = new Set(); return list.filter(x => { const k = (x.pseudo || "").trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); };
+    const cmp = (a, b) => b.found - a.found || (a.seen ?? 1e9) - (b.seen ?? 1e9) || a.avg_ms - b.avg_ms;
+    rows = weekRec(best(all), best(all.filter(x => x.day >= wk)), cmp);   /* semaine en cours + record de chaque pseudo (07/12) */
   } catch(e) { if (!quiet) { el.innerHTML = H3 + sel() + `<div class="small muted">Classement indisponible pour le moment.</div>`; bindSel(); } return; }
   const GP = await grpPrep(el, rows, (e, q) => showClmRank(e, q, combo), "Pas encore joué"); rows = GP.rows;
   const me = s.sent || {};
-  const mp = (me.pseudo || myPseudo() || "").trim().toLowerCase(), mi = mp ? rows.findIndex(r => (r.pseudo || "").trim().toLowerCase() === mp) : -1;
-  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td>${clmCells(r)}</tr>`;
+  const mp = (me.pseudo || myPseudo() || "").trim().toLowerCase(), mi = mp ? rows.findIndex(r => !r.rec && (r.pseudo || "").trim().toLowerCase() === mp) : -1;
+  const line = (r, i) => `<tr class="${rowCls(r, (r.pseudo || "").trim().toLowerCase() === mp && mp)}"><td>${rangTxt(r.rk)}</td><td class="p">${esc(r.pseudo)}${recTag(r)}</td>${clmCells(r)}</tr>`;
   let body = rows.slice(0, GP.lim).map(line).join("");
   if (mi >= GP.lim) body += (mi > GP.lim ? `<tr><td colspan="4" class="muted">…</td></tr>` : "") + line(rows[mi], mi);
   el.innerHTML = H3 + GP.bar + sel() + `
-    <div class="me-line">${!rows.length ? (GP.g ? "Personne du groupe n'a encore été classé." : "Personne n'a encore été classé.") : mi >= 0 ? `Tu es ${rangTxt(mi+1)} sur ${rows.length} joueur${rows.length>1?"s":""}` : `${rows.length} joueur${rows.length>1?"s":""} classé${rows.length>1?"s":""}`}</div>
-    <table>${body}</table>${GP.foot}
+    <div class="me-line">${meLine(rows, mi, GP.g)}</div>
+    <table>${body}</table>${recLeg(rows)}${GP.foot}
     
     ${el.id === "rankBox" ? "" : `<div class="row"><button id="${el.id}ClmRefresh">Actualiser</button></div>`}`;
   bindSel(); GP.bind(); friendSearch(el, GP.g ? [] : rows, line);
@@ -3625,7 +3647,7 @@ $("trioAgain").onclick = trioChoose;
 $("trioShare").onclick = () => { G = { mode: "trio" }; $("shareImg").onclick(); };
 $("trioRankBtn").onclick = () => openRank((el, q) => showTrioRank(el, q, true));
 async function showTrioRank(el, quiet, view){
-  const H3 = "<h3>Qui a joué dans ces 2 clubs ?</h3><div class=\"rkSub\">Meilleurs scores</div>";
+  const H3 = "<h3>Qui a joué dans ces 2 clubs ?</h3>" + RK_SUB;
   el.classList.remove("hide");
   const ps = myPseudo();
   if (!view && !TRIO.sent) {
@@ -3642,17 +3664,20 @@ async function showTrioRank(el, quiet, view){
   } else if (!quiet) el.innerHTML = H3 + `<div class="small muted">Chargement du classement…</div>`;
   let rows;
   try {
-    const r = await fetch(SB_URL + "/trio_ranking_all?select=pseudo,points,found,played&order=points.desc,played.asc&limit=1000", { headers: { apikey: SB_KEY } });   /* meilleurs scores depuis le début (30/11, demande de Maxime ; vue trio_ranking_all ; trio_ranking_week n'est plus lue) */
-    if (!r.ok) throw new Error("lecture " + r.status); rows = await r.json();
+    /* semaine en cours (trio_ranking_week) + record de chaque pseudo (trio_ranking_all), dans le même tableau (07/12, demande de Maxime) */
+    const q = "select=pseudo,points,found,played&order=points.desc,played.asc&limit=1000", h = { headers: { apikey: SB_KEY } };
+    const [ra, rw] = await Promise.all([fetch(SB_URL + "/trio_ranking_all?" + q, h), fetch(SB_URL + "/trio_ranking_week?week=eq." + weekKey(todayKey()) + "&" + q, h)]);
+    if (!ra.ok || !rw.ok) throw new Error("lecture " + ra.status + "/" + rw.status);
+    rows = weekRec(await ra.json(), await rw.json(), (a, b) => b.points - a.points || a.played - b.played);
   } catch(e) { if (!quiet) el.innerHTML = H3 + `<div class="small muted">Classement indisponible pour le moment.</div>`; return; }
   const GP = await grpPrep(el, rows, (e, q) => showTrioRank(e, q, view), "Pas encore joué"); rows = GP.rows;
-  const mi = ps ? rows.findIndex(r => (r.pseudo || "").trim().toLowerCase() === ps.trim().toLowerCase()) : -1;
-  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.found} trouvé${r.found>1?"s":""}</td><td class="n">sur ${r.played}</td></tr>`;
+  const mp = (ps || "").trim().toLowerCase(), mi = mp ? rows.findIndex(r => !r.rec && (r.pseudo || "").trim().toLowerCase() === mp) : -1;
+  const line = (r, i) => `<tr class="${rowCls(r, mp && (r.pseudo || "").trim().toLowerCase() === mp)}"><td>${rangTxt(r.rk)}</td><td class="p">${esc(r.pseudo)}${recTag(r)}</td><td class="n">${r.found} trouvé${r.found>1?"s":""}</td><td class="n">sur ${r.played}</td></tr>`;
   let body = rows.slice(0, GP.lim).map(line).join("");
   if (mi >= GP.lim) body += (mi > GP.lim ? `<tr><td colspan="4" class="muted">…</td></tr>` : "") + line(rows[mi], mi);
   const endBox = el.id === "trioRankBox";   /* fin de partie : classement sans titre ni note, comme le contre-la-montre (choix de Maxime, 25/11) */
-  el.innerHTML = (endBox ? "" : H3) + GP.bar + `<div class="me-line">${mi >= 0 ? `Tu es ${rangTxt(mi+1)} sur ${rows.length} joueur${rows.length>1?"s":""}` : `${rows.length} joueur${rows.length>1?"s":""} classé${rows.length>1?"s":""}`}</div>
-    <table>${body}</table>${GP.foot}
+  el.innerHTML = (endBox ? "" : H3) + GP.bar + `<div class="me-line">${meLine(rows, mi, GP.g)}</div>
+    <table>${body}</table>${recLeg(rows)}${GP.foot}
     
     ${el.id === "trioRankBox" ? "" : `<div class="row"><button id="${el.id}TrioRefresh">Actualiser</button></div>`}`;
   GP.bind(); friendSearch(el, GP.g ? [] : rows, line);
@@ -4028,8 +4053,9 @@ function rankImageData(){
   const tr = [...box.querySelectorAll("table tr")].filter(t => t.cells.length >= 3);
   if (!tr.length) return null;
   const cell = td => { const d = [...td.querySelectorAll("i:not(.no90)")].map(i => +((i.className.match(/d(\d)/) || [])[1]));   /* point gris à part (02/12 : il sortait en rouge) */
-    return d.length ? { dots: d, no90: !!td.querySelector("i.no90") } : { t: td.textContent.trim() }; };
-  const all = tr.map(t => ({ me: t.classList.contains("me"), c: [...t.cells].map(cell) }));
+    if (d.length) return { dots: d, no90: !!td.querySelector("i.no90") };
+    const cl = td.cloneNode(true); cl.querySelectorAll(".recTag").forEach(e => e.remove()); return { t: cl.textContent.trim() }; };   /* étiquette « record » retirée du pseudo (07/12) */
+  const all = tr.map(t => ({ me: t.classList.contains("me"), rec: t.classList.contains("rec"), c: [...t.cells].map(cell) }));
   const top = all.slice(0, 10), mi = all.findIndex(r => r.me);
   const gap = mi >= 10;
   if (gap) top.push(all[mi]);
@@ -4066,7 +4092,7 @@ function drawRankCard(d){
   d.rows.forEach((r, i) => {
     if (i === d.gapAt) { x.textAlign = "center"; x.fillStyle = "#cfdcd2"; x.font = "500 40px Barlow, Arial, sans-serif"; x.fillText("…", W/2, y); y += RH; }
     x.fillStyle = r.me ? "rgba(242,201,76,.16)" : "rgba(255,255,255,.05)"; roundRect(x, 130, y - 52, W - 260, RH - 8, 16); x.fill();
-    const fg = r.me ? "#f2c94c" : "#ffffff";
+    const fg = r.me ? "#f2c94c" : r.rec ? "#8fd3ff" : "#ffffff";   /* record d'une semaine passée en bleu, comme le classement (07/12) */
     x.textAlign = "left"; x.fillStyle = r.me ? "#f2c94c" : "#cfdcd2"; x.font = "700 42px 'Barlow Condensed', Arial, sans-serif"; x.fillText(r.c[0].t || "", 155, y);
     let right = W - 155;
     x.font = (r.me ? "700 " : "500 ") + "40px 'Barlow Condensed', Arial, sans-serif";
@@ -4079,12 +4105,17 @@ function drawRankCard(d){
       right -= (cw[k] || 0) + 30;
     }
     x.textAlign = "left"; x.fillStyle = fg; x.font = (r.me ? "700 " : "600 ") + "40px Barlow, Arial, sans-serif";
-    x.fillText(fit((r.c[1] && r.c[1].t) || "", right - 255), 245, y);
+    const nm = fit((r.c[1] && r.c[1].t) || "", right - 255 - (r.rec ? 50 : 0)); x.fillText(nm, 245, y);
+    if (r.rec) { const cx = 245 + x.measureText(nm).width + 12; x.save(); x.translate(cx, y - 34); x.scale(1.6, 1.6); x.strokeStyle = fg; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(CUP_D)); x.restore(); }   /* coupe, comme le classement */
     y += RH;
   });
   if (d.rows.some(r => r.c.some(v => v.no90))) {   /* légende du point gris (02/12) */
     x.textAlign = "left"; x.fillStyle = "#9aa59c"; x.beginPath(); x.arc(162, y - 26, 4, 0, Math.PI*2); x.fill();
     x.font = "500 26px Barlow, Arial, sans-serif"; x.fillText("sans les années 90", 180, y - 17);
+  }
+  if (d.rows.some(r => r.rec)) {   /* légende de la coupe (07/12) */
+    x.save(); x.translate(152, y - 41); x.scale(1.1, 1.1); x.strokeStyle = "#8fd3ff"; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(CUP_D)); x.restore();
+    x.textAlign = "left"; x.fillStyle = "#9aa59c"; x.font = "500 26px Barlow, Arial, sans-serif"; x.fillText("record personnel", 186, y - 17);
   }
   x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "600 34px Barlow, Arial, sans-serif"; x.fillText("tallandsmallplayers.com", W/2, H - 150);
   return c;
