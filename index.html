@@ -107,7 +107,7 @@
   .dailyWrap .big{flex:1 1 auto;width:100%}
   #home .rankBtn{display:none !important}   /* classements : boutons dans la page de chaque jeu */
   .rankBtn{position:absolute;right:10px;bottom:7px;font-size:11.5px;font-weight:500;padding:2px 10px;border-radius:999px;color:var(--text);border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);line-height:1.4;z-index:1}
-  .rank .me-line{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;color:var(--accent);margin-bottom:8px}
+  .rank .me-line:empty{display:none}.me-line{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;color:var(--accent);margin-bottom:8px}
   .rank table{width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}
   .rank td{padding:4px 4px;border-bottom:1px solid var(--line);width:auto}
   .rank td.p{width:100%;overflow:hidden;text-overflow:ellipsis;max-width:0;white-space:nowrap}
@@ -120,7 +120,7 @@
 .rank td.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:3px;vertical-align:middle}
 .rank td.dots i.d0{background:#2ecc71}.rank td.dots i.d1,.rank td.dots i.d2{background:#2ecc71}.rank td.dots i.d3{background:#eb5757}
 .rank td.dots span{font-size:13.5px;line-height:normal}
-  .rank tr.me td{color:var(--accent);font-weight:600}tr.rec td{color:#8fd3ff}tr.rec.me td{color:var(--accent)}.recTag{width:14px;height:14px;margin-left:5px;vertical-align:-2px;color:#8fd3ff}
+  .rank tr.me td{color:var(--accent);font-weight:600}.recTag{width:14px;height:14px;margin-left:5px;vertical-align:-2px;color:#8fd3ff}
   .rank .row{margin-top:6px}
   .rank .rkRow{flex-wrap:nowrap;gap:8px}.rank .rkRow button{white-space:nowrap;padding-left:10px;padding-right:10px;font-size:14.5px}.rank .rkRow button+button{flex:1}
   /* classements resserrés pour tenir sur un écran d'iPhone (26/11, choix B de Maxime) */
@@ -2967,12 +2967,10 @@ function weekRec(all, week, cmp){
 }
 const CUP_D = "M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M9 17h6";   /* petite coupe à la place de « record » (07/12, Maxime) */
 const recTag = r => r.rec ? `<svg class="recTag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="record"><path d="${CUP_D}"/></svg>` : "";
-const recLeg = rows => rows.some(r => r.rec) ? `<div class="decLeg recLeg">${recTag({ rec: true })}record personnel</div>` : "";   /* légende de la coupe, comme « sans les années 90 » (07/12) */
+const recLeg = rows => rows.some(r => r.rec) ? `<div class="decLeg recLeg">${recTag({ rec: true })}les 3 meilleurs scores + ton record</div>` : "";   /* légende de la coupe, comme « sans les années 90 » (07/12) */
 const rowCls = (r, me) => [me ? "me" : "", r.rec ? "rec" : ""].join(" ").trim();
-const meLine = (rows, mi, g) => { const n = rows.filter(r => !r.rec).length;
-  return !rows.length ? (g ? "Personne du groupe n'a encore été classé." : "Personne n'a encore été classé.")
-    : mi >= 0 ? `Tu es ${rangTxt(rows[mi].rk)} · ${n} joueur${n>1?"s":""} cette semaine`
-    : `${n} joueur${n>1?"s":""} classé${n>1?"s":""} cette semaine`; };
+const meLine = (rows, mi, g) =>   /* seulement « Tu es 3e » : plus de nombre de joueurs (07/12, 23 h 07, Maxime) */
+  !rows.length ? (g ? "Personne du groupe n'a encore été classé." : "Personne n'a encore été classé.") : mi >= 0 ? `Tu es ${rangTxt(rows[mi].rk)}` : "";
 const RK_SUB = `<div class="rkSub">Classement de la semaine</div>`;
 async function showClmRank(el, quiet, combo){
   const d = clmDay();
@@ -4197,7 +4195,7 @@ function drawRankCard(d){
   d.rows.forEach((r, i) => {
     if (i === d.gapAt) { x.textAlign = "center"; x.fillStyle = "#cfdcd2"; x.font = "500 40px Barlow, Arial, sans-serif"; x.fillText("…", W/2, y); y += RH; }
     x.fillStyle = r.me ? "rgba(242,201,76,.16)" : "rgba(255,255,255,.05)"; roundRect(x, 130, y - 52, W - 260, RH - 8, 16); x.fill();
-    const fg = r.me ? "#f2c94c" : r.rec ? "#8fd3ff" : "#ffffff";   /* record d'une semaine passée en bleu, comme le classement (07/12) */
+    const fg = r.me ? "#f2c94c" : "#ffffff";   /* lignes record : texte normal, seule la coupe est bleue (07/12, 23 h 04, Maxime) */
     x.textAlign = "left"; x.fillStyle = r.me ? "#f2c94c" : "#cfdcd2"; x.font = "700 42px 'Barlow Condensed', Arial, sans-serif"; x.fillText(r.c[0].t || "", 155, y);
     let right = W - 155;
     x.font = (r.me ? "700 " : "500 ") + "40px 'Barlow Condensed', Arial, sans-serif";
@@ -4211,7 +4209,7 @@ function drawRankCard(d){
     }
     x.textAlign = "left"; x.fillStyle = fg; x.font = (r.me ? "700 " : "600 ") + "40px Barlow, Arial, sans-serif";
     const nm = fit((r.c[1] && r.c[1].t) || "", right - 255 - (r.rec ? 50 : 0)); x.fillText(nm, 245, y);
-    if (r.rec) { const cx = 245 + x.measureText(nm).width + 12; x.save(); x.translate(cx, y - 34); x.scale(1.6, 1.6); x.strokeStyle = fg; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(CUP_D)); x.restore(); }   /* coupe, comme le classement */
+    if (r.rec) { const cx = 245 + x.measureText(nm).width + 12; x.save(); x.translate(cx, y - 34); x.scale(1.6, 1.6); x.strokeStyle = "#8fd3ff"; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(CUP_D)); x.restore(); }   /* coupe bleue, comme le classement */
     y += RH;
   });
   if (d.rows.some(r => r.c.some(v => v.no90))) {   /* légende du point gris (02/12) */
@@ -4220,7 +4218,7 @@ function drawRankCard(d){
   }
   if (d.rows.some(r => r.rec)) {   /* légende de la coupe (07/12) */
     x.save(); x.translate(152, y - 41); x.scale(1.1, 1.1); x.strokeStyle = "#8fd3ff"; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(CUP_D)); x.restore();
-    x.textAlign = "left"; x.fillStyle = "#9aa59c"; x.font = "500 26px Barlow, Arial, sans-serif"; x.fillText("record personnel", 186, y - 17);
+    x.textAlign = "left"; x.fillStyle = "#9aa59c"; x.font = "500 26px Barlow, Arial, sans-serif"; x.fillText("les 3 meilleurs scores + ton record", 186, y - 17);
   }
   x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "600 34px Barlow, Arial, sans-serif"; x.fillText("tallandsmallplayers.com", W/2, H - 150);
   return c;
