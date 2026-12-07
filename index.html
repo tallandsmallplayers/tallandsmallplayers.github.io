@@ -1796,7 +1796,7 @@ async function makeShortLink(tok){
         headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify(Object.assign(hasId() ? { code, tok, creator: myPseudo(), ptoken: myToken() } : { code, tok }, pub ? { public: true } : {})) });
       if (r.status === 201) { rememberShort(tok, code); return baseUrl() + "?d=" + code; }
-      if (pub && r.status === 400) { pub = false; i--; continue; }   /* colonne « public » absente (defis-ouverts.sql non exécuté) : lien privé */
+      if (pub) { pub = false; i--; continue; }   /* refus avec « public » (colonne absente ou non autorisée) : on réessaie en privé plutôt que de perdre le lien court (07/12) */
       if (r.status !== 409) break;
     } catch(e){ break; }
   }
@@ -3076,7 +3076,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-07d";
+const BUILD = "2026-12-07e";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
