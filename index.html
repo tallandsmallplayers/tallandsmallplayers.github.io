@@ -212,6 +212,27 @@
 #guessCard .gcTools .row{margin:0 0 0 auto}
 #guessCard .hints button,#guessCard .hints .hint-val,#guessCard #giveUp{font-size:12px;padding:4px 7px}
 body.typing h1.brand,body.typing #sessionTotal,body.typing #gameLabel{display:none}
+/* 5 fiches du jour : même présentation, compacte, avec ou sans clavier, en partie classée comme à l'entraînement (09/12, demande de Maxime) */
+#game.dly{position:relative}
+#game.dly:not(.hide){display:flex;flex-direction:column}
+#game.dly>.back{margin:0 0 6px;font-size:14px;align-self:flex-start}
+#game.dly #guessCard{margin-bottom:8px}
+#game.dly .topbar{position:absolute;top:0;right:0;margin:0}
+#game.dly #score{font-family:inherit;font-size:14px;font-weight:600;color:var(--accent)}
+#game.dly #score small{font-size:14px;font-weight:500}
+.dlyInfo{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;margin:0 0 8px;font-size:14px;color:var(--muted)}
+.dlyInfo.hide{display:none}
+.dlyInfo>span{white-space:nowrap}
+.badge.trainB{color:var(--muted);font-size:11px}
+.dlyInfo .total{font-size:16px}
+#game.dly #guessCard{padding:8px 10px}
+#game.dly #guessInput,#game.dly #guessForm button{padding-top:4px;padding-bottom:4px}   /* 09/12 : zone de saisie et « Valider » plus fines (demande de Maxime) */
+#game.dly #careerCard{padding:6px 8px!important}
+#game.dly #careerCard td{font-size:13px}
+#game.dly #careerCard th{font-size:12px}
+#game.dly .topbar{display:none}   /* 09/12 : « pour N points » retiré des 5 fiches du jour (demande de Maxime) */
+#game.dly #dlyInfo{position:absolute;top:0;right:0;margin:0;line-height:20px}   /* score et chrono sur la ligne de « ← Accueil » */
+#game.dly #guessCard #giveUp{font-size:11px;padding:4px 7px}   /* 09/12 : « Passer » à la hauteur des boutons d'indice (demande de Maxime) */
 /* pendant toute la partie : sans logo, comme l'écran de saisie (29/11, demande de Maxime) */
 body:has(#game:not(.hide)) h1.brand,body:has(#trio:not(.hide) #trioPick.hide) h1.brand{display:none}
 body:has(#game:not(.hide)) div.wrap,body:has(#trio:not(.hide) #trioPick.hide) div.wrap{padding-top:8px}
@@ -693,6 +714,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
       <div class="total" id="sessionTotal"></div>
       <div class="muted small" id="gameLabel" style="width:100%"></div>
     </div>
+    <div class="dlyInfo hide" id="dlyInfo"><span class="total" id="dlyTot"></span></div>
 
     <div class="card" id="guessCard">
       <div id="clmLive" class="hide"><div id="clmTime"></div></div>
@@ -1925,9 +1947,10 @@ function startGame(player, mode){
   if (mode === "chrono") { G.start = performance.now(); G.defi = DEFI; clearInterval(window._tick); window._tick = setInterval(renderScore, 100); }
   const badge = player.d ? `<span class="badge ${player.d}">${player.d}</span>` : "";
   $("score").style.visibility = ""; $("score").style.display = ""; $("gameLabel").style.display = "";
-  setGameTitle(mode === "daily" ? "daily" : "", "");
+  setGameTitle(mode === "daily" ? "daily" : "", mode === "daily" && DAILY.train ? `<span class="badge trainB">Entraînement</span>` : "");
+  $("game").classList.toggle("dly", mode === "daily"); $("dlyInfo").classList.toggle("hide", mode !== "daily");
   $("gameLabel").innerHTML = mode === "solo" ? `Joueur ${orderIdx} sur ${order.length}` + badge
-    : mode === "daily" ? (DAILY.train ? `Entraînement · joueur ${DAILY.idx + 1} sur ${DAILY.list.length}` : "")   /* 5 fiches du jour : pas de niveau (choix de Maxime, 02/12) */
+    : mode === "daily" ? ""   /* 5 fiches du jour : « Joueur N sur 5 » (et « Entraînement ») dans la ligne #dlyInfo (09/12) */
     : mode === "chrono" ? "Défi entre amis · 2 essais" : "Défi d'un ami";
   if (!$("gameLabel").innerHTML) $("gameLabel").style.display = "none";
   $("guessInput").value = ""; $("msg").textContent = ""; $("msg").className = "msg";
@@ -2243,7 +2266,7 @@ async function showSoloRank(el, quiet, view){
 }
 function renderSession(){
   const el = $("sessionTotal");
-  if (G && G.mode === "daily") { const t = DAILY.res.reduce((s,r)=>s+r.pts,0), f = DAILY.res.filter(r=>r.won).length; const nf = DAILY.res.length;   /* fiches déjà jouées : 2/2 sur la 3e fiche (choix de Maxime, 02/12) */ el.innerHTML = `${f}/${nf} trouvé${f>1?"s":""} <small>· ${t} pts · ⏱ ${fmtDur((DAILY.end || Date.now()) - DAILY.start)}</small>`; return; }
+  if (G && G.mode === "daily") { const t = DAILY.res.reduce((s,r)=>s+r.pts,0), f = DAILY.res.filter(r=>r.won).length; const nf = DAILY.res.length;   /* fiches déjà jouées : 2/2 sur la 3e fiche (choix de Maxime, 02/12) */ el.textContent = ""; $("dlyTot").innerHTML = `${f}/${nf} trouvé${f>1?"s":""} <small>· ${t} pts · ⏱ ${fmtDur((DAILY.end || Date.now()) - DAILY.start)}</small>`; return; }
   if (!G || G.mode !== "solo" || SESSION.over) { el.textContent = ""; return; }   // fin du Jeu libre : ligne du haut retirée
   el.textContent = "";   // Jeu libre : chrono, points et trouvés affichés dans le bandeau de la zone de réponse
 }
@@ -3122,7 +3145,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-08b";
+const BUILD = "2026-12-09a";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3232,7 +3255,7 @@ function dailyRestoreCur(){
 function dailyStart(){
   startGame(JSON.parse(JSON.stringify(PLAYERS[DAILY.list[DAILY.idx]])), "daily");
   dailyRestoreCur();
-  awayDaily();   /* page rechargée après une sortie pendant cette fiche : règle des 15 s appliquée à la reprise */
+  awayDaily();   /* page rechargée après une sortie pendant cette fiche : règle des 10 s appliquée à la reprise */
   clearInterval(window._dtick); window._dtick = setInterval(renderSession, 1000);
 }
 function dailyEnd(won){
@@ -3993,12 +4016,12 @@ function dtStart(){
 }
 async function dailyGo(){
   const k0 = todayKey(), s0 = lsGet("ts_daily", null);
-  /* Règle des sorties (15 s) annoncée une seule fois par appareil, avant la première partie (07/12, choix de Maxime) */
+  /* Règle des sorties (10 s) annoncée une seule fois par appareil, avant la première partie (07/12, choix de Maxime) */
   if (!lsGet("ts_away_info", false) && !(s0 && s0.key === k0 && (s0.res || []).length >= 5)) {
     let m = $("quitModal");
     if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
     m.innerHTML = `<div class="qmBox card"><h2>Avant de commencer</h2>
-      <p>Ne quitte pas le jeu pendant une fiche. Si tu t'absentes plus de 15&nbsp;secondes, la fiche compte comme non trouvée.</p>
+      <p>Ne quitte pas le jeu pendant une fiche. Si tu t'absentes plus de 10&nbsp;secondes, la fiche compte comme non trouvée.</p>
       <button class="primary" id="awInfoOk">J'ai compris</button></div>`;
     m.classList.remove("hide");
     $("awInfoOk").onclick = () => { m.classList.add("hide"); lsSet("ts_away_info", true); dailyGo(); };
@@ -4362,10 +4385,10 @@ $("shareImgRetry").onclick = trySharePng;
 $("shareImgClose").onclick = () => $("shareOverlay").classList.add("hide");
 
 /* Sorties du jeu (07/12, choix de Maxime).
-   5 fiches du jour (partie classée) : une sortie de plus de 15 s pendant une fiche en cours la fait compter comme non trouvée ;
+   5 fiches du jour (partie classée) : une sortie de plus de 10 s (15 s jusqu'au 09/12, choix de Maxime) pendant une fiche en cours la fait compter comme non trouvée ;
    fenêtre « Fiche perdue » au retour, sans la réponse ; règle annoncée une seule fois par appareil (dailyGo, ts_away_info). Entraînement non concerné.
    Hors partie : retour à l'accueil après une absence d'au moins 1 min (au-dessous, l'écran reste : partage, notification…). */
-const AWAY_MAX = 15000, AWAY_HOME = 60000;
+const AWAY_MAX = 10000, AWAY_HOME = 60000;
 let awayAt = 0;
 const awayClear = () => { try { localStorage.removeItem("ts_away"); } catch(e){} };
 function dailyFicheEnCours(){ return dailyInProgress() && G && !G.over; }
@@ -4400,7 +4423,7 @@ function awayLose(ms){
   let m = $("quitModal");
   if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
   m.innerHTML = `<div class="qmBox card"><h2>Fiche perdue</h2>
-    <p>Tu as quitté le jeu pendant <strong>${fmtDur(ms)}</strong> alors que la fiche était en cours. Au-delà de 15&nbsp;secondes, la fiche compte comme non trouvée.</p>
+    <p>Tu as quitté le jeu pendant <strong>${fmtDur(ms)}</strong> alors que la fiche était en cours. Au-delà de 10&nbsp;secondes, la fiche compte comme non trouvée.</p>
     <button class="primary" id="awOk">${last ? "Voir mon résultat" : "Joueur suivant"}</button></div>`;
   m.classList.remove("hide");
   $("awOk").onclick = () => { m.classList.add("hide"); if (!last) $("nextBtn").onclick(); };
