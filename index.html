@@ -230,6 +230,7 @@ body.typing h1.brand,body.typing #sessionTotal,body.typing #gameLabel{display:no
 #game.dly #careerCard{padding:6px 8px!important}
 #game.dly #careerCard td{font-size:13px}
 #game.dly #careerCard th{font-size:12px}
+#game.dly #resultCard:not(.hide){box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:8px 10px;margin-bottom:8px}
 #game.dly .topbar{display:none}   /* 09/12 : « pour N points » retiré des 5 fiches du jour (demande de Maxime) */
 #game.dly #dlyInfo{position:absolute;top:0;right:0;margin:0;line-height:20px}   /* score et chrono sur la ligne de « ← Accueil » */
 #game.dly #guessCard #giveUp{font-size:11px;padding:4px 7px}   /* 09/12 : « Passer » à la hauteur des boutons d'indice (demande de Maxime) */
@@ -2109,8 +2110,10 @@ function endGame(won){
   G.over = true;
   if (G.mode === "chrono") { G.end = performance.now(); clearInterval(window._tick); }
   renderCareer(); renderHints(); renderScore();
+  const gh = $("guessCard").offsetHeight;   /* 5 fiches du jour : le bandeau de résultat prend la hauteur de la zone de saisie (09/12, demande de Maxime) */
   $("guessCard").classList.add("hide");
   const rc = $("resultCard"); rc.classList.remove("hide"); rc.classList.toggle("lost", !won);
+  rc.style.minHeight = G.mode === "daily" && gh ? gh + "px" : "";
   $("resultTitle").textContent = won ? `Bravo : ${G.p.n}` : `Il s'agissait de ${G.p.n}`;
   /* défi entre amis perdu ou abandonné : réponse cachée jusqu'à la fin du délai, puis affichée (04/12, choix de Maxime) */
   if (!won && G.mode === "chrono" && DEFI) {
