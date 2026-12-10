@@ -2647,10 +2647,11 @@ async function showDefiRank(el, d, mine){
   else if (winners.length) head = `${fin && Date.now() > fin ? "Vainqueur" : "En tête"} : ${esc(winners[0].pseudo)} (${fmtDur(winners[0].ms)})`;
   else head = rows.length ? "Personne n'a encore trouvé" + (fin ? " dans le délai" : "") : "Aucun résultat pour l'instant";
   const etat = r => r.createur ? "créateur" : !r.won ? (ratesList(r.rates).length < 2 ? "abandon" : "pas trouvé") : r.off ? fmtDur(r.ms) : fmtDur(r.ms) + " (hors délai)";   /* « 1 min 43 » (26/11) */
-  /* réponses ratées : le créateur les voit toujours ; les autres joueurs seulement après la fin du délai, sauf les leurs (30/11, choix de Maxime) */
+  /* réponses ratées : le créateur les voit toujours ; un joueur voit celles des autres dès qu'il a joué (10/12 ; avant : après la fin du délai, 30/11) */
   const createurV = lsGet("ts_crees", []).includes(d.tok) || MYDEFIS_ALL.some(m => m.role === "cree" && m.d.tok === d.tok);
-  const voitRates = createurV || ((!fin || Date.now() > fin) && (mine || lsGet("ts_defi_joues", []).includes(d.tok)));
+  /* 10/12 (demande de Maxime) : réponses ratées des autres visibles dès qu'on a joué ce défi (ce téléphone ou son pseudo dans le classement), sans attendre la fin */
   const moi = (myPseudo() || "").trim().toLowerCase();
+  const voitRates = createurV || lsGet("ts_defi_joues", []).includes(d.tok) || !!(mine && mine.ms !== undefined) || (!!moi && rows.some(r => !r.createur && (r.pseudo || "").trim().toLowerCase() === moi));
   const voit = r => !!r.rates && (voitRates || (moi && (r.pseudo || "").trim().toLowerCase() === moi));
   const rate = r => voit(r) ? ` <span class="rates">Raté : ${esc(ratesTxt(r.rates))}</span>` : "";   /* sur la même ligne que le pseudo (26/11) */
   /* présentation alignée sur l'image « Partager le résultat » (04/12, choix B de Maxime) : tableau des joueurs qui ont trouvé, puis bloc « Pas trouvé » */
@@ -2662,7 +2663,8 @@ async function showDefiRank(el, d, mine){
   const koTxt = r => { const a = voit(r) ? ratesList(r.rates) : [], ab = ratesList(r.rates).length < 2;
     return a.length ? a.slice(0, 2).join(", ") + (ab ? ", abandon" : "") : ab ? "abandon" : "deux essais ratés"; };
   /* « Pas trouvé » dans le même tableau que ceux qui ont trouvé, sous eux (10/12, demande de Maxime) */
-  const ko = rows.map((r,i) => [r,i]).filter(([r]) => !r.won && !r.createur).map(([r,i]) => {
+  const abd = r => ratesList(r.rates).length < 2 ? 1 : 0;   /* abandons après les 2 essais ratés (10/12, demande de Maxime) */
+  const ko = rows.map((r,i) => [r,i]).filter(([r]) => !r.won && !r.createur).sort((a,b) => abd(a[0]) - abd(b[0])).map(([r,i]) => {
     const a = voit(r) ? ratesList(r.rates).slice(0, 2) : [], ab = ratesList(r.rates).length < 2;
     return `<tr class="ko${i === mi ? " me" : ""}"><td>–</td><td class="p" style="white-space:normal">${esc(r.pseudo)}${a.length ? ` <span class="rates">Raté : ${esc(a.join(", "))}</span>` : ""}</td><td class="n">${ab ? "abandon" : "pas trouvé"}</td></tr>`;
   }).join("");
@@ -2673,7 +2675,7 @@ async function showDefiRank(el, d, mine){
   let waRes = "";
   if (fin && Date.now() > fin && rows.filter(r => !r.createur).length >= 2) {   /* au moins 2 participants, créateur exclu (03/12, demande de Maxime) */ // après la fin du délai : bouton visible par tous (la mémoire du créateur n'est pas partagée entre Safari et l'icône de l'écran d'accueil)
     DEFI_RES = { name: d.player.n, top: winners.slice(0, 5).map(r => ({ p: r.pseudo, ms: r.ms, rates: r.rates || "" })),
-      ko: rows.filter(r => !r.won && !r.createur && r.off).map(r => ({ p: r.pseudo, rates: r.rates || "" })) };
+      ko: rows.filter(r => !r.won && !r.createur && r.off).sort((a,b) => abd(a) - abd(b)).map(r => ({ p: r.pseudo, rates: r.rates || "" })) };
     waRes = `<button class="primary btnFin" id="${el.id}ResImg">📸 Partager le résultat</button>`;
   }
   const tt = $("resultTitle");
@@ -3151,7 +3153,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-10a";
+const BUILD = "2026-12-10b";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
