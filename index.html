@@ -424,7 +424,7 @@ body:not(.home-bg) .playcount{display:none}
 /* liste défilante (01/12) et petite croix pour retirer un défi */
 #myDefis .mdList{max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .mdRow{display:flex;align-items:center;gap:6px}
-.mdRow .mdHead{flex:1;min-width:0}
+.mdRow .mdHead{flex:1;min-width:0}.mdRow{position:relative}.mdShare{position:absolute;right:34px;top:4px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;font-size:19px;line-height:32px;text-align:center}.mdRow.hasShare .mdT{padding-right:38px}   /* picto sur la ligne du titre : la ligne « Terminé à … » garde toute sa largeur (10/12) */
 .mdX{flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:22px;line-height:28px;text-align:center}
 .mdHead{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;background:none;border:0;border-radius:0;padding:9px 2px;text-align:left;color:var(--text)}
 .mdT{font-weight:600;font-size:15px}
@@ -460,7 +460,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-36px}   /* ac
 
 /* classements : bloc remonté, liste des groupes et « Rechercher un ami » plus fins (30/11, demande de Maxime) */
 .card.rank{padding-top:8px}.rank select.grpSel{padding-top:4px;padding-bottom:4px}.rank .fsInput{padding-top:4px!important;padding-bottom:4px!important}
-.rank select.grpSel{background:rgba(0,0,0,.35);color:var(--text);border:1px solid var(--line);padding:4px 10px}.rank select.grpSel option{color:#1d3a1a;background:#fff}   /* même aspect que « Rechercher un ami » (02/12, demande de Maxime) */
+.rank select.grpSel{background:rgba(0,0,0,.35);color:var(--text);border:1px solid var(--line);padding:4px 10px}.rank select.grpSel option{color:#1d3a1a;background:#fff}.rank select.grpSel{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16' viewBox='0 0 12 16'%3E%3Cpath d='M2 6l4-4 4 4M2 10l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px 16px;padding-right:34px}   /* flèche blanche (10/12, Maxime) */   /* même aspect que « Rechercher un ami » (02/12, demande de Maxime) */
 #dtClubIn{height:25px;padding-top:0;padding-bottom:0}   /* même hauteur que les boutons Tous / Toutes (30/11) */
   /* alerte « un ami a trouvé ton défi » (01/12, demande de Maxime) */
   #defiAlert{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border:1px solid #f2c94c;border-radius:14px;background:rgba(5,24,11,.82);cursor:pointer}
@@ -2477,7 +2477,7 @@ function renderMyDefis(){
   box.innerHTML = `<h3>Mes défis en cours</h3><div class="mdList">` + MYDEFIS.map((m, i) => {
     const fini = now > m.end, cree = m.role === "cree";
     const titre = (cree ? "Ton défi" : (m.creator ? defiDe(m.creator) : "Défi d'un ami")) + (cree || fini ? " : " + `<span class="mdN">${esc(m.d.player.n)}</span>` : "");
-    return `<div class="mdItem"><div class="mdRow"><button type="button" class="mdHead" data-i="${i}"><span class="mdT">${titre}</span><span class="mdS muted" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end)}</span></button><button type="button" class="mdX" data-i="${i}" aria-label="Supprimer ce défi">×</button></div><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
+    return `<div class="mdItem"><div class="mdRow"><button type="button" class="mdHead" data-i="${i}"><span class="mdT">${titre}</span><span class="mdS muted${fini ? " hide" : ""}" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end)}</span></button><button type="button" class="mdX" data-i="${i}" aria-label="Supprimer ce défi">×</button></div><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
   }).join("") + `</div>`;
   box.querySelectorAll(".mdX").forEach(b => b.onclick = e => {
     e.stopPropagation();
@@ -2487,7 +2487,7 @@ function renderMyDefis(){
   });
   box.querySelectorAll(".mdHead").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, r = $("mdR" + i), open = r.classList.contains("hide");
-    box.querySelectorAll(".mdRank").forEach(x => x.classList.add("hide"));
+    box.querySelectorAll(".mdRank").forEach(x => x.classList.add("hide")); box.querySelectorAll(".mdShare").forEach(x => x.remove()); box.querySelectorAll(".hasShare").forEach(x => x.classList.remove("hasShare"));
     if (open) { r.classList.remove("hide"); showDefiRank(r, MYDEFIS[i].d, { pseudo: myPseudo() }); }
   });
   mdRefreshCounts();
@@ -2582,6 +2582,7 @@ function mdSetStatus(i, rows){
   m.end = m.d.t + defiDelai(m.d);
   const fini = Date.now() / 1000 > m.end, base = fini ? (defiClosedAt(m.d) && m.d.t + m.d.l > m.end ? "Réponse donnée à " : "Terminé à ") + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end);
   const j = rows.filter(r => !r.createur), f = j.filter(r => r.won).length;
+  el.classList.toggle("hide", fini); if (fini) return;   /* défi terminé : plus de ligne « Terminé à … · N trouvés » (10/12, demande de Maxime) */
   el.textContent = base + (j.length ? ` · ${j.length}\u00a0participant${j.length > 1 ? "s" : ""} · ${f}\u00a0trouvé${f > 1 ? "s" : ""}` : " · Personne n'a encore joué");
   mdFit(el);
 }
@@ -2664,7 +2665,7 @@ async function showDefiRank(el, d, mine){
   const koTxt = r => { const a = voit(r) ? ratesList(r.rates) : [], ab = ratesList(r.rates).length < 2;
     return a.length ? a.slice(0, 2).join(", ") + (ab ? ", abandon" : "") : ab ? "abandon" : "deux essais ratés"; };
   /* « Pas trouvé » dans le même tableau que ceux qui ont trouvé, sous eux (10/12, demande de Maxime) */
-  const abd = r => ratesList(r.rates).length < 2 ? 1 : 0;   /* abandons après les 2 essais ratés (10/12, demande de Maxime) */
+  const abd = r => 2 - Math.min(2, ratesList(r.rates).length);   /* pas trouvé, puis abandon après un raté, puis abandon sans réponse (10/12, demande de Maxime) */   /* abandons après les 2 essais ratés (10/12, demande de Maxime) */
   const ko = rows.map((r,i) => [r,i]).filter(([r]) => !r.won && !r.createur).sort((a,b) => abd(a[0]) - abd(b[0])).map(([r,i]) => {
     const a = voit(r) ? ratesList(r.rates).slice(0, 2) : [], ab = ratesList(r.rates).length < 2;
     return `<tr class="ko${i === mi ? " me" : ""}"><td>–</td><td class="p" style="white-space:normal">${esc(r.pseudo)}${a.length ? ` <span class="rates">Raté : ${esc(a.join(", "))}</span>` : ""}</td><td class="n">${ab ? "abandon" : "pas trouvé"}</td></tr>`;
@@ -2694,6 +2695,11 @@ async function showDefiRank(el, d, mine){
   if ($(el.id + "Refresh")) $(el.id + "Refresh").onclick = () => showDefiRank(el, d, mine);
   if ($(el.id + "Give")) $(el.id + "Give").onclick = () => defiGive(d);
   if ($(el.id + "ResImg")) $(el.id + "ResImg").onclick = () => shareCanvas(drawDefiResult(DEFI_RES), "tallsmall-defi.png", "Résultat du défi TALL&small players");
+  if (el.classList.contains("mdRank")) {   /* « Mes défis en cours » : partage en picto sur la ligne du défi, à gauche de la croix (10/12, demande de Maxime) */
+    const row = el.parentElement && el.parentElement.querySelector(".mdRow"), b = $(el.id + "ResImg");
+    if (row) { row.querySelectorAll(".mdShare").forEach(x => x.remove()); row.classList.remove("hasShare"); }
+    if (row && b) { const wrap = b.parentElement; b.className = "mdShare"; b.type = "button"; b.setAttribute("aria-label", "Partager le résultat"); b.textContent = "📸"; row.insertBefore(b, row.querySelector(".mdX")); row.classList.add("hasShare"); if (wrap && !wrap.children.length) wrap.remove(); }
+  }
   if (el.id === "rankBox" && $("rankBoxResImg")) $("shareImg").classList.add("hide");   /* délai terminé : « Partager le résultat » remplace « Partager mon score à des amis » (doublon, 30/11) */
   if (live) DEFI_TIMER = setTimeout(() => { if (el.offsetParent !== null) showDefiRank(el, d, mine); }, 15000);
 }
@@ -3154,7 +3160,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-10c";
+const BUILD = "2026-12-10e";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
