@@ -408,7 +408,8 @@ body:not(.home-bg) .playcount{display:none}
   #home .rulescard .rules-more{font-size:12px;line-height:1.35;margin-top:6px}
   #home .rulescard .rules-more h3{font-size:14px;margin:8px 0 1px}
 
-#home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank .koH{font-weight:600;color:#cfdcd2;margin:12px 0 4px;font-size:15px}.rank .koL{color:#ff8a8a;font-style:italic;font-size:15px;line-height:1.5}.rank .koL.me{font-weight:600}.rank .koL span{font-weight:400}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl{text-align:center}
+#home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank .koH{font-weight:600;color:#cfdcd2;margin:12px 0 4px;font-size:15px}.rank .rank tr.ko td{color:var(--muted)}.rank tr.ko.me td{color:var(--muted);font-weight:600}
+.koL{color:#ff8a8a;font-style:italic;font-size:15px;line-height:1.5}.rank .koL.me{font-weight:600}.rank .koL span{font-weight:400}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .ico4{width:26px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl{text-align:center}
 #myDefis{margin-top:14px;padding-top:12px;padding-bottom:6px}
 #openDefis{margin-top:14px;padding-top:12px;padding-bottom:6px}#openDefis h3{margin:0 0 4px;text-align:center}
 #openDefis .odList{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -1934,8 +1935,9 @@ function computeScore(){
 }
 const GT_ICO = { daily: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><text x="12" y="18.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="Inter,Arial">5</text></svg>', clm: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5"/></svg>' };
 function setGameTitle(kind, badge){   /* titre centré de l'écran de jeu (24/11) */
-  const t = $("gameTitle"), txt = { daily: "Les 5 fiches du jour", clm: "Contre-la-montre" }[kind];
-  t.classList.toggle("hide", !txt); t.innerHTML = txt ? GT_ICO[kind] + txt + (badge || "") : "";
+  const t = $("gameTitle"), txt = { daily: "Les 5 fiches du jour", clm: "Contre-la-montre", defi: "Défi entre amis" }[kind];   /* défi : titre + picto de l'accueil (10/12, demande de Maxime) */
+  const ico = GT_ICO[kind] || ((document.querySelector({ defi: "#btnCreate svg" }[kind] || "#_") || {}).outerHTML || "");
+  t.classList.toggle("hide", !txt); t.innerHTML = txt ? ico + txt + (badge || "") : "";
   document.querySelector("#game .topbar").style.display = kind === "clm" ? "none" : "";
 }
 function startGame(player, mode){
@@ -1948,11 +1950,11 @@ function startGame(player, mode){
   if (mode === "chrono") { G.start = performance.now(); G.defi = DEFI; clearInterval(window._tick); window._tick = setInterval(renderScore, 100); }
   const badge = player.d ? `<span class="badge ${player.d}">${player.d}</span>` : "";
   $("score").style.visibility = ""; $("score").style.display = ""; $("gameLabel").style.display = "";
-  setGameTitle(mode === "daily" ? "daily" : "", mode === "daily" && DAILY.train ? `<span class="badge trainB">Entraînement</span>` : "");
+  setGameTitle(mode === "daily" ? "daily" : mode === "chrono" || mode === "defi" ? "defi" : "", mode === "daily" && DAILY.train ? `<span class="badge trainB">Entraînement</span>` : "");
   $("game").classList.toggle("dly", mode === "daily"); $("dlyInfo").classList.toggle("hide", mode !== "daily");
   $("gameLabel").innerHTML = mode === "solo" ? `Joueur ${orderIdx} sur ${order.length}` + badge
     : mode === "daily" ? ""   /* 5 fiches du jour : « Joueur N sur 5 » (et « Entraînement ») dans la ligne #dlyInfo (09/12) */
-    : mode === "chrono" ? "Défi entre amis · 2 essais" : "Défi d'un ami";
+    : mode === "chrono" ? "2 essais" : "";   /* « Défi entre amis » désormais dans le titre (10/12) */
   if (!$("gameLabel").innerHTML) $("gameLabel").style.display = "none";
   $("guessInput").value = ""; $("msg").textContent = ""; $("msg").className = "msg";
   $("guessCard").classList.remove("hide"); $("resultCard").classList.add("hide");
@@ -2635,7 +2637,7 @@ async function showDefiRank(el, d, mine){
   const cls = r => r.won && r.off ? 0 : r.won ? 1 : 2;
   rows.sort((a,b) => cls(a) - cls(b) || (cls(a) < 2 ? (a.essai || 1) - (b.essai || 1) || a.ms - b.ms : 0));   // 1er essai devant 2e essai, puis le plus rapide
   const pend = el.classList.contains("mdRank") ? null : pendGet()[d.tok];
-  if (!rows.length && !mine && !pend) { el.classList.add("hide"); return; }
+  if (!rows.length && !mine && !pend && !(el.id === "introRank" && fin && Date.now() < fin)) { el.classList.add("hide"); return; }   /* intro d'un défi en cours : classement affiché même vide, pour l'heure limite (10/12) */
   el.classList.remove("hide");
   const winners = rows.filter(r => cls(r) === 0);
   const mi = mine ? rows.findIndex(r => r.pseudo === mine.pseudo && r.ms === mine.ms && r.won === mine.won) : -1;
@@ -2655,12 +2657,15 @@ async function showDefiRank(el, d, mine){
   let n = 0;
   const body = rows.map((r,i) => [r,i]).filter(([r]) => r.won || r.createur).map(([r,i]) => {
     const rang = cls(r) === 0 ? rangTxt(++n) : "–";
-    return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p" style="white-space:normal">${esc(r.pseudo)}${rate(r)}</td><td class="n">${r.won ? (r.essai === 1 ? "1er essai" : "2e essai") : ""}</td><td class="n">${etat(r)}</td></tr>`;
+    return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p" style="white-space:normal">${esc(r.pseudo)}${rate(r)}</td><td class="n">${etat(r)}</td></tr>`;   /* colonne « 1er / 2e essai » retirée : le « Raté : … » suffit (10/12, demande de Maxime) */
   }).join("");
   const koTxt = r => { const a = voit(r) ? ratesList(r.rates) : [], ab = ratesList(r.rates).length < 2;
     return a.length ? a.slice(0, 2).join(", ") + (ab ? ", abandon" : "") : ab ? "abandon" : "deux essais ratés"; };
-  const ko = rows.map((r,i) => [r,i]).filter(([r]) => !r.won && !r.createur).map(([r,i]) =>
-    `<div class="koL${i === mi ? " me" : ""}">${esc(r.pseudo)} <span>(${esc(koTxt(r))})</span></div>`).join("");
+  /* « Pas trouvé » dans le même tableau que ceux qui ont trouvé, sous eux (10/12, demande de Maxime) */
+  const ko = rows.map((r,i) => [r,i]).filter(([r]) => !r.won && !r.createur).map(([r,i]) => {
+    const a = voit(r) ? ratesList(r.rates).slice(0, 2) : [], ab = ratesList(r.rates).length < 2;
+    return `<tr class="ko${i === mi ? " me" : ""}"><td>–</td><td class="p" style="white-space:normal">${esc(r.pseudo)}${a.length ? ` <span class="rates">Raté : ${esc(a.join(", "))}</span>` : ""}</td><td class="n">${ab ? "abandon" : "pas trouvé"}</td></tr>`;
+  }).join("");
   const live = fin ? Date.now() < fin + 60000 : true;
   const note = !fin ? "Classement : 1er essai devant 2e essai, puis du plus rapide au plus lent (de « Commencer » à la bonne réponse). Il se met à jour automatiquement." : Date.now() < fin
     ? `Défi officiel jusqu'à ${finTxt(fin/1000).replace(/(\d{1,2}):(\d{2})/, "$1 h $2")}`   /* une ligne (26/11, demande de Maxime) */
@@ -2676,8 +2681,7 @@ async function showDefiRank(el, d, mine){
   if (el.classList.contains("mdRank") && createurV && fin && Date.now() < fin)
     waRes += `<button class="btnFin mdGive" id="${el.id}Give" type="button">Donner la réponse</button>`;
   el.innerHTML = `<h3>Classement du Défi entre amis</h3>`   /* ligne « En tête… / Tu es… » retirée (26/11, demande de Maxime) */ + `
-    ${body ? `<table>${body}</table>` : rows.length ? `<div class="small muted" style="margin:4px 0">Personne n'a encore trouvé.</div>` : ""}
-    ${ko ? `<div class="koH">Pas trouvé</div>${ko}` : ""}
+    ${body || ko ? `<table>${body}${ko}</table>` : ""}
     ${el.classList.contains("mdRank") ? "" : `<div class="small muted" style="margin-top:6px">${note}</div>`}
     ${waRes ? `<div class="row" style="margin-top:10px">${waRes}</div>` : ""}`;   /* bouton Actualiser supprimé (02/12, décision de Maxime) : mise à jour seule toutes les 15 s pendant le défi */   /* boutons fins, sur une ligne ; Défis en cours : « Délai officiel terminé » retiré, doublon de « Terminé à » (30/11) */
   if (pend) {
@@ -2717,15 +2721,14 @@ function openDefi(d){
   DEFI = d;
   const now = Math.floor(Date.now()/1000);
   const fin = d.t && defiDelai(d) ? d.t + defiDelai(d) : 0;
-  $("introDeadline").textContent = !fin ? "" : now < fin
-    ? `Défi officiel jusqu'à ${finTxt(fin)} : seuls ceux qui trouvent avant cette heure sont classés (1er essai devant 2e essai, puis le plus rapide).`
+  $("introDeadline").textContent = !fin || now < fin ? ""   /* heure limite affichée seulement sous le classement (10/12, demande de Maxime) */
     : `Ce défi s'est terminé ${/^\d/.test(finTxt(fin)) ? "à " : ""}${finTxt(fin)}.`;   /* plus de partie hors délai (07/12, demande de Maxime) */
   const mine = lsGet("ts_crees", []);
   $("introCreator").textContent = mine.includes(d.tok) ? "Tu as créé ce défi : tu connais la réponse, ton résultat ne comptera pas." : "";
   const knownPs = hasId() ? myPseudo() : "";
   $("pseudo").value = knownPs;
   $("pseudoName").textContent = knownPs;
-  $("pseudoKnown").classList.toggle("hide", !knownPs);
+  $("pseudoKnown").classList.add("hide");   /* pseudo plus rappelé ni modifiable ici (10/12, demande de Maxime) */
   $("pseudoAsk").classList.add("hide");   // pseudo et code demandés dans la fenêtre « Ton pseudo » en appuyant sur Commencer
   $("introMsg").textContent = "";
   /* Une seule partie par défi et par téléphone : une partie commencée reprend où elle en était (chrono compris), une partie terminée ne se rejoue pas */
@@ -2844,7 +2847,7 @@ function viewShow(p, pre = "view"){
   if (pre === "cPrev") {   /* Défi entre amis : fiche allégée, chaque ligne tient sur une ligne (26/11, textes de Maxime) */
     const poste = (p.p || "").replace(/offensif/g, "off.").replace(/défensif/g, "déf.").replace(/Défenseur/g, "Déf.").replace(/défenseur/g, "déf.").replace(/Attaquant/g, "Att.").replace(/attaquant/g, "att.");
     const nee = p.b ? (() => { const [y, mo, j] = p.b.split("-"); return `né le ${j}/${mo}/${y.slice(2)}`; })() : "";
-    $(pre + "Head").innerHTML = `<div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:600">${esc(p.n)} ${p.d ? `<span class="badge ${p.d}">${p.d}</span>` : ""}</div>
+    $(pre + "Head").innerHTML = `<div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:600">${esc(p.n)}</div>   <!-- niveau retiré de l'aperçu du défi (10/12, demande de Maxime) -->
     <div class="small muted">${esc([poste, p.c, nee].filter(Boolean).join(" – "))}</div>
     <div class="small" style="margin-top:4px">${m} matchs – ${b} buts en championnat</div>`;
   } else $(pre + "Head").innerHTML = `<div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:600">${esc(p.n)} ${p.d ? `<span class="badge ${p.d}">${p.d}</span>` : ""}</div>
@@ -3148,7 +3151,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-09a";
+const BUILD = "2026-12-10a";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4085,7 +4088,7 @@ function scoreCardData(){
   if (G.mode === "chrono") {
     const ok = !G.over || G.tries.length < 2 && $("resultTitle").textContent.startsWith("Bravo");
     const won = $("resultTitle").textContent.startsWith("Bravo");
-    return { title: "Défi entre amis", big: won ? fmtDur(G.end - G.start) : "Raté", unit: won ? "" : "",
+    return { icon: "btnCreate", title: "Défi entre amis", big: won ? fmtDur(G.end - G.start) : "Raté", unit: won ? "" : "",
       line: won ? `Trouvé au ${G.tries.length === 0 ? "1er" : "2e"} essai` : "Deux essais manqués", res: [{ won, tries: G.tries.length }] };
   }
   if (G.mode === "clm") {   /* image de partage du contre-la-montre : « 5/7 » et « 2 min 00 » (25/11, demande de Maxime) */
@@ -4312,8 +4315,9 @@ let shareFile = null, shareTxt = null, DEFI_RES = null;
 /* Image du résultat d'un défi (créateur, après la fin du délai) */
 function drawDefiResult(r){
   const yTop = 620 + (r.top.length ? r.top.reduce((s, t) => s + (t.rates ? 104 : 76) + 6, 0) : 90);
-  const nKo = Math.min(r.ko.length, 12);
-  const W = 1080, H = Math.max(1350, yTop + (nKo ? 70 + nKo * 46 : 0) + 230), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const MAXKO = 12, koShow = r.ko.slice(0, r.ko.length > MAXKO ? MAXKO - 1 : MAXKO);   /* « pas trouvé » dans la même liste que les gagnants (10/12, demande de Maxime) */
+  const koH = koShow.reduce((s, k) => s + (ratesList(k.rates).length ? 104 : 76) + 6, 0) + (r.ko.length > MAXKO ? 56 : 0);
+  const W = 1080, H = Math.max(1350, yTop + koH + 230), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? "#1b5727" : "#22682f"; x.fillRect(0, i*H/10, W, H/10); }
   x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 6;
   x.strokeRect(50, 50, W-100, H-100); x.beginPath(); x.moveTo(50, H/2); x.lineTo(W-50, H/2); x.stroke();
@@ -4322,7 +4326,11 @@ function drawDefiResult(r){
   const logo = document.querySelector("h1.brand img");
   if (logo && logo.naturalWidth) { const lw = 460, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, (W-lw)/2, 150, lw, lh); }
   x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "700 38px 'Barlow Condensed', Arial, sans-serif"; x.fillText("PLAYERS", W/2, 300);
-  x.fillStyle = "#cfdcd2"; x.font = "500 38px Barlow, Arial, sans-serif"; x.fillText("Défi entre amis · terminé", W/2, 370);
+  { const ic = CARD_ICONS.btnCreate, tt = "Défi entre amis · terminé";   /* picto du défi devant le titre (10/12, demande de Maxime) */
+    x.fillStyle = "#cfdcd2"; x.font = "500 38px Barlow, Arial, sans-serif";
+    if (ic && ic.complete && ic.naturalWidth) { const tw = x.measureText(tt).width, ih = 40, iw = ih * ic.naturalWidth / ic.naturalHeight, gap = 14, x0 = (W - (iw + gap + tw)) / 2;
+      x.drawImage(ic, x0, 370 - ih + 6, iw, ih); x.textAlign = "left"; x.fillText(tt, x0 + iw + gap, 370); x.textAlign = "center"; }
+    else x.fillText(tt, W/2, 370); }
   x.fillStyle = "#cfdcd2"; x.font = "500 40px Barlow, Arial, sans-serif"; x.fillText("C'était", W/2, 440);
   let fs = 92; x.font = `700 ${fs}px 'Barlow Condensed', Arial, sans-serif`;
   while (x.measureText(r.name).width > W - 260 && fs > 50) { fs -= 4; x.font = `700 ${fs}px 'Barlow Condensed', Arial, sans-serif`; }
@@ -4337,18 +4345,19 @@ function drawDefiResult(r){
     x.textAlign = "left"; x.fillStyle = medal[i]; x.font = "700 46px 'Barlow Condensed', Arial, sans-serif"; x.fillText(i === 0 ? "1er" : (i+1) + "e", 170, y);
     x.fillStyle = "#ffffff"; x.font = "600 44px Barlow, Arial, sans-serif"; x.fillText(fit(t.p, 520), 260, y);
     x.textAlign = "right"; x.fillStyle = "#ffffff"; x.font = "600 44px 'Barlow Condensed', Arial, sans-serif"; x.fillText(fmtDur(t.ms), W - 170, y);   /* « 1 min 15 » comme le classement (04/12, demande de Maxime) */
-    if (t.rates) { x.textAlign = "left"; x.fillStyle = "#ff8a8a"; x.font = "italic 400 32px Barlow, Arial, sans-serif"; x.fillText(fit("raté : " + ratesTxt(t.rates), W - 450), 260, y + 40); }
+    if (t.rates) { x.textAlign = "left"; x.fillStyle = "#ff8a8a"; x.font = "italic 400 32px Barlow, Arial, sans-serif"; x.fillText(fit("Raté : " + ratesTxt(t.rates), W - 450), 260, y + 40); }
     y += h + 6;
   });
-  if (r.ko.length) {
-    y += 20; x.textAlign = "left"; x.fillStyle = "#cfdcd2"; x.font = "600 36px Barlow, Arial, sans-serif"; x.fillText("Pas trouvé", 170, y); y += 52;
-    const two = s => { const a = ratesList(s); return a.length < 2 ? a.concat("abandon").join(", ") : a.slice(0, 2).join(", "); };
-    const lines = r.ko.map(k => k.p + " (" + two(k.rates) + ")");
-    const max = 12;
-    x.fillStyle = "#ff8a8a"; x.font = "italic 400 34px Barlow, Arial, sans-serif";
-    lines.slice(0, lines.length > max ? max - 1 : max).forEach(l => { x.fillText(fit(l, W - 340), 170, y); y += 46; });
-    if (lines.length > max) { x.fillText(`et ${lines.length - max + 1} autre${lines.length - max + 1 > 1 ? "s" : ""}`, 170, y); }
-  }
+  koShow.forEach(k => {
+    const a = ratesList(k.rates), h = a.length ? 104 : 76;
+    x.fillStyle = "rgba(255,255,255,.06)"; roundRect(x, 140, y - 50, W - 280, h - 8, 18); x.fill();
+    x.textAlign = "left"; x.fillStyle = "#9fb3a5"; x.font = "700 46px 'Barlow Condensed', Arial, sans-serif"; x.fillText("–", 170, y);
+    x.fillStyle = "#cfdcd2"; x.font = "600 44px Barlow, Arial, sans-serif"; x.fillText(fit(k.p, 480), 260, y);
+    x.textAlign = "right"; x.fillStyle = "#cfdcd2"; x.font = "600 40px 'Barlow Condensed', Arial, sans-serif"; x.fillText(a.length < 2 ? "abandon" : "pas trouvé", W - 170, y);
+    if (a.length) { x.textAlign = "left"; x.fillStyle = "#ff8a8a"; x.font = "italic 400 32px Barlow, Arial, sans-serif"; x.fillText(fit("Raté : " + a.slice(0, 2).join(", "), W - 450), 260, y + 40); }
+    y += h + 6;
+  });
+  if (r.ko.length > MAXKO) { x.textAlign = "left"; x.fillStyle = "#cfdcd2"; x.font = "italic 400 34px Barlow, Arial, sans-serif"; const n = r.ko.length - MAXKO + 1; x.fillText(`et ${n} autre${n > 1 ? "s" : ""} pas trouvé${n > 1 ? "s" : ""}`, 170, y); }
   x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "600 34px Barlow, Arial, sans-serif"; x.fillText("tallandsmallplayers.com", W/2, H - 150);
   return c;
 }
