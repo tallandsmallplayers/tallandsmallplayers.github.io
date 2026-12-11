@@ -361,6 +361,8 @@ body:not(.home-bg) .playcount{display:none}
 #decModal .decOpts{display:flex;flex-direction:column;gap:8px;margin-top:12px}#decModal .decOpts button{width:100%;white-space:nowrap}
 #decModal .decOpts button.on{background:#fff;border-color:#fff;color:#123d1c;font-weight:600}#decModal #decOk{width:100%;margin-top:21px}
 #dpDec .decVal{color:var(--accent)}
+#dpLate .lateRow{margin:10px 0 2px;text-align:center;font-size:13px;color:var(--muted)}#dpLate .linkBtn{background:none;border:0;color:#fff;text-decoration:underline;font-size:inherit;padding:2px 4px;width:auto;white-space:nowrap}
+.lateNote{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 #dpDec{margin:12px 0 0;text-align:center;font-size:12px}#dpDec .linkBtn{background:none;border:0;color:#fff;text-decoration:none;font-size:inherit;padding:0;width:auto;white-space:nowrap}
 #grpModal .qmBox{max-width:360px;width:100%;text-align:center;margin:0;background:#0b2413}
 #grpModal h2{margin:0 0 6px;font-size:19px}
@@ -608,6 +610,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <h2 class="pickTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><text x="12" y="18.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="Inter,Arial">5</text></svg>Les 5 fiches du jour</h2>
       <p class="small muted" id="dpDesc" style="margin:0 0 10px;text-align:center"><span class="dpD1"></span><span class="dpD2" data-fg="dp">Une seule partie classée par jour.</span></p>
       <div id="dpDay"></div>
+      <div id="dpLate"></div>
       <button id="dpInvite" style="width:100%">📲 Partage ce jeu à des amis</button>
       <div class="dpRanks"><button id="dpRank">Classement du jour</button><button id="dpWeek">Classement de la semaine</button></div>
       <div id="dpDec"></div>
@@ -625,6 +628,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <button class="primary" id="dtGo" style="width:100%">Commencer l'entraînement</button>
       </div>
       <div class="small muted" id="dtLock" style="text-align:center">Disponible après la partie du jour.</div>
+      <button class="primary hide" id="dtOpen" type="button" style="width:100%">S'entraîner</button>   <!-- bloc fermé après la partie du jour, ouvert au clic (11/12, choix B de Maxime) -->
     </div>
   </section>
   <section id="soloPick" class="hide">
@@ -666,6 +670,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <li>Un coup de pouce&nbsp;? Le poste coûte 25 points, la nationalité 40. Une faute de frappe, 10.</li>
         <li>Une seule partie classée par jour. Ensuite, entraîne-toi autant que tu veux.</li>
         <li>Classement du jour&nbsp;: joueurs trouvés, puis points, puis temps. Classement de la semaine&nbsp;: total des points du lundi au dimanche.</li>
+        <li>Une partie manquée peut être rattrapée le lendemain, dans la même semaine, avec un pseudo. Elle compte seulement pour le classement de la semaine.</li>
       </ul></div>
       <div class="rsec" data-g="clm"><h3>Contre-la-montre</h3>
       <p>2 min pour trouver un maximum de joueurs. Une nouvelle fiche arrive toutes les 30&nbsp;sec.</p>
@@ -1761,11 +1766,11 @@ const PLAYERS = [
 const $ = id => document.getElementById(id);
 const norm = s => (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[’'`\-\.]/g," ").replace(/\s+/g," ").trim();
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-function show(id){ if (window._rankLive) { clearInterval(window._rankLive); window._rankLive = null; } ["home","intro","game","create","rankView","rulesView","trio","clmPick","soloPick","dailyPage"].forEach(s => $(s).classList.toggle("hide", s!==id)); document.body.classList.toggle("home-bg", id==="home"); document.body.classList.toggle("rank-bg", id==="rankView"); { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = "#0f2213"; } window.scrollTo(0,0); if (id === "home") { loadPlayCount(); if (typeof rankBtns === "function") { rankBtns(); clmSub(); } } }
+function show(id){ if (id === "home") window._dtOpen = false; if (window._rankLive) { clearInterval(window._rankLive); window._rankLive = null; } ["home","intro","game","create","rankView","rulesView","trio","clmPick","soloPick","dailyPage"].forEach(s => $(s).classList.toggle("hide", s!==id)); document.body.classList.toggle("home-bg", id==="home"); document.body.classList.toggle("rank-bg", id==="rankView"); { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = "#0f2213"; } window.scrollTo(0,0); if (id === "home") { loadPlayCount(); if (typeof rankBtns === "function") { rankBtns(); clmSub(); } } }
 document.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { if (dailyQuitGuard()) return; show("home"); });
 /* 5 fiches du jour (partie classée) : revenir à l'accueil arrête la partie définitivement, après confirmation */
 function dailyInProgress(){
-  return !!(G && G.mode === "daily" && DAILY && !DAILY.train && DAILY.key === todayKey()
+  return !!(G && G.mode === "daily" && DAILY && !DAILY.train && (DAILY.late || DAILY.key === todayKey())
     && DAILY.res.length < DAILY.list.length && !$("game").classList.contains("hide"));
 }
 function dailyQuitGuard(){
@@ -1789,7 +1794,8 @@ function dailyAbandon(){
   if (G.timer) clearInterval(G.timer);
   G.over = true;
   const sv = { key: DAILY.key, res: DAILY.res, start: DAILY.start, end: DAILY.end };
-  lsSet("ts_daily", sv);
+  if (DAILY.late) { sv.late = true; sv.dec = DAILY.dec; }
+  lsSet(dSlot(), sv);
   if (hasId()) sbSend(sv, myPseudo()).catch(() => {});
 }
 
@@ -1951,7 +1957,7 @@ function startGame(player, mode){
   if (mode === "chrono") { G.start = performance.now(); G.defi = DEFI; clearInterval(window._tick); window._tick = setInterval(renderScore, 100); }
   const badge = player.d ? `<span class="badge ${player.d}">${player.d}</span>` : "";
   $("score").style.visibility = ""; $("score").style.display = ""; $("gameLabel").style.display = "";
-  setGameTitle(mode === "daily" ? "daily" : mode === "chrono" || mode === "defi" ? "defi" : "", mode === "daily" && DAILY.train ? `<span class="badge trainB">Entraînement</span>` : "");
+  setGameTitle(mode === "daily" ? "daily" : mode === "chrono" || mode === "defi" ? "defi" : "", mode === "daily" && DAILY.train ? `<span class="badge trainB">Entraînement</span>` : mode === "daily" && DAILY.late ? `<span class="badge trainB">Rattrapage ${lateShort(DAILY.key)}</span>` : "");
   $("game").classList.toggle("dly", mode === "daily"); $("dlyInfo").classList.toggle("hide", mode !== "daily");
   $("gameLabel").innerHTML = mode === "solo" ? `Joueur ${orderIdx} sur ${order.length}` + badge
     : mode === "daily" ? ""   /* 5 fiches du jour : « Joueur N sur 5 » (et « Entraînement ») dans la ligne #dlyInfo (09/12) */
@@ -3113,6 +3119,7 @@ $("clmGo").onclick = clmStart;
 
 /* ---------- série du jour ---------- */
 let DAILY = { list: [], idx: 0, res: [], key: "", start: 0, end: 0 };
+const dSlot = () => DAILY && DAILY.late ? "ts_late" : "ts_daily";   /* partie rattrapée (11/12, demande de Maxime) : mémorisée à part */
 function fmtDur(ms){ const s = Math.max(0, Math.round(ms/1000)); const m = Math.floor(s/60); return `${m}\u00a0min ${String(s%60).padStart(2,"0")}`; }   /* « 4 min 35 », sans « s » (25/11, demande de Maxime) */
 /* Date du jour à l'heure de Paris pour tous les joueurs, où qu'ils soient (01/12/2026, demande de Maxime) : le tirage change partout à minuit, heure de Paris */
 function todayKey(){
@@ -3160,7 +3167,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-10f";
+const BUILD = "2026-12-11a";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3254,13 +3261,13 @@ function dailyShareText(key, res, ms){
 /* Partie du jour : la fiche en cours (propositions fausses et indices) est mémorisée, pour la retrouver telle quelle après un retour à l'accueil */
 function dailySaveCur(){
   if (!G || G.mode !== "daily" || !DAILY || DAILY.train || G.over) return;
-  const s = lsGet("ts_daily", null); if (!s || s.key !== DAILY.key) return;
+  const s = lsGet(dSlot(), null); if (!s || s.key !== DAILY.key) return;
   s.cur = { idx: DAILY.idx, tries: G.tries.slice(), hints: Object.keys(G.hintsUsed) };
-  lsSet("ts_daily", s);
+  lsSet(dSlot(), s);
 }
 function dailyRestoreCur(){
   if (DAILY.train) return;
-  const s = lsGet("ts_daily", null);
+  const s = lsGet(dSlot(), null);
   if (!s || s.key !== DAILY.key || !s.cur || s.cur.idx !== DAILY.idx) return;
   G.tries = (s.cur.tries || []).slice(); (s.cur.hints || []).forEach(k => G.hintsUsed[k] = true);
   G.score = computeScore();
@@ -3285,8 +3292,9 @@ function dailyEnd(won){
     if (last) $("resultText").insertAdjacentHTML("beforeend", `<span class="finRes">${DOTS(DAILY.res)}</span>`);
     return;
   }
-  lsSet("ts_daily", { key: DAILY.key, res: DAILY.res, start: DAILY.start, end: DAILY.end });
+  lsSet(dSlot(), Object.assign({ key: DAILY.key, res: DAILY.res, start: DAILY.start, end: DAILY.end }, DAILY.late ? { late: true, dec: DAILY.dec } : {}));
   renderSession();
+  if (DAILY.late) { lateEnd(last); return; }
   const t = DAILY.res.reduce((s,r)=>s+r.pts,0);
   if (DAILY.res.length < DAILY.list.length) {
     $("shareImg").classList.add("hide");   // partage seulement à la fin de la partie
@@ -3390,32 +3398,32 @@ async function sbSend(saved, pseudo){
   const sum = dailySummary(saved);
   const r = await fetch(SB_URL + "/daily_scores", { method: "POST",
     headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ day: saved.key, device: deviceId(), pseudo, found: sum.found, points: sum.points, ms: sum.ms, res: dailyRes(saved), ptoken: myToken() || null, dec: decFor(saved.key) }) });
+    body: JSON.stringify({ day: saved.key, device: deviceId(), pseudo, found: sum.found, points: sum.points, ms: sum.ms, res: dailyRes(saved), ptoken: myToken() || null, dec: saved.dec || decFor(saved.key), ...(saved.late ? { late: true } : {}) }) });
   if (r.status === 400 && /dec/.test(await r.clone().text().catch(() => ""))) {   // colonne « dec » absente : envoi sans le choix
     return sbSendNoDec(saved, pseudo);
   }
   if (r.status !== 201) {
     const why = await scoreRefused(r);
     if (why === "token") throw new Error("token");
-    if (why === "pseudo") { saved.sent = { pseudo, ...sum, dup: true }; lsSet("ts_daily", saved); return; }
+    if (why === "pseudo") { saved.sent = { pseudo, ...sum, dup: true }; lsSet(saved.late ? "ts_late" : "ts_daily", saved); return; }
     if (why !== "device") throw new Error("envoi " + r.status);
   }
   saved.sent = { pseudo, ...sum };
-  lsSet("ts_daily", saved);
+  lsSet(saved.late ? "ts_late" : "ts_daily", saved);
 }
 async function sbSendNoDec(saved, pseudo){
   const sum = dailySummary(saved);
   const r = await fetch(SB_URL + "/daily_scores", { method: "POST",
     headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ day: saved.key, device: deviceId(), pseudo, found: sum.found, points: sum.points, ms: sum.ms, res: dailyRes(saved), ptoken: myToken() || null }) });
+    body: JSON.stringify({ day: saved.key, device: deviceId(), pseudo, found: sum.found, points: sum.points, ms: sum.ms, res: dailyRes(saved), ptoken: myToken() || null, ...(saved.late ? { late: true } : {}) }) });
   if (r.status !== 201) {
     const why = await scoreRefused(r);
     if (why === "token") throw new Error("token");
-    if (why === "pseudo") { saved.sent = { pseudo, ...sum, dup: true }; lsSet("ts_daily", saved); return; }
+    if (why === "pseudo") { saved.sent = { pseudo, ...sum, dup: true }; lsSet(saved.late ? "ts_late" : "ts_daily", saved); return; }
     if (why !== "device") throw new Error("envoi " + r.status);
   }
   saved.sent = { pseudo, ...sum };
-  lsSet("ts_daily", saved);
+  lsSet(saved.late ? "ts_late" : "ts_daily", saved);
 }
 async function sbRanking(key){
   const u = c => SB_URL + "/daily_ranking?day=eq." + key + "&select=pseudo,found,points,ms,res" + c + "&order=found.desc,points.desc,ms.asc&limit=1000";
@@ -3893,7 +3901,7 @@ $("soloRankBtn").onclick = () => openRank((el, q) => showSoloRank(el, q, true));
 $("clmPickRank").onclick = () => $("clmRankBtn").onclick();
 $("trioPickRank").onclick = () => $("trioRankBtn").onclick();
 $("soloPickRank").onclick = () => $("soloRankBtn").onclick();
-$("btnDaily").onclick = () => { show("dailyPage"); dpRender(); fitLines(); };
+$("btnDaily").onclick = () => { show("dailyPage"); dpRender(); fitLines(); newsLate(); };
 /* Sous-titres sur une ligne (30/11, demande de Maxime) : la taille du texte baisse par pas de 0,5 px s'il ne tient pas (11 px au minimum) */
 function fitLines(root){
   const grp = [...document.querySelectorAll('[data-fg="dp"]')]; grp.forEach(e => { e.style.fontSize = ""; });
@@ -3908,6 +3916,100 @@ function fitLines(root){
 }
 window.addEventListener("resize", () => fitLines());
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitLines());
+
+/* ---------- rattrapage des 5 fiches (11/12, décision de Maxime) ----------
+   Seule la veille peut être jouée après coup, dans la semaine en cours, avec un pseudo (11/12, décision de Maxime).
+   Même tirage et mêmes règles ; la partie compte seulement pour le classement de la semaine (colonne late de daily_scores). */
+const LATE_MAX = 1;   // nombre de jours rattrapables (1 = la veille ; 11/12, 11 h 55, décision de Maxime)
+const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function lateLbl(k){ const d = new Date(dpTime(k)); return JOURS[d.getUTCDay()] + " " + d.getUTCDate() + " " + MOIS[d.getUTCMonth()]; }
+function lateShort(k){ const d = new Date(dpTime(k)); return JOURS[d.getUTCDay()].slice(0, 3) + ". " + d.getUTCDate(); }
+function lateDone(k){
+  const d = lsGet("ts_late_done", []); if (!d.includes(k)) { d.push(k); lsSet("ts_late_done", d.slice(-10)); }
+  const sl = lsGet("ts_late", null); if (sl && sl.key === k) lsSet("ts_late", null);
+}
+function lateDays(){
+  if (!hasId()) return [];
+  const tk = todayKey(), wk = weekKey(tk), sd = lsGet("ts_daily", null), done = lsGet("ts_late_done", []), out = [];
+  for (let j = LATE_MAX; j >= 1; j--) {
+    const k = dpKey(dpTime(tk) - j * 864e5);
+    if (k < wk || done.includes(k) || (sd && sd.key === k && sd.start)) continue;
+    out.push(k);
+  }
+  return out;
+}
+function lateRender(){
+  const el = $("dpLate"); if (!el) return;
+  const tk = todayKey(), wk = weekKey(tk), min = dpKey(dpTime(tk) - LATE_MAX * 864e5);
+  let sl = lsGet("ts_late", null);
+  if (sl && sl.sent) { lateDone(sl.key); sl = null; }
+  if (sl && (sl.key < wk || sl.key < min)) { lsSet("ts_late", null); sl = null; }   // hors délai : abandonné
+  if (sl && (sl.res || []).length >= 5 && hasId()) { const k = sl.key; sbSend(sl, myPseudo()).then(() => lateDone(k)).catch(() => {}); }
+  if (sl && sl.start && (sl.res || []).length < 5) {
+    el.innerHTML = `<div class="lateRow"><button type="button" class="linkBtn" id="lateGoOn">Reprendre le rattrapage du ${lateLbl(sl.key)} (fiche ${sl.res.length + 1} sur 5)</button></div>`;
+    $("lateGoOn").onclick = () => lateGo(sl.key); return;
+  }
+  const days = lateDays().filter(k => !(sl && sl.key === k));
+  el.innerHTML = "";
+  if (days.length) lateCheckServer(days);   // la ligne n'apparaît qu'après vérification : rien ne s'affiche puis disparaît
+}
+function lateShow(days){
+  const el = $("dpLate"); if (!el) return;
+  el.innerHTML = days.length ? `<div class="lateRow">Rattraper : ${days.map(k => `<button type="button" class="linkBtn" data-k="${k}">${lateShort(k)}</button>`).join(" · ")}</div>` : "";
+  el.querySelectorAll("button[data-k]").forEach(b => b.onclick = () => lateGo(b.dataset.k));
+}
+async function lateCheckServer(days){   // journée déjà jouée avec ce pseudo sur un autre appareil : pas de rattrapage
+  try {
+    const r = await fetch(SB_URL + "/daily_ranking?day=in.(" + days.join(",") + ")&select=day,pseudo&limit=2000", { headers: { apikey: SB_KEY } });
+    if (!r.ok) throw new Error("lecture " + r.status);
+    const me = myPseudo().trim().toLowerCase(), seen = new Set((await r.json()).filter(x => String(x.pseudo || "").trim().toLowerCase() === me).map(x => x.day));
+    seen.forEach(k => lateDone(k));
+    lateShow(days.filter(k => !seen.has(k) && lateDays().includes(k)));
+  } catch(e){ lateShow(days.filter(k => lateDays().includes(k))); }   // classement injoignable : on propose quand même (la base refusera un doublon)
+}
+async function lateGo(k){
+  if (!hasId()) return;
+  if (!lsGet("ts_away_info", false)) {
+    let m = $("quitModal");
+    if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
+    m.innerHTML = `<div class="qmBox card"><h2>Avant de commencer</h2>
+      <p>Ne quitte pas le jeu pendant une fiche. Si tu t'absentes plus de 10&nbsp;secondes, la fiche compte comme non trouvée.</p>
+      <button class="primary" id="awInfoOk">J'ai compris</button></div>`;
+    m.classList.remove("hide");
+    $("awInfoOk").onclick = () => { m.classList.add("hide"); lsSet("ts_away_info", true); lateGo(k); };
+    return;
+  }
+  let sl = lsGet("ts_late", null);
+  if (!(sl && sl.key === k && sl.start)) {
+    if (!lateDays().includes(k)) { lateRender(); return; }
+    const ok = await freshOrGo(true); if (!ok) return;
+    sl = { key: k, res: [], start: Date.now(), end: 0, late: true, dec: decCur() };
+    lsSet("ts_late", sl); logPlay("daily");
+  }
+  if ((sl.res || []).length >= 5) { lateRender(); return; }
+  DAILY = { list: dailyPick(k, sl.dec), idx: sl.res.length, res: sl.res || [], key: k, start: sl.start, end: 0, late: true, dec: sl.dec };
+  dailyStart();
+}
+function lateEnd(last){
+  $("shareImg").classList.add("hide");   // pas d'image de partage pour une partie rattrapée
+  if (!last) return;
+  const k = DAILY.key;
+  $("resultText").insertAdjacentHTML("beforeend", `<span class="finRes">${DOTS(DAILY.res)}</span><span class="lateNote">Partie rattrapée du ${lateLbl(k)} : elle compte seulement pour le classement de la semaine.</span><span class="dpRanks endRanks"><button id="endRankWeek">Classement de la semaine</button></span>`);
+  $("endRankWeek").onclick = () => openRank((el, q) => showWeekRank(el, q));
+  const sv = lsGet("ts_late", null);
+  if (sv && sv.key === k && !sv.sent && hasId()) sbSend(sv, myPseudo()).then(() => lateDone(k)).catch(() => {});
+}
+/* Annonce du rattrapage (11/12, demande de Maxime) : fenêtre vue une fois par appareil à l'ouverture des 5 fiches du jour, jusqu'au dimanche 13/12 inclus ; pas pour un nouveau joueur (choix des années encore à faire) */
+function newsLate(){
+  if (todayKey() > "2026-12-13" || lsGet("ts_news_late", false) || lsGet("ts_dec", null) === null) return;
+  let m = $("quitModal");
+  if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
+  m.innerHTML = `<div class="qmBox card"><h2 style="color:var(--accent)">Nouveau\u00a0: le rattrapage</h2>
+    <p>Tu as manqué la partie d'hier\u00a0? Rattrape-la aujourd'hui.</p>
+    <button class="primary" id="newsOk">J'ai compris</button></div>`;
+  m.classList.remove("hide");
+  $("newsOk").onclick = () => { m.classList.add("hide"); lsSet("ts_news_late", true); };
+}
 function dpRender(){
   const saved = lsGet("ts_daily", null), key = todayKey();
   const cur = saved && saved.key === key && saved.start ? saved : null, n = (cur && cur.res || []).length, done = n >= 5;
@@ -3920,11 +4022,15 @@ function dpRender(){
     $("dpGo").onclick = dailyGo;
     $("dpInvite").style.margin = "8px 0 0"; $("dpInvite").classList.remove("primary"); $("dpDesc").classList.remove("played");
   }
-  $("dtBox").classList.toggle("hide", !done); $("dtLock").classList.toggle("hide", done); $("dtCount").classList.toggle("hide", !done);
-  if (done) dtRender();
+  const dtOpen = done && !!window._dtOpen;   /* Entraînement fermé par défaut, ouvert par « S'entraîner » (11/12, demande de Maxime) */
+  $("dtBox").classList.toggle("hide", !dtOpen); $("dtLock").classList.toggle("hide", done); $("dtCount").classList.toggle("hide", !dtOpen);
+  $("dtOpen").classList.toggle("hide", !done || dtOpen);
+  $("dtOpen").onclick = () => { window._dtOpen = true; dpRender(); };
+  if (dtOpen) dtRender();
   const later = !!cur && decFor(key) !== decCur();
   $("dpDec").innerHTML = `<button type="button" class="linkBtn" id="dpDecMod">Modifier années\u00a0: <span class="decVal">${decCur() === "C" ? "2000" : "1990"} à aujourd'hui</span></button>` + (later ? `<div class="muted" style="margin-top:2px">Nouveau choix appliqué demain.</div>` : "");
   $("dpDecMod").onclick = decOpen;
+  lateRender();
   if (lsGet("ts_dec", null) === null && !$("dailyPage").classList.contains("hide")) decOpen();
 }
 /* Fenêtre du choix des décennies : à la première visite, puis via « Modifier » */
@@ -4062,6 +4168,7 @@ async function dailyGo(){
     DAILY.res = saved.res || []; DAILY.idx = saved.res.length; DAILY.start = saved.start || Date.now();   // reprise : le chrono continue depuis le début de la série
   }
   if (!(saved && saved.key === key && saved.start)) logPlay("daily");
+  if (!(saved && saved.key === key && saved.start)) lateDone(key);   // jour joué normalement : jamais proposé en rattrapage
   if (!(saved && saved.key === key && saved.start)) { lsSet("ts_daily", { key, res: [], start: DAILY.start, end: 0 }); lsSet("ts_dec_day", { key, dec: decCur() }); }
   dailyStart();
 };
@@ -4432,7 +4539,7 @@ function awayMark(){
 function awayDaily(){   // true si une sortie a été traitée pour la fiche en cours
   const a = lsGet("ts_away", null);
   if (!a) return false;
-  if (!(dailyFicheEnCours() && a.key === DAILY.key && a.idx === DAILY.idx)) { if (a.key !== todayKey() || dailyFicheEnCours()) awayClear(); return false; }
+  if (!(dailyFicheEnCours() && a.key === DAILY.key && a.idx === DAILY.idx)) { if ((a.key !== todayKey() && a.key !== (lsGet("ts_late", null) || {}).key) || dailyFicheEnCours()) awayClear(); return false; }
   awayClear();
   const ms = Date.now() - a.t;
   if (ms > AWAY_MAX) awayLose(ms);
@@ -4473,7 +4580,7 @@ async function checkBuildIdle(){
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkBuildIdle(); });
 setTimeout(checkBuildIdle, 1500);
 /* Lien d'invitation aux 5 fiches du jour (?jour) : ouvre directement la page du jeu */
-if (/[?&]jour\b/.test(location.search)) { show("dailyPage"); dpRender(); fitLines(); }
+if (/[?&]jour\b/.test(location.search)) { show("dailyPage"); dpRender(); fitLines(); newsLate(); }
 /* Première ouverture du site sur ce navigateur : pseudo + code proposés tout de suite (« Plus tard » possible : reproposé à la prochaine visite).
    Pas sur un lien de défi : le pseudo y est demandé en appuyant sur « Commencer ». */
 (function(){
