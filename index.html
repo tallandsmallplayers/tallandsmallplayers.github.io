@@ -235,6 +235,19 @@ body.typing h1.brand,body.typing #sessionTotal,body.typing #gameLabel{display:no
 #game.dly .topbar{display:none}   /* 09/12 : « pour N points » retiré des 5 fiches du jour (demande de Maxime) */
 #game.dly #dlyInfo{position:absolute;top:0;right:0;margin:0;line-height:20px}   /* score et chrono sur la ligne de « ← Accueil » */
 #game.dly #guessCard #giveUp{font-size:11px;padding:4px 7px}   /* 09/12 : « Passer » à la hauteur des boutons d'indice (demande de Maxime) */
+/* Défi entre amis : même présentation avec ou sans clavier, chrono en haut à droite sur la ligne de « ← Accueil » (11/12, demande de Maxime) */
+#game.dfi{position:relative}
+#game.dfi:not(.hide){display:flex;flex-direction:column}
+#game.dfi>.back{align-self:flex-start}
+#game.dfi .topbar{position:absolute;top:0;right:0;margin:0}
+#game.dfi #score{font-family:inherit;font-size:14px;font-weight:600;color:var(--accent)}
+#game.dfi #score small{font-size:14px;font-weight:500}
+#game.dfi #gameLabel,#game.dfi #sessionTotal{display:none}
+#game.dfi #guessCard{padding:8px 10px;margin-bottom:8px;border-radius:10px}
+#game.dfi #guessInput,#game.dfi #guessForm button{padding-top:7px;padding-bottom:7px}
+#game.dfi #careerCard{padding:6px 8px!important}
+#game.dfi #careerCard td{font-size:13px}
+#game.dfi #careerCard th{font-size:12px}
 /* pendant toute la partie : sans logo, comme l'écran de saisie (29/11, demande de Maxime) */
 body:has(#game:not(.hide)) h1.brand,body:has(#trio:not(.hide) #trioPick.hide) h1.brand{display:none}
 body:has(#game:not(.hide)) div.wrap,body:has(#trio:not(.hide) #trioPick.hide) div.wrap{padding-top:8px}
@@ -439,7 +452,7 @@ body:not(.home-bg) .playcount{display:none}
 #dtGo{margin-top:12px}
 .oneLine{white-space:nowrap;overflow:hidden}
 #dtBox .levels button{padding-top:3px;padding-bottom:3px}
-#dtGo,#dpInvite,#dpGo,.btnFin{padding-top:5px;padding-bottom:5px}#myDefis .mdRank .btnFin{padding:2px 14px;font-size:14px}
+#dtGo,#dpInvite,#dpGo,#dtOpen,.btnFin{padding-top:5px;padding-bottom:5px}#myDefis .mdRank .btnFin{padding:2px 14px;font-size:14px}
 #dtClubBox{position:relative}
 #dtClubIn{width:100%;box-sizing:border-box;padding:6px 10px;font-size:15px}
 #dtClubSug{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:#0c2213;border:1px solid var(--line);border-radius:8px;max-height:216px;overflow:auto}
@@ -615,7 +628,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <div class="dpRanks"><button id="dpRank">Classement du jour</button><button id="dpWeek">Classement de la semaine</button></div>
       <div id="dpDec"></div>
     </div>
-    <div class="card clmPickCard" id="dpTrain" style="margin-top:58px">
+    <div class="card clmPickCard" id="dpTrain" style="margin-top:96px">   <!-- descendu de 1 cm (11/12, demande de Maxime ; 1 cm ≈ 38 px) -->
       <h3 style="margin:0 0 3px;text-align:center">Entraînement<span class="muted hide" id="dtCount"></span></h3>
       <p class="small muted oneLine" data-fg="dp" style="margin:0 0 10px;text-align:center">Ces parties ne comptent pas pour le classement.</p>
       <div id="dtBox">
@@ -1958,10 +1971,10 @@ function startGame(player, mode){
   const badge = player.d ? `<span class="badge ${player.d}">${player.d}</span>` : "";
   $("score").style.visibility = ""; $("score").style.display = ""; $("gameLabel").style.display = "";
   setGameTitle(mode === "daily" ? "daily" : mode === "chrono" || mode === "defi" ? "defi" : "", mode === "daily" && DAILY.train ? `<span class="badge trainB">Entraînement</span>` : mode === "daily" && DAILY.late ? `<span class="badge trainB">Rattrapage ${lateShort(DAILY.key)}</span>` : "");
-  $("game").classList.toggle("dly", mode === "daily"); $("dlyInfo").classList.toggle("hide", mode !== "daily");
+  $("game").classList.toggle("dly", mode === "daily"); $("game").classList.toggle("dfi", mode === "chrono"); $("dlyInfo").classList.toggle("hide", mode !== "daily");
   $("gameLabel").innerHTML = mode === "solo" ? `Joueur ${orderIdx} sur ${order.length}` + badge
     : mode === "daily" ? ""   /* 5 fiches du jour : « Joueur N sur 5 » (et « Entraînement ») dans la ligne #dlyInfo (09/12) */
-    : mode === "chrono" ? "2 essais" : "";   /* « Défi entre amis » désormais dans le titre (10/12) */
+    : "";   /* « Défi entre amis » dans le titre (10/12) ; « 2 essais » retiré (11/12, demande de Maxime) */
   if (!$("gameLabel").innerHTML) $("gameLabel").style.display = "none";
   $("guessInput").value = ""; $("msg").textContent = ""; $("msg").className = "msg";
   $("guessCard").classList.remove("hide"); $("resultCard").classList.add("hide");
@@ -3167,7 +3180,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-11a";
+const BUILD = "2026-12-11b";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
