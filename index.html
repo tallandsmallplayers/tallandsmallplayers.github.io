@@ -425,7 +425,7 @@ body:not(.home-bg) .playcount{display:none}
   #home .rulescard .rules-more h3{font-size:14px;margin:8px 0 1px}
 
 #home .big .ico{width:20px;height:20px;vertical-align:-3px;margin-right:8px;color:var(--accent)}#home .big .ico3{width:28px}.rank .koH{font-weight:600;color:#cfdcd2;margin:12px 0 4px;font-size:15px}.rank .rank tr.ko td{color:var(--muted)}.rank tr.ko.me td{color:var(--muted);font-weight:600}
-.koL{color:#ff8a8a;font-style:italic;font-size:15px;line-height:1.5}.rank .koL.me{font-weight:600}.rank .koL span{font-weight:400}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}.rank td.p .rates s{text-decoration:line-through;text-decoration-thickness:1.5px}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .ico4{width:26px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl{text-align:center}
+.koL{color:#ff8a8a;font-style:italic;font-size:15px;line-height:1.5}.rank .koL.me{font-weight:600}.rank .koL span{font-weight:400}.rank td.p .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}.rank td.p .rates s{text-decoration:line-through;text-decoration-thickness:1px}#presetHits .pick{color:#7bd88f;text-decoration:underline}.pickTitle{text-align:center;white-space:nowrap;font-size:20px}.pickDesc{min-height:0;font-size:min(14px,3.2vw)!important}.pickTitle .ico{width:22px;height:22px;vertical-align:-3px;margin-right:9px;color:var(--accent)}.pickTitle.gameTitle{font-size:17px;margin:0 0 8px}.pickTitle.gameTitle .ico{width:18px;height:18px;margin-right:7px}.gameTitle .ico4{width:26px}.gameTitle .badge{margin-left:8px;vertical-align:2px}#trioPick:not(.hide)~#trioTitle{display:none}#dpTrain .lbl{text-align:center}
 #myDefis{margin-top:14px;padding-top:12px;padding-bottom:6px}
 #openDefis{margin-top:14px;padding-top:12px;padding-bottom:6px}#openDefis h3{margin:0 0 4px;text-align:center}
 #openDefis .odList{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -1891,13 +1891,20 @@ let DEFI_CLOSED = null;
 const closedMap = () => DEFI_CLOSED || (DEFI_CLOSED = (() => { try { return JSON.parse(localStorage.getItem("ts_defi_closed")) || {}; } catch(e){ return {}; } })());
 async function fetchClosed(toks){
   toks = [...new Set((toks || []).filter(Boolean))]; if (!toks.length) return false;
-  const r = await fetch(SB_URL + "/defi_close?select=tok,closed_at&tok=in.(" + toks.map(t => '"' + t + '"').join(",") + ")", { headers: { apikey: SB_KEY } });
+  const r = await fetch(SB_URL + "/defi_close?select=tok,closed_at,cancelled&tok=in.(" + toks.map(t => '"' + t + '"').join(",") + ")", { headers: { apikey: SB_KEY } });
   if (!r.ok) return false;
   const M = closedMap(); let ch = false;
-  (await r.json()).forEach(x => { const sec = Math.floor(Date.parse(x.closed_at) / 1000); if (sec && M[x.tok] !== sec) { M[x.tok] = sec; ch = true; } });
+  const C = cancMap(); let cch = false;
+  (await r.json()).forEach(x => { const sec = Math.floor(Date.parse(x.closed_at) / 1000); if (sec && M[x.tok] !== sec) { M[x.tok] = sec; ch = true; }
+    if (x.cancelled && !C[x.tok]) { C[x.tok] = sec || Math.floor(Date.now() / 1000); ch = cch = true; } });
+  if (cch) { const now = Date.now() / 1000; Object.keys(C).forEach(t => { if (now - C[t] > 7 * 86400) delete C[t]; }); try { localStorage.setItem("ts_defi_cancel", JSON.stringify(C)); } catch(e){} }
   if (ch) { const now = Date.now() / 1000; Object.keys(M).forEach(t => { if (now - M[t] > 7 * 86400) delete M[t]; }); try { localStorage.setItem("ts_defi_closed", JSON.stringify(M)); } catch(e){} }
   return ch;
 }
+/* défi annulé par son créateur (croix du créateur, 13/12, demande de Maxime) : il disparaît pour tous et ne se joue plus */
+let DEFI_CANC = null;
+const cancMap = () => DEFI_CANC || (DEFI_CANC = (() => { try { return JSON.parse(localStorage.getItem("ts_defi_cancel")) || {}; } catch(e){ return {}; } })());
+const defiCancelled = d => !!(d && d.tok && cancMap()[d.tok]);
 const defiClosedAt = d => (d && d.tok && closedMap()[d.tok]) || 0;
 const defiDelai = d => { const l = (d && d.l) || DEFI_DELAI, c = defiClosedAt(d); return l && c && d.t ? Math.max(1, Math.min(l, c - d.t)) : l; };   // délai choisi par le créateur (5 min, 15 min, 1 h, 3 h ; 24 h pour les défis créés le 22/11 avant 21 h 30) ; anciens défis : aucun
 const finTxt = sec => { const d = new Date(sec*1000), n = new Date(), dm = new Date(); dm.setDate(n.getDate()+1);
@@ -2503,7 +2510,7 @@ async function loadMyDefis(){
   const now = Date.now() / 1000, seen = new Set(), out = [];
   list.sort((a, b) => (a.role === "cree" ? 0 : 1) - (b.role === "cree" ? 0 : 1));   // un défi créé puis joué par son créateur reste « Ton défi »
   list.forEach(x => {
-    if (!x || !x.tok || seen.has(x.tok)) return;
+    if (!x || !x.tok || seen.has(x.tok) || cancMap()[x.tok]) return;
     let d; try { d = readDefi(x.tok); } catch(e){ return; }
     if (!d.t || !d.l) return;
     const end = d.t + defiDelai(d); if (now > end + MYD_KEEP) return;
@@ -2569,6 +2576,7 @@ function renderMyDefis(){
   box.querySelectorAll(".mdX").forEach(b => b.onclick = e => {
     e.stopPropagation();
     const m = MYDEFIS[+b.dataset.i]; if (!m) return;
+    if (m.role === "cree") { defiCancel(m); return; }   /* créateur : vraie annulation, pour tous (13/12, demande de Maxime) */
     lsSet("ts_defi_hide", [...new Set([...mdHidden(), m.d.tok])]);
     MYDEFIS = MYDEFIS.filter(x => x !== m); renderMyDefis();
   });
@@ -2598,7 +2606,7 @@ async function fetchOpenDefis(){
   const joues = new Set([...lsGet("ts_defi_joues", []), ...dansMes]);
   const out = [];
   list.forEach(x => {
-    if (!x || !x.tok || !x.code || crees.has(x.tok) || (me && (x.creator || "").trim().toLowerCase() === me)) return;
+    if (!x || !x.tok || !x.code || cancMap()[x.tok] || crees.has(x.tok) || (me && (x.creator || "").trim().toLowerCase() === me)) return;
     let d; try { d = readDefi(x.tok); } catch(e){ return; }
     if (!d.t || !d.l) return;
     const end = d.t + defiDelai(d), joue = joues.has(x.tok);
@@ -2615,7 +2623,7 @@ async function homeOpenCount(){
   OD_LAST = Date.now();
   if (hasId() && !MYDEFIS_ALL.length) { try { await loadMyDefis(); } catch(e){} }
   const n = (await fetchOpenDefis()).filter(o => !o.joue).length;
-  el.textContent = n ? `${n}\u00a0défi${n > 1 ? "s" : ""} ouvert${n > 1 ? "s" : ""} à jouer` : "";
+  el.textContent = n ? `${n}\u00a0défi${n > 1 ? "s" : ""} à jouer` : "";
   el.classList.toggle("hide", !n);
 }
 setTimeout(homeOpenCount, 1800);
@@ -2772,6 +2780,8 @@ async function showDefiRank(el, d, mine){
   if (tt && tt.dataset.tok === d.tok && fin && Date.now() > fin) { tt.textContent = `Il s'agissait de ${d.player.n}`; delete tt.dataset.tok; }
   if (el.classList.contains("mdRank") && createurV && fin && Date.now() < fin)
     waRes += `<button class="btnFin mdGive" id="${el.id}Give" type="button">Donner la réponse</button>`;
+  if (el.classList.contains("mdRank") && fin && Date.now() < fin)   /* « Partager le défi » à côté de « Donner la réponse », pour tous les participants (13/12, demande de Maxime) */
+    waRes += `<button class="btnFin mdInvite" id="${el.id}Invite" type="button">Partager le défi</button>`;
   el.innerHTML = `<h3>Classement du Défi entre amis</h3>`   /* ligne « En tête… / Tu es… » retirée (26/11, demande de Maxime) */ + `
     ${body || ko ? `<table>${body}${ko}</table>` : ""}
     ${el.classList.contains("mdRank") ? "" : `<div class="small muted" style="margin-top:6px">${note}</div>`}
@@ -2782,6 +2792,8 @@ async function showDefiRank(el, d, mine){
   }
   if ($(el.id + "Refresh")) $(el.id + "Refresh").onclick = () => showDefiRank(el, d, mine);
   if ($(el.id + "Give")) $(el.id + "Give").onclick = () => defiGive(d);
+  if ($(el.id + "Invite")) $(el.id + "Invite").onclick = () => { const h = finTxt(fin/1000).replace(/(\d{1,2}):(\d{2})/, "$1 h $2");
+    shareInvite(defiInviteCard("jusqu'à " + h), "tallsmall-defi.png", "Essaye de trouver ce footballeur !\n" + defiLink(d.tok)); };
   if ($(el.id + "ResImg")) $(el.id + "ResImg").onclick = () => shareCanvas(drawDefiResult(DEFI_RES), "tallsmall-defi.png", "Résultat du défi TALL&small players");
   if (el.classList.contains("mdRank")) {   /* « Mes défis en cours » : partage en picto sur la ligne du défi, à gauche de la croix (10/12, demande de Maxime) */
     const row = el.parentElement && el.parentElement.querySelector(".mdRow"), b = $(el.id + "ResImg");
@@ -2792,6 +2804,28 @@ async function showDefiRank(el, d, mine){
   if (live) DEFI_TIMER = setTimeout(() => { if (el.offsetParent !== null) showDefiRank(el, d, mine); }, 15000);
 }
 /* ---------- défi chronométré ---------- */
+function defiCancel(md){
+  const d = md.d;
+  let m = $("quitModal");
+  if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
+  m.innerHTML = `<div class="qmBox card"><h2>Annuler le défi&nbsp;?</h2><p class="small muted" style="margin:0 0 12px">Il disparaît pour tous les participants et ne peut plus être joué.</p>
+    <button class="primary" id="qmStay">Non</button><button id="qmQuit">Oui</button><div class="msg bad small" id="qmMsg"></div></div>`;
+  m.classList.remove("hide");
+  $("qmStay").onclick = () => m.classList.add("hide");
+  $("qmQuit").onclick = async () => {
+    $("qmQuit").disabled = true; $("qmMsg").textContent = "";
+    try {
+      const r = await fetch(SB_URL + "/rpc/defi_cancel", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_pseudo: myPseudo(), p_token: myToken(), p_tok: d.tok }) });
+      const j = r.ok ? await r.json() : null;
+      if (!j || j.status !== "ok") throw j && j.status === "not_creator" ? "Ce défi n'a pas été retrouvé sous ton pseudo : impossible de l'annuler." : "Impossible pour le moment. Réessaie dans un instant.";
+      const C = cancMap(); C[d.tok] = Math.floor(Date.now() / 1000); try { localStorage.setItem("ts_defi_cancel", JSON.stringify(C)); } catch(e){}
+      lsSet("ts_defi_hide", [...new Set([...mdHidden(), d.tok])]);
+      MYDEFIS = MYDEFIS.filter(x => x !== md); MYDEFIS_ALL = MYDEFIS_ALL.filter(x => x !== md);
+      m.classList.add("hide"); renderMyDefis();
+    } catch(e){ $("qmMsg").textContent = typeof e === "string" ? e : "Impossible pour le moment. Réessaie dans un instant."; $("qmQuit").disabled = false; }
+  };
+}
 function defiGive(d){
   let m = $("quitModal");
   if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
@@ -2816,6 +2850,13 @@ let DEFI = null;
 function openDefi(d){
   if (!defiClosedAt(d)) fetchClosed([d.tok]).then(ch => { if (ch && DEFI === d && !$("intro").classList.contains("hide")) openDefi(d); }).catch(() => {});
   DEFI = d;
+  if (defiCancelled(d)) {   /* défi annulé par son créateur (13/12) */
+    $("introDeadline").textContent = ""; $("introMsg").textContent = "";
+    $("introCreator").textContent = "Ce défi a été annulé par son créateur.";
+    $("startDefi").classList.add("hide"); $("pseudoKnown").classList.add("hide"); $("pseudoAsk").classList.add("hide");
+    { const consigne = document.querySelector("#intro .card > p"); if (consigne) consigne.classList.add("hide"); }
+    show("intro"); $("introRank").classList.add("hide"); return;
+  }
   const now = Math.floor(Date.now()/1000);
   const fin = d.t && defiDelai(d) ? d.t + defiDelai(d) : 0;
   $("introDeadline").textContent = !fin || now < fin ? ""   /* heure limite affichée seulement sous le classement (10/12, demande de Maxime) */
@@ -3249,7 +3290,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-13d";
+const BUILD = "2026-12-13h";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4544,7 +4585,7 @@ function drawDefiResult(r){
   const fit = (t, w) => { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + "…").width > w) t = t.slice(0, -1); return t + "…"; };
   /* réponses ratées à côté du pseudo, barrées, sans « Raté : » (11/12, demande de Maxime) */
   const strike = (names, x0, xMax, yy) => {
-    x.textAlign = "left"; x.font = "italic 400 32px Barlow, Arial, sans-serif"; x.fillStyle = "#ff8a8a"; x.strokeStyle = "#ff8a8a"; x.lineWidth = 3;
+    x.textAlign = "left"; x.font = "italic 400 32px Barlow, Arial, sans-serif"; x.fillStyle = "#ff8a8a"; x.strokeStyle = "#ff8a8a"; x.lineWidth = 2;
     let cx = x0;
     for (let i = 0; i < names.length; i++) {
       if (cx >= xMax - 30) break;
