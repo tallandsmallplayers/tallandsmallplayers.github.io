@@ -249,6 +249,18 @@ body.typing h1.brand,body.typing #sessionTotal,body.typing #gameLabel{display:no
 #game.dfi #careerCard{padding:6px 8px!important}
 #game.dfi #careerCard td{font-size:13px}
 #game.dfi #careerCard th{font-size:12px}
+/* Contre-la-montre : même présentation avec ou sans clavier (13/12, demande de Maxime) */
+#game.cm{position:relative}
+#game.cm:not(.hide){display:flex;flex-direction:column}
+#game.cm>.back{order:-3;align-self:flex-start}
+#game.cm .topbar{position:absolute;top:0;right:0;margin:0}
+#game.cm #guessCard{padding:8px 10px;margin-bottom:8px;border-radius:10px}
+#game.cm #guessInput,#game.cm #guessForm button{padding-top:7px;padding-bottom:7px}
+#game.cm #careerCard{padding:6px 8px!important}
+#game.cm #careerCard td{font-size:13px}
+#game.cm #careerCard th{font-size:12px}
+#game.cm #clmTime{font-size:13px}
+#game.cm #clmLive{margin:-2px 0 6px}
 /* pendant toute la partie : sans logo, comme l'écran de saisie (29/11, demande de Maxime) */
 body:has(#game:not(.hide)) h1.brand,body:has(#trio:not(.hide) #trioPick.hide) h1.brand{display:none}
 body:has(#game:not(.hide)) div.wrap,body:has(#trio:not(.hide) #trioPick.hide) div.wrap{padding-top:8px}
@@ -2049,7 +2061,7 @@ function startGame(player, mode){
   const badge = player.d ? `<span class="badge ${player.d}">${player.d}</span>` : "";
   $("score").style.visibility = ""; $("score").style.display = ""; $("gameLabel").style.display = "";
   setGameTitle(mode === "daily" ? "daily" : mode === "chrono" || mode === "defi" ? "defi" : "", mode === "daily" && DAILY.train ? `<span class="badge trainB">Entraînement</span>` : mode === "daily" && DAILY.late ? `<span class="badge trainB">Rattrapage ${lateShort(DAILY.key)}</span>` : "");
-  $("game").classList.toggle("dly", mode === "daily"); $("game").classList.toggle("dfi", mode === "chrono"); $("dlyInfo").classList.toggle("hide", mode !== "daily");
+  $("game").classList.toggle("dly", mode === "daily"); $("game").classList.toggle("dfi", mode === "chrono"); $("game").classList.toggle("cm", mode === "clm"); $("dlyInfo").classList.toggle("hide", mode !== "daily");
   $("gameLabel").innerHTML = mode === "solo" ? `Joueur ${orderIdx} sur ${order.length}` + badge
     : mode === "daily" ? ""   /* 5 fiches du jour : « Joueur N sur 5 » (et « Entraînement ») dans la ligne #dlyInfo (09/12) */
     : "";   /* « Défi entre amis » dans le titre (10/12) ; « 2 essais » retiré (11/12, demande de Maxime) */
@@ -3102,6 +3114,7 @@ function clmNext(){
   const p = CLM.list[CLM.idx % CLM.list.length];
   G = { p, mode: "clm", score: 0, tries: [], hintsUsed: {}, revealed: new Set(), over: false, expert: false };
   $("rankBox").classList.add("hide");
+  $("game").classList.add("cm"); $("game").classList.remove("dly", "dfi");   /* présentation fixe avec ou sans clavier (13/12) */
   const badge = p.d ? `<span class="badge ${p.d}">${p.d}</span>` : "";
   $("gameLabel").innerHTML = "";
   setGameTitle("clm", "");   /* ligne « Contre-la-montre · niveaux · époques · fiche n » et « N trouvé » retirées (24/11) */
@@ -3293,7 +3306,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-13p";
+const BUILD = "2026-12-13q";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
