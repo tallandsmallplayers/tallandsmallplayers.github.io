@@ -145,6 +145,7 @@
   .trioClubs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
   .trioClubs div{border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center;font-weight:700;font-size:17px;line-height:1.2;background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:70px}
   .trioClubs .flag{font-size:20px}
+  .trioClubs div{box-sizing:border-box;min-height:95px}   /* hauteur fixe (2 lignes de nom) : l'écran ne bouge plus selon la longueur du club (13/12, demande de Maxime) */
   #clmLv,#clmEra,#trioLv,#trioEra,#dtLv,#dtEra,#soloPick #levels,#soloPick #eras{display:grid;gap:6px}
   #clmLv,#trioLv,#dtLv,#soloPick #levels{grid-template-columns:repeat(4,1fr)} #clmEra,#trioEra,#dtEra,#soloPick #eras{grid-template-columns:repeat(5,1fr)}
   #clmLv button,#clmEra button,#trioLv button,#trioEra button,#dtLv button,#dtEra button,#soloPick #levels button,#soloPick #eras button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal}
@@ -273,7 +274,7 @@ body.typing #guessCard{position:sticky;top:0;border-radius:10px;margin-bottom:8p
 body.typing div.wrap{padding-top:8px}
 body.typing #trio>.back{margin:0 0 6px;font-size:14px}
 body.typing #trioTime{margin-bottom:6px}
-body.typing .trioClubs div{padding:8px 6px}
+body.typing .trioClubs div{padding:8px 6px;min-height:87px}
 body.typing .trioCount{margin-bottom:6px}
 #guessCard .gcTools{gap:5px}#guessCard .hints{gap:5px}
 #guessCard .msg{font-size:14px;margin-top:6px;line-height:1.25}
@@ -294,16 +295,17 @@ body.typing .trioCount{margin-bottom:6px}
 .installSteps .k{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:rgba(255,255,255,.08);font-weight:600}
 #createMsg:empty{display:none}
 /* Défi entre amis, clavier ouvert sur téléphone (26/11, demande de Maxime) : blocs et boutons resserrés pour voir la suite au-dessus du clavier */
-body.typingC h1.brand{display:none}
-body.typingC div.wrap{padding-top:8px}
-body.typingC #create>.back,body.typingC #create>.rulesLink{margin-bottom:4px}
-body.typingC #create .card{padding-top:10px;padding-bottom:10px}
-body.typingC #create .pickTitle{font-size:18px;margin:0 0 6px}
-body.typingC #create .pickDesc{display:none}
-body.typingC #presetSearch{padding-top:7px;padding-bottom:7px}
-body.typingC #create label.lbl{margin:8px 0 4px;font-size:14px}
-body.typingC #defiDuree button{padding:5px 2px}
-body.typingC #genCode{padding-top:8px;padding-bottom:8px}
+/* 13/12 (demande de Maxime) : écran du défi stable à l'ouverture du clavier, logo et phrase gardés ; règles « typingC » neutralisées */
+/* body.typingC h1.brand{display:none} */
+/* body.typingC div.wrap{padding-top:8px} */
+/* body.typingC #create>.back,body.typingC #create>.rulesLink{margin-bottom:4px} */
+/* body.typingC #create .card{padding-top:10px;padding-bottom:10px} */
+/* body.typingC #create .pickTitle{font-size:18px;margin:0 0 6px} */
+/* body.typingC #create .pickDesc{display:none} */
+/* body.typingC #presetSearch{padding-top:7px;padding-bottom:7px} */
+/* body.typingC #create label.lbl{margin:8px 0 4px;font-size:14px} */
+/* body.typingC #defiDuree button{padding:5px 2px} */
+/* body.typingC #genCode{padding-top:8px;padding-bottom:8px} */
 
 #presetHits{margin-top:6px;font-size:14px;color:#7bd88f;min-height:0}
 #presetHits:empty{display:none}
@@ -3291,7 +3293,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-13n";
+const BUILD = "2026-12-13p";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
