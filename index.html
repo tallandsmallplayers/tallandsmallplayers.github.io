@@ -835,7 +835,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
 <div id="shareOverlay" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px">
   <img id="shareImgOut" alt="Mon score TALL&amp;small" style="max-width:100%;max-height:70vh;border-radius:12px">
   <p class="small" id="shareImgMsg" style="margin:0;text-align:center;color:#ddd;max-width:420px"></p>
-  <div class="row" style="justify-content:center"><button class="primary" id="shareImgRetry" style="flex:0 0 auto">Partager</button><button id="shareImgClose" style="flex:0 0 auto">Fermer</button></div>
+  <div class="row" style="justify-content:center"><button class="primary" id="shareImgRetry" style="flex:0 0 auto">Partager</button><button class="primary hide" id="shareLinkBtn" style="flex:0 0 auto">Envoyer le lien</button><button id="shareImgClose" style="flex:0 0 auto">Fermer</button></div>
 </div>
 
 <script>
@@ -1927,7 +1927,7 @@ function baseUrl(){ return PUBLIC_URL || (location.origin + location.pathname); 
 $("shareGame").onclick = async () => {   /* partage du jeu entier (24/11) ; sur la page des classements : image du classement affiché (29/11) */
   if (!$("rankView").classList.contains("hide")) { shareRankImage(); return; }
   const url = baseUrl(), txt = "Retrouve le footballeur à partir de sa carrière\u00a0!";   /* texte dicté par Maxime (24/11) */
-  shareInvite(gameInviteCard(), "tallsmall-jeu.png", url);   /* lien seul : la phrase figure déjà sur l'image (01/12) */ void txt;   /* image d'invitation, comme le défi entre amis (01/12, demande de Maxime) */
+  shareInvite(gameInviteCard(), "tallsmall-jeu.png", txt + "\n" + url);   /* lien seul depuis le 13/12 : la phrase revient dans le message */   /* image d'invitation, comme le défi entre amis (01/12, demande de Maxime) */
 };
 $("shareDefiGame").onclick = () => {   /* lien vers la page « Défi entre amis » (03/12, demande de Maxime) */
   shareInvite(defiGameCard(), "tallsmall-defi-amis.png", baseUrl() + "?p=defi");
@@ -3290,7 +3290,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-13i";
+const BUILD = "2026-12-13m";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4428,14 +4428,20 @@ function drawInviteCard(d){
   return c;
 }
 /* Partage d'une invitation : image + texte avec le lien ; sans partage de fichiers (ordinateur), message WhatsApp classique */
-function shareInvite(card, name, text){
-  try {
-    const probe = new File([new Blob(["x"], { type: "image/png" })], "t.png", { type: "image/png" });
-    if (!(navigator.canShare && navigator.canShare({ files: [probe] }))) throw 0;
-  } catch(e){ window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); return; }
-  inviteLink = ((text || "").match(/https?:\/\/\S+/) || [])[0] || null;
-  shareLink = inviteLink; shareLinkOk = false; copyShareLink();
-  shareCanvas(card, name, text);
+/* Invitations (défi, groupe, jeux) : un seul partage, le lien seul, qui arrive partout (iMessage, WhatsApp, e-mail, Instagram)
+   avec l'aperçu du site (13/12, choix de Maxime) */
+async function shareInvite(card, name, text){
+  const link = ((text || "").match(/https?:\/\/\S+/) || [])[0] || "", t = (text || "").replace(link, "").trim();
+  if (!navigator.share) { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); return; }
+  try { await navigator.share(link ? (t ? { text: t, url: link } : { url: link }) : { text }); }
+  catch(e){
+    if (e && e.name === "AbortError") return;
+    /* partage refusé hors du toucher (lien du défi créé après une attente) : un bouton pour envoyer le lien */
+    shareTxt = text; shareLink = link || null; shareLinkOk = false;
+    $("shareImgOut").classList.add("hide"); $("shareImgRetry").classList.add("hide"); $("shareLinkBtn").classList.toggle("hide", !shareLink);
+    $("shareImgMsg").textContent = "";
+    $("shareOverlay").classList.remove("hide");
+  }
 }
 function groupInviteCard(name){
   const ps = myPseudo();
@@ -4555,7 +4561,7 @@ function roundRect(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+
 let shareFile = null, shareTxt = null, DEFI_RES = null;
 /* Instagram, Messenger… ne gardent que l'image : le lien de l'invitation est aussi copié (13/12, demande de Maxime) */
 let shareLink = null, shareLinkOk = false, inviteLink = null;
-const LINK_MSG = "Lien copié : si l'application ne l'affiche pas (Instagram…), colle-le sous l'image.";
+const LINK_MSG = "Instagram n'envoie que l'image : envoie aussi le lien avec « Envoyer le lien » (il est aussi copié).";
 function copyShareLink(){
   if (!shareLink || shareLinkOk) return;
   try { navigator.clipboard.writeText(shareLink).then(() => { shareLinkOk = true; const m = $("shareImgMsg");
@@ -4632,7 +4638,8 @@ function drawDefiResult(r){
 }
 function shareCanvas(c, name, txt){
   shareTxt = txt || null;
-  shareLink = inviteLink; inviteLink = null; if (!shareLink) shareLinkOk = false;
+  shareLink = null; shareLinkOk = false; inviteLink = null;
+  $("shareLinkBtn").classList.add("hide"); $("shareImgOut").classList.remove("hide"); $("shareImgRetry").classList.remove("hide"); $("shareImgRetry").textContent = "Partager";
   c.toBlob(async blob => {
     shareFile = new File([blob], name, { type: "image/png" });
     $("shareImgOut").src = URL.createObjectURL(blob);
@@ -4644,17 +4651,16 @@ function shareCanvas(c, name, txt){
 async function trySharePng(){
   try {
     const text = shareTxt ? shareTxt : (G && G.mode === "daily" && G.shareText) ? G.shareText : "Mon score sur TALL&small players" + (PUBLIC_URL ? " : " + PUBLIC_URL : "");
-    copyShareLink();
-    if (navigator.canShare && navigator.canShare({ files: [shareFile] })) { await navigator.share({ files: [shareFile], text }); $("shareImgMsg").textContent = shareLink && shareLinkOk ? LINK_MSG : ""; return true; }
+    if (navigator.canShare && navigator.canShare({ files: [shareFile] })) { await navigator.share({ files: [shareFile], text }); $("shareImgMsg").textContent = ""; return true; }
   } catch(e){
-    if (e && e.name === "AbortError") { $("shareImgMsg").textContent = shareLink && shareLinkOk ? LINK_MSG : ""; return true; }
+    if (e && e.name === "AbortError") { $("shareImgMsg").textContent = ""; return true; }
     if (e && e.name === "NotAllowedError") { $("shareImgMsg").textContent = "Touche « Partager » pour envoyer."; return false; }   /* partage refusé hors du toucher (création du lien du défi) */
   }
   $("shareImgMsg").textContent = "Le partage direct n'est pas disponible ici. Fais un appui long sur l'image pour l'enregistrer ou la partager (WhatsApp, Messages, TikTok…).";
   return false;
 }
 $("shareImg").onclick = () => {
-  shareTxt = null; shareLink = null; shareLinkOk = false;
+  shareTxt = null; shareLink = null; shareLinkOk = false; $("shareLinkBtn").classList.add("hide"); $("shareImgOut").classList.remove("hide"); $("shareImgRetry").classList.remove("hide"); $("shareImgRetry").textContent = "Partager";
   const c = drawScoreCard();
   c.toBlob(async blob => {
     shareFile = new File([blob], "tallsmall-score.png", { type: "image/png" });
@@ -4666,6 +4672,14 @@ $("shareImg").onclick = () => {
 };
 $("shareImgRetry").onclick = trySharePng;
 $("shareImgClose").onclick = () => $("shareOverlay").classList.add("hide");
+/* « Envoyer le lien » : partage du lien seul, sans image, pour Instagram et Messenger qui suppriment le texte joint à une image (13/12, demande de Maxime) */
+$("shareLinkBtn").onclick = async () => {
+  if (!shareLink) return;
+  const t = (shareTxt || "").replace(shareLink, "").trim();
+  try { if (navigator.share) { await navigator.share(t ? { text: t, url: shareLink } : { url: shareLink }); $("shareOverlay").classList.add("hide"); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(shareLink); $("shareImgMsg").textContent = "Lien copié : colle-le dans la conversation."; }
+  catch(e){ $("shareImgMsg").textContent = shareLink; }
+};
 
 /* Sorties du jeu (07/12, choix de Maxime).
    5 fiches du jour (partie classée) : une sortie de plus de 10 s (15 s jusqu'au 09/12, choix de Maxime) pendant une fiche en cours la fait compter comme non trouvée ;
