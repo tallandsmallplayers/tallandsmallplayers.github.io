@@ -3290,7 +3290,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-13h";
+const BUILD = "2026-12-13i";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4433,6 +4433,8 @@ function shareInvite(card, name, text){
     const probe = new File([new Blob(["x"], { type: "image/png" })], "t.png", { type: "image/png" });
     if (!(navigator.canShare && navigator.canShare({ files: [probe] }))) throw 0;
   } catch(e){ window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); return; }
+  inviteLink = ((text || "").match(/https?:\/\/\S+/) || [])[0] || null;
+  shareLink = inviteLink; shareLinkOk = false; copyShareLink();
   shareCanvas(card, name, text);
 }
 function groupInviteCard(name){
@@ -4551,6 +4553,14 @@ function shareRankImage(){
 }
 function roundRect(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
 let shareFile = null, shareTxt = null, DEFI_RES = null;
+/* Instagram, Messenger… ne gardent que l'image : le lien de l'invitation est aussi copié (13/12, demande de Maxime) */
+let shareLink = null, shareLinkOk = false, inviteLink = null;
+const LINK_MSG = "Lien copié : si l'application ne l'affiche pas (Instagram…), colle-le sous l'image.";
+function copyShareLink(){
+  if (!shareLink || shareLinkOk) return;
+  try { navigator.clipboard.writeText(shareLink).then(() => { shareLinkOk = true; const m = $("shareImgMsg");
+    if (m && !m.textContent && !$("shareOverlay").classList.contains("hide")) m.textContent = LINK_MSG; }).catch(() => {}); } catch(e){}
+}
 /* Image du résultat d'un défi (créateur, après la fin du délai) */
 function drawDefiResult(r){
   /* réponses ratées à côté du pseudo ; sous le pseudo seulement si la place manque (pseudo long) (11/12) */
@@ -4622,6 +4632,7 @@ function drawDefiResult(r){
 }
 function shareCanvas(c, name, txt){
   shareTxt = txt || null;
+  shareLink = inviteLink; inviteLink = null; if (!shareLink) shareLinkOk = false;
   c.toBlob(async blob => {
     shareFile = new File([blob], name, { type: "image/png" });
     $("shareImgOut").src = URL.createObjectURL(blob);
@@ -4633,16 +4644,17 @@ function shareCanvas(c, name, txt){
 async function trySharePng(){
   try {
     const text = shareTxt ? shareTxt : (G && G.mode === "daily" && G.shareText) ? G.shareText : "Mon score sur TALL&small players" + (PUBLIC_URL ? " : " + PUBLIC_URL : "");
-    if (navigator.canShare && navigator.canShare({ files: [shareFile] })) { await navigator.share({ files: [shareFile], text }); $("shareImgMsg").textContent = ""; return true; }
+    copyShareLink();
+    if (navigator.canShare && navigator.canShare({ files: [shareFile] })) { await navigator.share({ files: [shareFile], text }); $("shareImgMsg").textContent = shareLink && shareLinkOk ? LINK_MSG : ""; return true; }
   } catch(e){
-    if (e && e.name === "AbortError") return true;
+    if (e && e.name === "AbortError") { $("shareImgMsg").textContent = shareLink && shareLinkOk ? LINK_MSG : ""; return true; }
     if (e && e.name === "NotAllowedError") { $("shareImgMsg").textContent = "Touche « Partager » pour envoyer."; return false; }   /* partage refusé hors du toucher (création du lien du défi) */
   }
   $("shareImgMsg").textContent = "Le partage direct n'est pas disponible ici. Fais un appui long sur l'image pour l'enregistrer ou la partager (WhatsApp, Messages, TikTok…).";
   return false;
 }
 $("shareImg").onclick = () => {
-  shareTxt = null;
+  shareTxt = null; shareLink = null; shareLinkOk = false;
   const c = drawScoreCard();
   c.toBlob(async blob => {
     shareFile = new File([blob], "tallsmall-score.png", { type: "image/png" });
