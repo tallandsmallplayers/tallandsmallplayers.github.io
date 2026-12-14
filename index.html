@@ -568,6 +568,9 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <button id="trioShareGame" type="button" class="cardShare" aria-label="Partage ce jeu à des amis" title="Partage ce jeu à des amis"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg></button>   <!-- icône en haut à droite de la carte (08/12, demande de Maxime) -->
       <h2 class="pickTitle"><svg class="ico ico3" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 4.5 L8 2.5 L14 4.5 V11 C14 15.5 11.3 18.6 8 20.5 C4.7 18.6 2 15.5 2 11 Z"/><path d="M16 4.5 L22 2.5 L28 4.5 V11 C28 15.5 25.3 18.6 22 20.5 C18.7 18.6 16 15.5 16 11 Z"/><path d="M5 8.5 H11 M19 8.5 H25" stroke-linecap="round"/></svg>Qui a joué dans ces 2 clubs&nbsp;?</h2>
       <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">2 min pour trouver le plus de joueurs.</p>
+      <div id="trioAmisZone" style="height:41px;margin:0 0 12px;display:flex;flex-direction:column;justify-content:center">   <!-- hauteur fixe : boutons au même endroit, case ou « Partie de … » (14/12, Maxime) -->
+      <label class="pubRow" id="trioAmisRow" style="margin:0"><input type="checkbox" id="trioAmis"> Même tirage pour mes amis</label>   <!-- partie entre amis (14/12, Maxime) : décochée par défaut -->
+      <div id="trioAmisInfo" class="hide" style="text-align:center;line-height:1.25"></div></div>
       <button class="primary" id="trioGo" style="width:100%">Commencer</button>
       <button id="trioPickRank" style="width:100%;margin-top:10px;padding:6px 12px !important;min-height:0 !important;font-size:.85rem !important">Voir le classement</button>
     </div>
@@ -592,7 +595,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <div class="resHead"><h2>Temps écoulé !</h2><button class="primary" id="trioAgain">Rejouer</button></div>
       <p id="trioEndText" style="margin:0 0 12px"></p>
       <button class="primary" id="trioShare" style="width:100%;margin:0 0 12px">Envoyer mon score à des amis</button>
-      <div class="rank hide" id="trioRankBox"></div>
+      <div class="rank hide" id="trioAmisBox" style="margin-bottom:14px"></div><div class="rank hide" id="trioRankBox"></div>
     </div>
   </section>
 
@@ -712,6 +715,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <li>Une seule réponse par paire, sans indice. «&nbsp;Passer&nbsp;» change de paire.</li>
         <li>Un joueur absent de notre base ne compte pas comme une erreur&nbsp;: essaie un autre nom.</li>
         <li>Toutes les parties sont classées. Le classement de la semaine (du lundi au dimanche) garde ta meilleure partie, au nombre de paires trouvées.</li>
+        <li>Coche «&nbsp;Même tirage pour mes amis&nbsp;» pour leur envoyer un lien&nbsp;: pendant 15&nbsp;min, tout le monde joue les mêmes paires. À la fin, le classement de la partie s'affiche&nbsp;; elle compte aussi pour le classement de la semaine.</li>
         <li>Les médailles 1, 2 et 3 marquent les 3&nbsp;meilleurs scores de tous les temps&nbsp;; la coupe, ton propre record.</li>
       </ul></div>
       <h3 class="jeuLibre">Jeu libre</h3>
@@ -3313,7 +3317,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-14l";
+const BUILD = "2026-12-14n";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3867,8 +3871,8 @@ function trioPick(){
   const D = trioData();
   for (let k = 0; k < 200; k++){
     const pool = trioPool(TRIO);
-    const [, cs] = pool[Math.floor(Math.random() * pool.length)];
-    const pick = shuffle(cs.slice()).slice(0,2).sort((a,b) => a.localeCompare(b));
+    const [, cs] = pool[Math.floor(trioRnd() * pool.length)];   /* même suite de paires pour une partie entre amis (14/12) */
+    const pick = shuffleR(cs.slice(), trioRnd).slice(0,2).sort((a,b) => a.localeCompare(b));
     const key = pick.join("|");
     if (TRIO.seen.has(key) && k < 199) continue;
     TRIO.seen.add(key);
@@ -3935,12 +3939,14 @@ function trioEnd(){
   $("trioEndText").innerHTML = `<span class="trioBig">${f}<small>/${n}</small></span>${!TRIO.lv.length ? "" : `<span class="trioSub">entraînement, non classé</span>`}`;
   TRIO.key = todayKey();
   lsSet("ts_trio_last", { key: TRIO.key, found: f, played: n });
+  $("trioAmisBox").classList.add("hide"); $("trioAmisBox").innerHTML = ""; $("trioAmisBox").style.minHeight = "";
   if (TRIO.lv.length) { TRIO.sent = true; showTrioRank($("trioRankBox"), false, true); return; }
   const db = lsGet("ts_trio_day", null);   /* meilleur score classé du jour, affiché sur l'accueil (01/12, demande de Maxime) */
   if (!db || db.key !== TRIO.key || f > db.found || (f === db.found && n < db.played)) lsSet("ts_trio_day", { key: TRIO.key, found: f, played: n });
   const best = lsGet("ts_trio_best3", null);
   if (!best || TRIO.total > best.points) lsSet("ts_trio_best3", { key: TRIO.key, points: TRIO.total });
   showTrioRank($("trioRankBox"));
+  amisAfterGame();
 }
 function trioChoose(){
   if (TRIO && TRIO.live) TRIO.live = false;
@@ -3951,14 +3957,78 @@ function trioChoose(){
 const TRIO_SEL = { lv: [], era: [] };   /* filtres niveau et années retirés de ce jeu (14/12, choix de Maxime) : toutes les parties sont classées */
 function trioPool(sel){ return trioData().eligible.filter(([i]) => !PLAYERS[i].h && (!sel.lv.length || sel.lv.includes(PLAYERS[i].d)) && (!sel.era.length || sel.era.includes(PLAYERS[i].e))); }
 function trioPickRender(){
-  const n = trioPool(TRIO_SEL).length, main = !TRIO_SEL.lv.length;
-  $("trioGo").disabled = n < 5;
-  $("trioGo").textContent = n < 5 ? "Pas assez de joueurs" : (main ? "Commencer" : "Commencer (entraînement)");
+  const n = trioPool(TRIO_SEL).length, A = TRIO_AMIS, now = Date.now() / 1000, fin = A ? A.t + AMIS_VALID : 0;
+  const vieux = A && A.n && A.n !== PLAYERS.length, fini = A && now > fin;
+  $("trioAmisRow").classList.toggle("hide", !!A); $("trioAmisInfo").classList.toggle("hide", !A);
+  if (A) $("trioAmisInfo").innerHTML = `<div style="font-weight:600">${A.by ? `Partie de <span style="color:var(--accent)">${esc(A.by)}</span>` : "Partie entre amis"}</div>`
+    + `<div class="small muted" style="font-size:min(14px,3.2vw)">${vieux ? "Ton jeu n'est pas à jour : ferme-le, puis rouvre le lien." : fini ? "Partie terminée à " + hhmmD(fin) : "Même tirage pour tous · jusqu'à " + hhmmD(fin)}</div>`
+;
+  /* lien expiré : classement de la partie sous les boutons, pour ne pas les déplacer */
+  let pr = $("trioAmisPickRank"); if (!pr) { pr = document.createElement("div"); pr.id = "trioAmisPickRank"; pr.className = "rank hide"; pr.style.marginTop = "14px"; $("trioPick").appendChild(pr); }
+  pr.classList.add("hide"); if (fini && !vieux) showAmisRank(pr, A, true);
+  $("trioGo").disabled = n < 5 || !!vieux || !!fini;
+  $("trioGo").textContent = n < 5 ? "Pas assez de joueurs" : fini ? "Partie terminée" : (!A && $("trioAmis").checked) ? "Envoyer le lien" : "Commencer";
 }
-$("trioGo").onclick = () => trioStart();
+$("trioAmis").onchange = () => trioPickRender();
+$("trioGo").onclick = () => {
+  if (!TRIO_AMIS && $("trioAmis").checked) {   /* partie entre amis : le lien d'abord, puis « Commencer » */
+    const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+    TRIO_AMIS = { code, t: Math.floor(Date.now() / 1000), n: PLAYERS.length, by: (myPseudo() || "").trim().slice(0, 20) };
+    shareInvite(null, "", baseUrl() + "?amis=" + [code, TRIO_AMIS.t.toString(36), TRIO_AMIS.n.toString(36)].join(".") + (TRIO_AMIS.by ? "." + encodeURIComponent(TRIO_AMIS.by) : ""));
+    trioPickRender(); return;
+  }
+  trioStart();
+};
+/* ---------- Partie entre amis, même tirage (14/12, demande de Maxime) ----------
+   Lien ?amis=CODE.T.N.PSEUDO valable 15 min : mêmes paires pour tous (tirage à graine), chacun lance ses 2 min quand il veut.
+   Score classé comme une partie ordinaire, plus un classement de la partie (colonne amis de trio_scores, vue trio_ranking_amis : 1re partie de chaque pseudo). */
+const AMIS_VALID = 15 * 60;
+let TRIO_AMIS = (function(){
+  const m = /[?&]amis=([a-z0-9]{8})\.([0-9a-z]{5,8})\.([0-9a-z]{1,4})(?:\.([^&#]*))?/.exec(location.search); if (!m) return null;
+  let by = ""; try { by = decodeURIComponent(m[4] || "").trim().slice(0, 20); } catch(e){}
+  return { code: m[1], t: parseInt(m[2], 36), n: parseInt(m[3], 36), by };
+})();
+function mulberry32(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function seedOf(s){ let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function trioRnd(){ return TRIO && TRIO.rng ? TRIO.rng() : Math.random(); }
+function shuffleR(a, r){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+async function showAmisRank(el, A, quiet){
+  if (!el || !A) return;
+  let rows;
+  try { const r = await fetch(SB_URL + "/trio_ranking_amis?amis=eq." + A.code + "&select=pseudo,found,played&order=found.desc,played.asc&limit=50", { headers: { apikey: SB_KEY } });
+    if (!r.ok) throw 0; rows = await r.json(); }
+  catch(e){ if (!quiet || !el.innerHTML) { el.classList.remove("hide"); el.innerHTML = `<div class="small muted">Classement de la partie indisponible pour le moment.</div>`; } return; }
+  rows.forEach((r, i) => r.rk = i && rows[i-1].found === r.found && rows[i-1].played === r.played ? rows[i-1].rk : i + 1);
+  const mp = (myPseudo() || "").trim().toLowerCase(), isMe = r => !!mp && (r.pseudo || "").trim().toLowerCase() === mp, mi = rows.findIndex(isMe);
+  el.classList.remove("hide");
+  el.innerHTML = `<h3>${A.by ? "Partie de " + esc(A.by) : "Partie entre amis"}</h3><div class="rkSub">Même tirage pour tous</div><div class="me-line">${mi >= 0 ? "Tu es " + rangTxt(rows[mi].rk) : ""}</div>`
+    + `<table>${rows.map(r => `<tr class="${isMe(r) ? "me" : ""}"><td>${rangTxt(r.rk)}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.found} trouvé${r.found > 1 ? "s" : ""}</td><td class="n">sur ${r.played}</td></tr>`).join("") || `<tr><td class="muted">Personne n'a encore terminé.</td></tr>`}</table>`
+    + (rows.length ? `<button type="button" class="amisShot" style="width:100%;margin-top:10px">📸 Partage ce classement</button>` : "");
+  const b = el.querySelector(".amisShot");
+  if (b) b.onclick = () => { const d = rankImageData(el); if (d) shareCanvas(drawRankCard(d), "tallsmall-partie.png", d.title + " sur TALL&small players\n" + baseUrl()); };
+}
+/* fin d'une partie entre amis : classement de la partie au-dessus de celui de la semaine, mis à jour toutes les 10 s ; on revient ensuite au jeu seul */
+function amisAfterGame(){
+  if (!TRIO || !TRIO.amis) return;
+  const A = { code: TRIO.amis, by: TRIO.amisBy, t: TRIO_AMIS ? TRIO_AMIS.t : 0 }, box = $("trioAmisBox"), stop = Date.now() + 20 * 60 * 1000;
+  TRIO_AMIS = null; $("trioAmis").checked = false;
+  try { if (/[?&]amis=/.test(location.search)) history.replaceState(null, "", location.pathname); } catch(e){}
+  box.classList.remove("hide"); box.style.minHeight = "";
+  box.innerHTML = `<h3>${A.by ? "Partie de " + esc(A.by) : "Partie entre amis"}</h3><div class="rkSub">Même tirage pour tous</div><div class="me-line">&nbsp;</div><table><tr><td class="muted">Chargement…</td></tr></table>`;
+  box.style.minHeight = (box.offsetHeight + 3 * 30 + 50) + "px";   /* place réservée pour 4 joueurs et le bouton photo : le classement de la semaine ne bouge pas (14/12, Maxime) */
+  setTimeout(() => showAmisRank(box, A), 1500);
+  clearInterval(window._amisTick);
+  window._amisTick = setInterval(() => {
+    if (Date.now() > stop || $("trio").classList.contains("hide") || $("trioEnd").classList.contains("hide")) { clearInterval(window._amisTick); return; }
+    if (document.visibilityState === "visible") showAmisRank(box, A, true);
+  }, 10000);
+}
+/* ouverture directe d'un lien de partie entre amis */
+if (TRIO_AMIS) setTimeout(() => $("btnTrio").onclick(), 300);
 function trioStart(){
   $("trioPick").classList.add("hide");
-  TRIO = { lv: TRIO_SEL.lv.slice(), era: TRIO_SEL.era.slice(), total: 0, played: 0, found: 0, res: [], seen: new Set(), start: Date.now(), live: true, over: false, sent: false };
+  TRIO = { lv: TRIO_SEL.lv.slice(), era: TRIO_SEL.era.slice(), total: 0, played: 0, found: 0, res: [], seen: new Set(), start: Date.now(), live: true, over: false, sent: false,
+    amis: TRIO_AMIS ? TRIO_AMIS.code : null, amisBy: TRIO_AMIS ? TRIO_AMIS.by : "", rng: TRIO_AMIS ? mulberry32(seedOf(TRIO_AMIS.code)) : null };
   $("trioPlay").classList.remove("hide"); $("trioEnd").classList.add("hide"); $("trioRankBox").classList.add("hide");
   show("trio");
   logPlay("trio");
@@ -3993,7 +4063,7 @@ async function showTrioRank(el, quiet, view){
     try {
       const r = await fetch(SB_URL + "/trio_scores", { method: "POST",
         headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ day: TRIO.key, device: deviceId(), pseudo: ps, points: TRIO.total, found: TRIO.found, played: TRIO.played, ptoken: myToken() }) });
+        body: JSON.stringify({ day: TRIO.key, device: deviceId(), pseudo: ps, points: TRIO.total, found: TRIO.found, played: TRIO.played, ptoken: myToken(), amis: TRIO.amis || undefined }) });
       if (r.status !== 201 && await scoreRefused(r) === "token") { idPrompt(el, H3, "Confirme ton pseudo avec ton code pour publier ton score.", () => showTrioRank(el)); return; }
       if (r.status !== 201) throw new Error("envoi " + r.status);
       TRIO.sent = true;
@@ -4492,8 +4562,8 @@ function defiInviteCard(dur){
   return drawInviteCard({ icon: "btnCreate", title: "Défi entre amis", kicker: "J'ai un joueur à te faire deviner", big: "?", bigSize: 250, bigY: 880,
     sub: "Sois le plus rapide !", sub2: `Tu as ${dur} pour jouer`, subY: 975, cta: "Clique sur le lien pour jouer" });
 }
-function rankImageData(){
-  const box = $("viewRankBox"); if (!box) return null;
+function rankImageData(bx){
+  const box = bx || $("viewRankBox"); if (!box) return null;
   const tr = [...box.querySelectorAll("table tr")].filter(t => t.cells.length >= 3);
   if (!tr.length) return null;
   const cell = td => { const d = [...td.querySelectorAll("i:not(.no90)")].map(i => +((i.className.match(/d(\d)/) || [])[1]));   /* point gris à part (02/12 : il sortait en rouge) */
@@ -4782,7 +4852,7 @@ if (/[?&]jour\b/.test(location.search)) { show("dailyPage"); dpRender(); fitLine
 /* Première ouverture du site sur ce navigateur : pseudo + code proposés tout de suite (« Plus tard » possible : reproposé à la prochaine visite).
    Pas sur un lien de défi : le pseudo y est demandé en appuyant sur « Commencer ». */
 (function(){
-  if (hasId() || /[?&#][dg]=/.test(location.search + location.hash)) return;   /* lien de défi ou de groupe : pseudo demandé au moment voulu */
+  if (hasId() || /[?&#](?:[dg]|amis)=/.test(location.search + location.hash)) return;   /* lien de défi ou de groupe : pseudo demandé au moment voulu */
   try { if (sessionStorage.getItem("ts_id_later")) return; } catch(e){}
   setTimeout(() => askId(null, { title: "Bienvenue !", cancel: "Jouer sans login",
     onCancel: () => { try { sessionStorage.setItem("ts_id_later", "1"); } catch(e){} } }), 400);
