@@ -2578,7 +2578,7 @@ function renderMyDefis(){
   box.innerHTML = `<h3>Mes défis en cours</h3><div class="mdList">` + MYDEFIS.map((m, i) => {
     const fini = now > m.end, cree = m.role === "cree";
     const titre = mdTitle(m, null);
-    return `<div class="mdItem"><div class="mdRow"><button type="button" class="mdHead" data-i="${i}"><span class="mdT" id="mdT${i}">${titre}</span><span class="mdS muted${fini ? " hide" : ""}" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "Jusqu'à " + hhmmD(m.end)}</span></button><button type="button" class="mdX" data-i="${i}" aria-label="Supprimer ce défi">×</button></div><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
+    return `<div class="mdItem"><div class="mdRow"><button type="button" class="mdHead" data-i="${i}"><span class="mdT" id="mdT${i}">${titre}</span><span class="mdS muted" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "Jusqu'à " + hhmmD(m.end)}</span></button><button type="button" class="mdX" data-i="${i}" aria-label="Supprimer ce défi">×</button></div><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
   }).join("") + `</div>`;
   box.querySelectorAll(".mdX").forEach(b => b.onclick = e => {
     e.stopPropagation();
@@ -2694,7 +2694,7 @@ function mdSetStatus(i, rows){
   const te = $("mdT" + i); if (te) { const h = mdTitle(m, rows); if (te.innerHTML !== h) te.innerHTML = h; }
   const fini = Date.now() / 1000 > m.end, base = fini ? (defiClosedAt(m.d) && m.d.t + m.d.l > m.end ? "Réponse donnée à " : "Terminé à ") + hhmmD(m.end) : "Jusqu'à " + hhmmD(m.end);   /* « En cours » retiré (14/12, Maxime) */
   const j = rows.filter(r => !r.createur), f = j.filter(r => r.won).length;
-  el.classList.toggle("hide", fini); if (fini) return;   /* défi terminé : plus de ligne « Terminé à … · N trouvés » (10/12, demande de Maxime) */
+  el.classList.remove("hide");   /* défi terminé : la ligne « Terminé à … · N participants · N trouvés » revient (14/12, demande de Maxime ; masquée depuis le 10/12) */
   el.textContent = base + (j.length ? ` · ${j.length}\u00a0participant${j.length > 1 ? "s" : ""} · ${f}\u00a0trouvé${f > 1 ? "s" : ""}` : " · Personne n'a encore joué");
   mdFit(el);
 }
@@ -3313,7 +3313,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-14j";
+const BUILD = "2026-12-14k";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
