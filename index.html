@@ -447,7 +447,7 @@ body:not(.home-bg) .playcount{display:none}
 .odItem{display:flex;align-items:center;gap:10px;padding:8px 2px}.odBlk+.odBlk{border-top:1px solid var(--line)}#openDefis .odList{max-height:340px}
 .odTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.odTxt .mdS{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .odItem button{flex:0 0 auto;padding:6px 14px}.odItem button[data-r]{padding:5px 10px;font-size:14px}.odTxt .mdS{text-overflow:clip}
-.pubRow{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:13px;color:var(--text)}.pubRow input{width:15px;height:15px;margin:0;accent-color:var(--accent)}
+.pubRow{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:min(14px,3.2vw);color:var(--text)}.pubRow input{width:15px;height:15px;margin:0;accent-color:var(--accent)}
 #myDefis h3{margin:0 0 4px;text-align:center}
 .mdItem+.mdItem{border-top:1px solid var(--line)}
 /* liste défilante (01/12) et petite croix pour retirer un défi */
@@ -799,7 +799,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <select id="preset" hidden style="display:none"><option value="">— Choisis un joueur —</option></select>
       <div class="dureeRow"><label class="lbl">Lien valable</label>
       <div class="levels" id="defiDuree"><button type="button" data-v="900">15 min</button><button type="button" data-v="3600" class="on">1 h</button><button type="button" data-v="10800">3 h</button></div></div>
-      <label class="pubRow"><input type="checkbox" id="defiPublic" checked> Défi visible par tous les participants</label>   <!-- choix 3 de Maxime (07/12) : coché par défaut -->
+      <label class="pubRow"><input type="checkbox" id="defiPublic" checked> Défi visible par tous</label>   <!-- choix 3 de Maxime (07/12) : coché par défaut ; texte raccourci et taille de « Choisis un joueur… » (14/12) -->
       <div class="msg bad" id="createMsg"></div>
       <button id="testCode" class="hide" style="width:100%;margin-top:10px">Tester le défi</button>
       <div id="codeBox" class="hide" style="margin-top:14px">
@@ -2577,8 +2577,8 @@ function renderMyDefis(){
   box.classList.remove("hide");
   box.innerHTML = `<h3>Mes défis en cours</h3><div class="mdList">` + MYDEFIS.map((m, i) => {
     const fini = now > m.end, cree = m.role === "cree";
-    const titre = (cree ? "Ton défi" : (m.creator ? defiDe(m.creator) : "Défi d'un ami")) + (cree || fini ? " : " + `<span class="mdN">${esc(m.d.player.n)}</span>` : "");
-    return `<div class="mdItem"><div class="mdRow"><button type="button" class="mdHead" data-i="${i}"><span class="mdT">${titre}</span><span class="mdS muted${fini ? " hide" : ""}" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end)}</span></button><button type="button" class="mdX" data-i="${i}" aria-label="Supprimer ce défi">×</button></div><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
+    const titre = mdTitle(m, null);
+    return `<div class="mdItem"><div class="mdRow"><button type="button" class="mdHead" data-i="${i}"><span class="mdT" id="mdT${i}">${titre}</span><span class="mdS muted${fini ? " hide" : ""}" id="mdS${i}">${fini ? "Terminé à " + hhmmD(m.end) : "Jusqu'à " + hhmmD(m.end)}</span></button><button type="button" class="mdX" data-i="${i}" aria-label="Supprimer ce défi">×</button></div><div class="mdRank rank hide" id="mdR${i}"></div></div>`;
   }).join("") + `</div>`;
   box.querySelectorAll(".mdX").forEach(b => b.onclick = e => {
     e.stopPropagation();
@@ -2679,10 +2679,20 @@ async function loadOpenDefis(){
 }
 /* Ligne d'état d'un défi (« En cours jusqu'à … · 2 joueurs · 1 trouvé ») : recalculée à chaque lecture du classement,
    au dépliage et toutes les 30 s tant que la page est ouverte (01/12 : restait sur « Personne n'a encore joué ») */
+/* Titre d'un défi : « Ton défi : X » ; défi d'un ami : le joueur en jaune si tu l'as trouvé ou si le défi est fini (délai écoulé ou réponse donnée par le créateur),
+   « pas trouvé » en jaune si tu as joué sans trouver (14/12, demande de Maxime) ; recalculé à chaque lecture du classement (toutes les 30 s) */
+function mdTitle(m, rows){
+  const cree = m.role === "cree", fini = Date.now() / 1000 > m.d.t + defiDelai(m.d), mp = (myPseudo() || "").trim().toLowerCase();
+  const mine = rows ? rows.find(r => !r.createur && (r.pseudo || "").trim().toLowerCase() === mp) : pendGet()[m.d.tok];
+  const tag = t => " : " + `<span class="mdN">${t}</span>`;
+  return (cree ? "Ton défi" : (m.creator ? defiDe(m.creator) : "Défi d'un ami"))
+    + (cree || fini || (mine && mine.won) ? tag(esc(m.d.player.n)) : mine ? tag("pas trouvé") : "");
+}
 function mdSetStatus(i, rows){
   const m = MYDEFIS[i], el = $("mdS" + i); if (!m || !el) return;
   m.end = m.d.t + defiDelai(m.d);
-  const fini = Date.now() / 1000 > m.end, base = fini ? (defiClosedAt(m.d) && m.d.t + m.d.l > m.end ? "Réponse donnée à " : "Terminé à ") + hhmmD(m.end) : "En cours jusqu'à " + hhmmD(m.end);
+  const te = $("mdT" + i); if (te) { const h = mdTitle(m, rows); if (te.innerHTML !== h) te.innerHTML = h; }
+  const fini = Date.now() / 1000 > m.end, base = fini ? (defiClosedAt(m.d) && m.d.t + m.d.l > m.end ? "Réponse donnée à " : "Terminé à ") + hhmmD(m.end) : "Jusqu'à " + hhmmD(m.end);   /* « En cours » retiré (14/12, Maxime) */
   const j = rows.filter(r => !r.createur), f = j.filter(r => r.won).length;
   el.classList.toggle("hide", fini); if (fini) return;   /* défi terminé : plus de ligne « Terminé à … · N trouvés » (10/12, demande de Maxime) */
   el.textContent = base + (j.length ? ` · ${j.length}\u00a0participant${j.length > 1 ? "s" : ""} · ${f}\u00a0trouvé${f > 1 ? "s" : ""}` : " · Personne n'a encore joué");
@@ -3303,7 +3313,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-14g";
+const BUILD = "2026-12-14j";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
