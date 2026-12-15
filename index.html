@@ -235,7 +235,7 @@ body.typing h1.brand,body.typing #sessionTotal,body.typing #gameLabel{display:no
 #game.dly #resultCard:not(.hide){box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:8px 10px;margin-bottom:8px}
 #game.dly .topbar{display:none}   /* 09/12 : « pour N points » retiré des 5 fiches du jour (demande de Maxime) */
 #game.dly #dlyInfo{position:absolute;top:0;right:0;margin:0;line-height:20px}   /* score et chrono sur la ligne de « ← Accueil » */
-#game.dly #guessCard #giveUp{font-size:11px;padding:4px 7px}   /* 09/12 : « Passer » à la hauteur des boutons d'indice (demande de Maxime) */
+#game.dly #guessCard #giveUp,#game.cm #guessCard #giveUp{font-size:11px;padding:4px 7px}   /* 09/12 : « Passer » à la hauteur des boutons d'indice (demande de Maxime) */
 /* Défi entre amis : même présentation avec ou sans clavier, chrono en haut à droite sur la ligne de « ← Accueil » (11/12, demande de Maxime) */
 #game.dfi{position:relative}
 #game.dfi:not(.hide){display:flex;flex-direction:column}
@@ -261,6 +261,10 @@ body.typing h1.brand,body.typing #sessionTotal,body.typing #gameLabel{display:no
 #game.cm #careerCard th{font-size:12px}
 #game.cm #clmTime{font-size:13px}
 #game.cm #clmLive{margin:-2px 0 6px}
+#game.cm>.back{margin:0 0 6px;font-size:14px}
+#game.cm #dlyInfo{position:absolute;top:0;right:0;margin:0;line-height:20px}
+#game.cm #guessInput,#game.cm #guessForm button{padding-top:4px!important;padding-bottom:4px!important}
+#game.cm #clmLive{margin:-2px 0 6px}   /* contre-la-montre aligné sur les 5 fiches du jour : chronos en haut à droite, seule la barre de la fiche reste dans le bloc (15/12, demande de Maxime) */
 /* pendant toute la partie : sans logo, comme l'écran de saisie (29/11, demande de Maxime) */
 body:has(#game:not(.hide)) h1.brand,body:has(#trio:not(.hide) #trioPick.hide) h1.brand{display:none}
 body:has(#game:not(.hide)) div.wrap,body:has(#trio:not(.hide) #trioPick.hide) div.wrap{padding-top:8px}
@@ -3284,6 +3288,7 @@ function clmNext(){
   G = { p, mode: "clm", score: 0, tries: [], hintsUsed: {}, revealed: new Set(), over: false, expert: false };
   $("rankBox").classList.add("hide");
   $("game").classList.add("cm"); $("game").classList.remove("dly", "dfi");   /* présentation fixe avec ou sans clavier (13/12) */
+  $("dlyInfo").classList.remove("hide");   /* trouvés, temps de la fiche et chrono en haut à droite, comme les 5 fiches du jour (15/12, demande de Maxime) */
   const badge = p.d ? `<span class="badge ${p.d}">${p.d}</span>` : "";
   $("gameLabel").innerHTML = "";
   setGameTitle("clm", "");   /* ligne « Contre-la-montre · niveaux · époques · fiche n » et « N trouvé » retirées (24/11) */
@@ -3306,8 +3311,8 @@ function clmRender(){
   const s = Math.ceil(left / 1000);
   $("score").innerHTML = `${CLM.found} <small>trouvé${CLM.found>1?"s":""}</small>`;
   $("sessionTotal").textContent = "";   // chrono affiché seulement dans le bandeau de la zone de réponse
-  $("clmTime").innerHTML = `<span>⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><span>fiche : ${Math.ceil(card/1000)} s</span><span>${CLM.found} trouvé${CLM.found>1?"s":""}</span>`
-    + `<div class="clmbar"><div style="width:${(card / CLM_CARD * 100).toFixed(1)}%"></div></div>`;
+  $("dlyTot").innerHTML = `${CLM.found} trouvé${CLM.found>1?"s":""} <small>· fiche ${Math.ceil(card/1000)} s · ⏱ ${fmtDur(s * 1000)}</small>`;   /* en haut à droite, comme les 5 fiches (15/12) */
+  $("clmTime").innerHTML = `<div class="clmbar"><div style="width:${(card / CLM_CARD * 100).toFixed(1)}%"></div></div>`;
 }
 function clmTick(){
   if (!CLM || CLM.over) { clearInterval(window._clmTick); return; }
@@ -3326,7 +3331,7 @@ function clmAnswer(v){
   clmNext();
 }
 function clmEnd(quit){
-  CLM.over = true; clearInterval(window._clmTick);
+  CLM.over = true; clearInterval(window._clmTick); $("dlyInfo").classList.add("hide");
   CLM.seen = Math.max(0, CLM.seen - 1);   // la fiche en cours au coup de sifflet ne compte pas
   if (!quit && CLM.ranked) { const db = lsGet("ts_clm_day", null), f = CLM.found, n = CLM.seen;   /* meilleur score du jour, affiché sur l'accueil (01/12) */
     if (!db || db.key !== CLM.key || f > db.found || (f === db.found && n < db.seen)) lsSet("ts_clm_day", { key: CLM.key, found: f, seen: n }); }
@@ -3480,7 +3485,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-15z";
+const BUILD = "2026-12-15zb";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
