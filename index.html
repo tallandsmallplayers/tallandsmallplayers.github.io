@@ -2039,12 +2039,24 @@ const PUBLIC_URL = "https://tallandsmallplayers.com/";            // adresse pub
 const DEFI_DELAI = 0;             // défis créés avant le 22/11 : pas de délai officiel, tout le monde est classé
 /* « Donner la réponse » (04/12, demande de Maxime) : le créateur arrête le défi plus tôt ; heure d'arrêt lue dans Supabase (defi_close), gardée sur le téléphone */
 let DEFI_CLOSED = null;
+/* « Donner la réponse » aux joueurs qui ont déjà joué (15/12, demande de Maxime) : le défi continue pour les autres jusqu'à l'heure limite ; lu dans Supabase (defi_reveal) */
+let DEFI_REV = null;
+const revMap = () => DEFI_REV || (DEFI_REV = (() => { try { return JSON.parse(localStorage.getItem("ts_defi_rev")) || {}; } catch(e){ return {}; } })());
+/* réponse donnée à un joueur si le créateur a cliqué après la fin de sa partie (at, en ms : heure d'enregistrement de son résultat, sinon heure locale gardée par endDefi) ;
+   le créateur peut recliquer pour ceux qui jouent ensuite (15/12, demande de Maxime) */
+const defiRevealed = (d, at) => { if (!d || !d.tok) return false; const R = revMap()[d.tok]; if (!R) return false;
+  if (!at) { try { at = (JSON.parse(localStorage.getItem("ts_defi_finms")) || {})[d.tok]; } catch(e){} }
+  return !!at && R >= at; };
 const closedMap = () => DEFI_CLOSED || (DEFI_CLOSED = (() => { try { return JSON.parse(localStorage.getItem("ts_defi_closed")) || {}; } catch(e){ return {}; } })());
 async function fetchClosed(toks){
   toks = [...new Set((toks || []).filter(Boolean))]; if (!toks.length) return false;
   const r = await fetch(SB_URL + "/defi_close?select=tok,closed_at,cancelled&tok=in.(" + toks.map(t => '"' + t + '"').join(",") + ")", { headers: { apikey: SB_KEY } });
-  if (!r.ok) return false;
-  const M = closedMap(); let ch = false;
+  let rv = null; try { rv = await fetch(SB_URL + "/defi_reveal?select=tok,revealed_at&tok=in.(" + toks.map(t => '"' + t + '"').join(",") + ")", { headers: { apikey: SB_KEY } }); } catch(e){}
+  let rch = false;
+  if (rv && rv.ok) { const R = revMap(); (await rv.json()).forEach(x => { const ms = Date.parse(x.revealed_at) || 0; if (ms && R[x.tok] !== ms) { R[x.tok] = ms; rch = true; } });
+    if (rch) { const now = Date.now(); Object.keys(R).forEach(t => { if (now - R[t] > 7 * 86400000) delete R[t]; }); try { localStorage.setItem("ts_defi_rev", JSON.stringify(R)); } catch(e){} } }
+  if (!r.ok) return rch;
+  const M = closedMap(); let ch = rch;
   const C = cancMap(); let cch = false;
   (await r.json()).forEach(x => { const sec = Math.floor(Date.parse(x.closed_at) / 1000); if (sec && M[x.tok] !== sec) { M[x.tok] = sec; ch = true; }
     if (x.cancelled && !C[x.tok]) { C[x.tok] = sec || Math.floor(Date.now() / 1000); ch = cch = true; } });
@@ -2837,7 +2849,7 @@ async function odResult(i, o){
   el.innerHTML = `<span class="${r && r.won && r.off ? "odWin" : ""}">${res}</span> · ${now > o.end ? "terminé à " : "jusqu'à "}${hhmmD(o.end)}`;
   mdFit(el);
   /* réponse du défi dans le titre, comme dans « Mes défis en cours » : une fois le défi terminé, ou dès que je l'ai trouvé (15/12, demande de Maxime) */
-  const t = $("odT" + i); if (t && (now > o.end || (r && r.won))) { t.innerHTML = `${defiDe(o.creator)} : <span class="mdN">${esc(o.d.player.n)}</span>`; mdFit(t); }
+  const t = $("odT" + i); if (t && (now > o.end || (r && (r.won || defiRevealed(o.d, Date.parse(r.created_at)))))) { t.innerHTML = `${defiDe(o.creator)} : <span class="mdN">${esc(o.d.player.n)}</span>`; mdFit(t); }
 }
 async function loadOpenDefis(){
   const box = $("openDefis"); if (!box) return;
@@ -2868,7 +2880,7 @@ function mdTitle(m, rows){
   const mine = rows ? rows.find(r => !r.createur && (r.pseudo || "").trim().toLowerCase() === mp) : pendGet()[m.d.tok];
   const tag = t => " : " + `<span class="mdN">${t}</span>`;
   return (cree ? "Ton défi" : (m.creator ? defiDe(m.creator) : "Défi d'un ami"))
-    + (cree || fini || (mine && mine.won) ? tag(esc(m.d.player.n)) : mine ? tag("pas trouvé") : "");
+    + (cree || fini || (mine && (mine.won || defiRevealed(m.d, mine.created_at ? Date.parse(mine.created_at) : 0))) ? tag(esc(m.d.player.n)) : mine ? tag("pas trouvé") : "");
 }
 function mdSetStatus(i, rows){
   const m = MYDEFIS[i], el = $("mdS" + i); if (!m || !el) return;
@@ -2977,7 +2989,7 @@ async function showDefiRank(el, d, mine){
     waRes = `<button class="primary btnFin" id="${el.id}ResImg">📸 Partager le résultat</button>`;
   }
   const tt = $("resultTitle");
-  if (tt && tt.dataset.tok === d.tok && fin && Date.now() > fin) { tt.textContent = `Il s'agissait de ${d.player.n}`; delete tt.dataset.tok; }
+  if (tt && tt.dataset.tok === d.tok && fin && (Date.now() > fin || defiRevealed(d))) { tt.textContent = `Il s'agissait de ${d.player.n}`; delete tt.dataset.tok; }
   if (el.classList.contains("mdRank") && createurV && fin && Date.now() < fin)
     waRes += `<button class="btnFin mdGive" id="${el.id}Give" type="button">Donner la réponse</button>`;
   if (el.classList.contains("mdRank") && fin && Date.now() < fin)   /* « Partager le défi » à côté de « Donner la réponse », pour tous les participants (13/12, demande de Maxime) */
@@ -3029,19 +3041,19 @@ function defiCancel(md){
 function defiGive(d){
   let m = $("quitModal");
   if (!m) { m = document.createElement("div"); m.id = "quitModal"; document.body.appendChild(m); }
-  m.innerHTML = `<div class="qmBox card"><h2>Donner la réponse&nbsp;?</h2><p class="small muted" style="margin:0 0 12px">Le défi s'arrête maintenant pour tout le monde. Ceux qui n'ont pas trouvé verront « ${esc(d.player.n)} ».</p>
+  m.innerHTML = `<div class="qmBox card"><h2>Donner la réponse&nbsp;?</h2><p class="small muted" style="margin:0 0 12px">Ceux qui ont joué verront « ${esc(d.player.n)} ». Les autres peuvent encore jouer jusqu'à ${hhmmD(d.t + defiDelai(d))} ; tu pourras leur donner la réponse plus tard.</p>
     <button class="primary" id="qmStay">Non</button><button id="qmQuit">Oui</button><div class="msg bad small" id="qmMsg"></div></div>`;
   m.classList.remove("hide");
   $("qmStay").onclick = () => m.classList.add("hide");
   $("qmQuit").onclick = async () => {
     $("qmQuit").disabled = true; $("qmMsg").textContent = "";
     try {
-      const r = await fetch(SB_URL + "/rpc/defi_close", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+      const r = await fetch(SB_URL + "/rpc/defi_reveal", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ p_pseudo: myPseudo(), p_token: myToken(), p_tok: d.tok }) });
       const j = r.ok ? await r.json() : null;
-      if (!j || j.status !== "ok") throw j && j.status === "not_creator" ? "Ce défi n'a pas été retrouvé sous ton pseudo : impossible de l'arrêter." : "Impossible pour le moment. Réessaie dans un instant.";
-      const M = closedMap(); M[d.tok] = Math.floor(Date.parse(j.closed_at) / 1000) || Math.floor(Date.now() / 1000);
-      try { localStorage.setItem("ts_defi_closed", JSON.stringify(M)); } catch(e){}
+      if (!j || j.status !== "ok") throw j && j.status === "not_creator" ? "Ce défi n'a pas été retrouvé sous ton pseudo : impossible de donner la réponse." : "Impossible pour le moment. Réessaie dans un instant.";
+      const R = revMap(); R[d.tok] = Date.parse(j.revealed_at) || Date.now();   /* le défi n'est plus arrêté (defi_close) : réponse donnée aux joueurs (15/12) */
+      try { localStorage.setItem("ts_defi_rev", JSON.stringify(R)); } catch(e){}
       m.classList.add("hide"); loadMyDefis();
     } catch(e){ $("qmMsg").textContent = typeof e === "string" ? e : "Impossible pour le moment. Réessaie dans un instant."; $("qmQuit").disabled = false; }
   };
@@ -3122,7 +3134,7 @@ function defiClearCur(){ const all = lsGet("ts_defi_cur", {}) || {}; if (DEFI &&
 /* « Réponse à 17 h 08 » tant que le délai court (sauf créateur), sinon "" */
 function defiRepAtt(d){
   const fin = d && d.t && defiDelai(d) ? d.t + defiDelai(d) : 0;
-  if (!fin || Date.now() / 1000 >= fin || lsGet("ts_crees", []).includes(d.tok)) return "";
+  if (!fin || Date.now() / 1000 >= fin || lsGet("ts_crees", []).includes(d.tok) || defiRevealed(d)) return "";   /* réponse donnée par le créateur : visible pour qui a joué (15/12) */
   return "Réponse à " + finTxt(fin).replace(/(\d{1,2}):(\d{2})/, "$1 h $2");
 }
 function endDefi(won){
@@ -3148,6 +3160,7 @@ function endDefi(won){
   $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent(G.shareText); $("shareWa").onclick = null;
   /* bouton « Envoyer mon résultat sur WhatsApp » retiré : seul « 📸 Partager mon score à des amis » reste (26/11) */
   const mine = { pseudo: ps, ms: Math.round(ms), won };
+  { const F = lsGet("ts_defi_finms", {}) || {}; if (!F[DEFI.tok]) { F[DEFI.tok] = Date.now(); const lim = Date.now() - 7 * 86400000; Object.keys(F).forEach(t => { if (F[t] < lim) delete F[t]; }); lsSet("ts_defi_finms", F); } }   /* heure de fin de partie, pour « Donner la réponse » (15/12) */
   const joues = lsGet("ts_defi_joues", []); if (!joues.includes(DEFI.tok)) { joues.push(DEFI.tok); lsSet("ts_defi_joues", joues.slice(-200)); }
   defiClearCur();
   $("shareImg").classList.add("hide");   /* pas de « Partager mon score à des amis » en défi : seul « Partager le résultat » (délai terminé, 2 participants ou plus) (03/12, choix de Maxime) */
@@ -3494,7 +3507,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-15zd";
+const BUILD = "2026-12-15zf";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
