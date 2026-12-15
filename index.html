@@ -503,6 +503,15 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
   #defiAlert .daT b{color:#f2c94c;font-weight:600}
   #defiAlert .daT small{display:block;color:#cfdcd2;font-size:12.5px;margin-top:2px}
   #defiAlert .daX{background:none;border:0;color:#cfdcd2;font-size:20px;line-height:1;padding:4px 6px;cursor:pointer}
+
+  /* carrière resserrée : drapeau plus petit, texte −1 point (15/12, version C choisie par Maxime) ; placé en fin de feuille pour primer sur les règles par jeu */
+  #careerBody#careerBody td,#viewBody#viewBody td,#cPrevBody#cPrevBody td{font-size:13px;line-height:1.22;padding:0 5px}
+  #careerBody#careerBody td.n,#viewBody#viewBody td.n,#cPrevBody#cPrevBody td.n{font-size:13px}
+  #careerBody#careerBody td.season,#viewBody#viewBody td.season,#cPrevBody#cPrevBody td.season{font-size:12px}
+  #careerBody#careerBody td.club .flag,#viewBody#viewBody td.club .flag,#cPrevBody#cPrevBody td.club .flag{font-size:11px;line-height:1;vertical-align:-1px}
+  /* moins d'espace au-dessus de « Saison Club Matchs Buts » (15/12, demande de Maxime) */
+  #game #careerCard#careerCard{padding-top:2px!important}
+  #careerCard#careerCard th{padding-top:1px}
 </style>
 </head>
 <body class="home-bg">
@@ -684,7 +693,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <div class="rsec" data-g="common"><h3>Pour tous les jeux</h3>
       <p>La carrière d'un joueur s'affiche, saison par saison, avec ses matchs et ses buts en championnat. À toi de le retrouver&nbsp;!</p>
       <ul>
-        <li>Le nom de famille suffit, sans te soucier des accents ni des majuscules. Une faute de frappe passe à partir de 7&nbsp;lettres, sauf au défi entre amis.</li>
+        <li>Le nom de famille suffit, sans te soucier des accents ni des majuscules. Une faute de frappe est acceptée dans les noms de 7&nbsp;lettres ou plus, sauf au défi entre amis.</li>
         <li>Pour apparaître dans les classements, choisis un pseudo et un code à 4&nbsp;chiffres. Ils ne sont demandés qu'une fois.</li>
         <li>Envie de te mesurer à tes amis&nbsp;? Crée un groupe depuis un classement et envoie-leur le lien.</li>
       </ul></div>
@@ -693,16 +702,16 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <ul>
         <li>Une seule réponse par fiche&nbsp;: 100 points si c'est juste.</li>
         <li>Un coup de pouce&nbsp;? Le poste coûte 25 points, la nationalité 40.</li>
-        <li>Une faute de frappe tolérée coûte 10 points. Réponse presque juste&nbsp;: une seule correction possible, pour 20 points de moins.</li>
+        <li>Une petite faute est acceptée (−10&nbsp;points). Si ta réponse est presque juste, tu peux la corriger une fois (−20&nbsp;points).</li>
         <li>Une seule partie classée par jour. Ensuite, entraîne-toi autant que tu veux.</li>
         <li>Classement du jour&nbsp;: joueurs trouvés, puis points, puis temps. Classement de la semaine&nbsp;: total des points du lundi au dimanche.</li>
-        <li>Une partie manquée peut être rattrapée le lendemain, dans la même semaine, avec un pseudo. Elle compte seulement pour le classement de la semaine.</li>
+        <li>Tu as manqué la partie d'hier&nbsp;? Rattrape-la aujourd'hui, avec un pseudo (pas le lundi&nbsp;: la semaine est terminée). Elle compte seulement pour le classement de la semaine.</li>
       </ul></div>
       <div class="rsec" data-g="clm"><h3>Contre-la-montre</h3>
       <p>2 min pour trouver un maximum de joueurs. Une nouvelle fiche arrive toutes les 30&nbsp;sec.</p>
       <ul>
         <li>Une seule réponse par fiche, sans indice.</li>
-        <li>Choisis tes niveaux et tes époques. Seules les parties «&nbsp;Tous&nbsp;» niveaux sont classées.</li>
+        <li>Choisis tes niveaux et tes années. Seules les parties avec tous les niveaux sont classées.</li>
         <li>Rejoue autant que tu veux&nbsp;: le classement de la semaine (du lundi au dimanche) garde ta meilleure partie, au nombre de joueurs trouvés, puis au plus petit nombre de fiches vues, puis au temps moyen.</li>
         <li>Les médailles 1, 2 et 3 marquent les 3&nbsp;meilleurs scores de tous les temps&nbsp;; la coupe, ton propre record.</li>
       </ul></div>
@@ -3477,7 +3486,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-15t";
+const BUILD = "2026-12-15x";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
