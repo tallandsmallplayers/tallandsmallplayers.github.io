@@ -2816,6 +2816,8 @@ async function odResult(i, o){
   const now = Date.now() / 1000;
   el.innerHTML = `<span class="${r && r.won && r.off ? "odWin" : ""}">${res}</span> · ${now > o.end ? "terminé à " : "jusqu'à "}${hhmmD(o.end)}`;
   mdFit(el);
+  /* réponse du défi dans le titre, comme dans « Mes défis en cours » : une fois le défi terminé, ou dès que je l'ai trouvé (15/12, demande de Maxime) */
+  const t = $("odT" + i); if (t && (now > o.end || (r && r.won))) { t.innerHTML = `${defiDe(o.creator)} : <span class="mdN">${esc(o.d.player.n)}</span>`; mdFit(t); }
 }
 async function loadOpenDefis(){
   const box = $("openDefis"); if (!box) return;
@@ -2824,13 +2826,13 @@ async function loadOpenDefis(){
   if (!out.length) { box.classList.add("hide"); box.innerHTML = ""; return; }
   box.classList.remove("hide");
   const part = n => n ? n + "\u00a0participant" + (n > 1 ? "s" : "") : "aucun participant";
-  box.innerHTML = `<h3>Défis ouverts à tous</h3><div class="odList">` + out.map((o, i) => `<div class="odBlk"><div class="odItem"><div class="odTxt"><span class="mdT">${defiDe(o.creator)}</span>`
+  box.innerHTML = `<h3>Défis ouverts à tous</h3><div class="odList">` + out.map((o, i) => `<div class="odBlk"><div class="odItem"><div class="odTxt"><span class="mdT" id="odT${i}">${defiDe(o.creator)}${o.joue && now > o.end ? ` : <span class="mdN">${esc(o.d.player.n)}</span>` : ""}</span>`
     + `<span class="mdS muted" id="odS${i}">${o.joue ? (now > o.end ? "Terminé à " : "Jusqu'à ") : "Jusqu'à "}${hhmmD(o.end)} · ${part(o.n)}</span></div>`
     + (o.joue ? `<button type="button" data-r="${i}">Classement</button>` : `<button type="button" class="primary" data-c="${esc(o.code)}">Jouer</button>`)
     + `</div><div class="mdRank rank hide" id="odR${i}"></div></div>`).join("") + `</div>`;
   box.querySelectorAll(".odTxt .mdS").forEach(mdFit);   /* ligne d'état sur une ligne, police réduite si besoin */
   out.forEach((o, i) => { if (o.joue) odResult(i, o); });
-  box.querySelectorAll("button[data-c]").forEach(b => b.onclick = () => { location.href = baseUrl() + "?d=" + encodeURIComponent(b.dataset.c); });
+  box.querySelectorAll("button[data-c]").forEach(b => b.onclick = () => { try { sessionStorage.setItem("ts_defi_go", "1"); } catch(e){} location.href = baseUrl() + "?d=" + encodeURIComponent(b.dataset.c); });   /* « Jouer » : la partie démarre directement, sans la page « Commencer » (15/12, demande de Maxime) */
   box.querySelectorAll("button[data-r]").forEach(b => b.onclick = () => {
     const i = +b.dataset.r, r = $("odR" + i), open = r.classList.contains("hide");
     box.querySelectorAll(".odBlk .mdRank").forEach(x => x.classList.add("hide"));
@@ -3060,6 +3062,8 @@ function openDefi(d){
   show("intro");
   $("introRank").classList.add("hide");
   showDefiRank($("introRank"), d, null);
+  let go = false; try { go = !!sessionStorage.getItem("ts_defi_go"); sessionStorage.removeItem("ts_defi_go"); } catch(e){}
+  if (go && !createurDefi && !$("startDefi").classList.contains("hide")) $("startDefi").onclick();   /* lien de défi ou bouton « Jouer » : départ immédiat, sauf pour le créateur (15/12, demande de Maxime) */
 }
 $("pseudoChange").onclick = () => askId(ps => { $("pseudoName").textContent = ps; $("pseudoKnown").classList.remove("hide"); }, { change: true });
 /* délai écoulé pendant la partie : elle s'arrête, comptée non trouvée (07/12, demande de Maxime) */
@@ -3473,7 +3477,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-15q";
+const BUILD = "2026-12-15t";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -5049,6 +5053,7 @@ setTimeout(news1000, 600);
 (function(){
   const s = location.search + location.hash;
   if (!/[?&#]d=/.test(s)) return;
+  try { sessionStorage.setItem("ts_defi_go", "1"); } catch(e){}   /* lien de défi : la partie démarre directement (15/12, demande de Maxime) */
   const code = extractToken(s);
   if (SHORT_RE.test(code)) { resolveShort(code).then(tok => openDefi(readDefi(tok))).catch(() => {}); return; }
   try { openDefi(readDefi(s)); } catch(e){}
