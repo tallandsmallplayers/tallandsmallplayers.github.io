@@ -516,6 +516,14 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
   /* moins d'espace au-dessus de « Saison Club Matchs Buts » (15/12, demande de Maxime) */
   #game #careerCard#careerCard{padding-top:2px!important}
   #careerCard#careerCard th{padding-top:1px}
+  /* règles sur une seule page d'iPhone, sans bouton « Retour au jeu » en bas (15/12, demande de Maxime) */
+  #rulesView .rulespage{padding:8px 12px;margin-top:0}
+  #rulesView .rulespage h3{font-size:15.5px;margin:5px 0 1px}
+  #rulesView .rulespage p{font-size:12.5px;line-height:1.28;margin:0 0 2px}
+  #rulesView .rulespage ul{font-size:12.5px;line-height:1.28;padding-left:15px}
+  #rulesView .rulespage li{margin:1px 0}
+  #rulesView>.back{margin-bottom:4px}
+  #rulesView #rvBack2{display:none}
 </style>
 </head>
 <body class="home-bg">
@@ -744,7 +752,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       </ul>
       <p class="small muted" style="margin:14px 0 0">Sources des statistiques : Wikipédia et sites spécialisés.</p>
     </div>
-    <div class="row" style="margin-top:12px"><button id="rvBack2" style="flex:0 0 auto">Retour à l'accueil</button></div>
+    <div class="row hide" style="margin-top:12px"><button id="rvBack2" style="flex:0 0 auto">Retour à l'accueil</button></div>
   </section>
 
   <!-- CLASSEMENT DES 5 FICHES DU JOUR -->
@@ -3485,7 +3493,7 @@ const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jou
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-15zb";
+const BUILD = "2026-12-15zc";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
