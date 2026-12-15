@@ -709,7 +709,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <li>Envie de te mesurer à tes amis&nbsp;? Crée un groupe depuis un classement et envoie-leur le lien.</li>
       </ul></div>
       <div class="rsec" data-g="daily"><h3>Les 5 fiches du jour</h3>
-      <p>Chaque jour, 5 joueurs tirés dans les années de ton choix&nbsp;: 2 faciles, 2 moyens, 1 difficile. Un seul classement pour tous.</p>
+      <p>Chaque jour, 5 joueurs tirés dans les années de ton choix. Un jour sur deux&nbsp;: 1 facile, 2 moyens, 2 difficiles, puis 2 faciles, 2 moyens, 1 difficile. Un seul classement pour tous.</p>
       <ul>
         <li>Une seule réponse par fiche&nbsp;: 100 points si c'est juste.</li>
         <li>Un coup de pouce&nbsp;? Le poste coûte 25 points, la nationalité 40.</li>
@@ -3503,11 +3503,12 @@ const DEC_LBL = { A: "De 1990 à aujourd'hui", B: "1990 · 2000 · 2010", C: "De
 /* Depuis le 01/12/2026 (demande de Maxime) : 2 choix seulement (A, C). Un tirage commun (A) ; pour C, chaque joueur des années 1990
    est remplacé, à la même place, par un joueur de 2000 ou plus du même niveau. L'ancien choix B bascule sur A. */
 const DEC2_START = "2026-12-01", DEC_CHOICES = ["A", "C"];
-const DEC3_START = "2026-12-02";   // au plus un joueur des années 1990 par jour dans le tirage commun
+const DEC3_START = "2026-12-02";
+const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12, demande de Maxime)   // au plus un joueur des années 1990 par jour dans le tirage commun
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-15zg";
+const BUILD = "2026-12-15zi";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3532,8 +3533,18 @@ function dailyPickDec(key, excl, dec){
   const rnd = seededRand("TALLsmall-" + key + "-" + dec), eras = DEC_SETS[dec];
   const byName = PLAYERS.map((p,i)=>i).filter(i => !PLAYERS[i].h && (!PLAYERS[i].x || PLAYERS[i].x <= key) && eras.includes(PLAYERS[i].e)).sort((a,b) => PLAYERS[a].n.localeCompare(PLAYERS[b].n));
   const pick = (lvl, n) => { let c = byName.filter(i => PLAYERS[i].d === lvl); const f = c.filter(i => !excl.has(PLAYERS[i].n)); if (f.length >= n) c = f; const out = []; while (out.length < n && c.length) out.push(c.splice(Math.floor(rnd()*c.length),1)[0]); return out; };
-  const f = pick("facile",2), m = pick("moyen",2), d = pick("difficile",1);
-  const out = [f[0], m[0], f[1], d[0], m[1]].filter(i => i !== undefined);
+  /* Depuis le 16/12/2026 (demande de Maxime) : un jour sur deux, moyen, difficile, facile, difficile, moyen (1 facile, 2 moyens, 2 difficiles ; 16/12, 18/12…),
+     puis facile, moyen, difficile, moyen, facile (17/12, 19/12…) ; avant : facile, moyen, facile, difficile, moyen */
+  let out;
+  if (key >= DP_ALT_START) {
+    const dur = Math.round((dpTime(key) - dpTime(DP_ALT_START)) / 864e5) % 2 === 0;   // 16/12, 18/12… : 2 difficiles ; 17/12, 19/12… : 1 difficile (choix de Maxime, 15/12 16 h 56)
+    if (dur) { const f = pick("facile",1), m = pick("moyen",2), d = pick("difficile",2); out = [m[0], d[0], f[0], d[1], m[1]]; }
+    else { const f = pick("facile",2), m = pick("moyen",2), d = pick("difficile",1); out = [f[0], m[0], d[0], m[1], f[1]]; }
+    out = out.filter(i => i !== undefined);
+  } else {
+    const f = pick("facile",2), m = pick("moyen",2), d = pick("difficile",1);
+    out = [f[0], m[0], f[1], d[0], m[1]].filter(i => i !== undefined);
+  }
   /* Depuis le 02/12/2026 (choix de Maxime) : au plus un joueur des années 1990 par jour dans le tirage commun,
      pour que les deux choix d'années aient au moins 4 joueurs communs sur 5 (sans indiquer qu'il y en a toujours un). */
   if (key >= DEC3_START) {
