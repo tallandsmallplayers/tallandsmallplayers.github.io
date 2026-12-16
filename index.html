@@ -529,6 +529,13 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
   #rulesView .rulespage li{margin:1px 0}
   #rulesView>.back{margin-bottom:4px}
   #rulesView #rvBack2{display:none}
+
+/* classement du défi : réponses barrées et coche dans des colonnes alignées à droite, « pas trouvé » à la largeur d'un temps (16/12, demande de Maxime) */
+.rank td.x{text-align:left;white-space:nowrap;padding-left:14px;padding-right:30px;line-height:1.2}
+.rank td.ck{width:22px;padding-left:0;padding-right:4px;text-align:center}
+.rank td.x .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}
+.rank td.ck .okChk{width:20px;height:13px;vertical-align:-1px;margin-left:0}
+.rank td.n .st{font-size:.82em}
 </style>
 </head>
 <body class="home-bg">
@@ -2971,14 +2978,15 @@ async function showDefiRank(el, d, mine){
   const moi = (myPseudo() || "").trim().toLowerCase();
   const voitRates = createurV || lsGet("ts_defi_joues", []).includes(d.tok) || !!(mine && mine.ms !== undefined) || (!!moi && rows.some(r => !r.createur && (r.pseudo || "").trim().toLowerCase() === moi));
   const voit = r => !!r.rates && (voitRates || (moi && (r.pseudo || "").trim().toLowerCase() === moi));
-  const OKCHK = ` <svg class="okChk" viewBox="0 0 24 16" aria-label="trouvé"><path d="M2 9 L8.5 14 L22 2" fill="none" stroke="#7bd88f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const etatH = r => r.won || r.createur ? etat(r) : `<span class="st">${etat(r)}</span>`;   /* « pas trouvé » réduit à la largeur d'un temps (16/12, demande de Maxime) */
+  const OKCHK = `<svg class="okChk" viewBox="0 0 24 16" aria-label="trouvé"><path d="M2 9 L8.5 14 L22 2" fill="none" stroke="#7bd88f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const strk = a => a.map(t => `<s>${esc(t)}</s>`).join(", ");   /* réponses ratées barrées, sans « Raté : » (11/12, demande de Maxime) */
   const rate = r => voit(r) ? ` <span class="rates">${strk(ratesList(r.rates))}</span>` : "";   /* sur la même ligne que le pseudo (26/11) */
   /* présentation alignée sur l'image « Partager le résultat » (04/12, choix B de Maxime) : tableau des joueurs qui ont trouvé, puis bloc « Pas trouvé » */
   let n = 0;
   const body = rows.map((r,i) => [r,i]).filter(([r]) => r.won || r.createur).map(([r,i]) => {
     const rang = cls(r) === 0 ? rangTxt(++n) : "–";
-    return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p" style="white-space:normal">${esc(r.pseudo)}${rate(r)}${r.won ? OKCHK : ""}</td><td class="n">${etat(r)}</td></tr>`;   /* coche verte pour ceux qui ont trouvé, au 1er ou au 2e essai (15/12, demande de Maxime) */   /* colonne « 1er / 2e essai » retirée : le « Raté : … » suffit (10/12, demande de Maxime) */
+    return `<tr class="${i === mi ? "me" : ""}"><td>${rang}</td><td class="p" style="white-space:normal">${esc(r.pseudo)}</td><td class="x">${rate(r)}</td><td class="ck">${r.won ? OKCHK : ""}</td><td class="n">${etatH(r)}</td></tr>`;   /* coche et réponses barrées alignées à droite, près du temps (16/12, demande de Maxime) */   /* coche verte pour ceux qui ont trouvé, au 1er ou au 2e essai (15/12, demande de Maxime) */   /* colonne « 1er / 2e essai » retirée : le « Raté : … » suffit (10/12, demande de Maxime) */
   }).join("");
   const koTxt = r => { const a = voit(r) ? ratesList(r.rates) : [], ab = ratesList(r.rates).length < 2;
     return a.length ? a.slice(0, 2).join(", ") + (ab ? ", abandon" : "") : ab ? "abandon" : "deux essais ratés"; };
@@ -2986,7 +2994,7 @@ async function showDefiRank(el, d, mine){
   const abd = r => 2 - Math.min(2, ratesList(r.rates).length);   /* pas trouvé, puis abandon après un raté, puis abandon sans réponse (10/12, demande de Maxime) */   /* abandons après les 2 essais ratés (10/12, demande de Maxime) */
   const ko = rows.map((r,i) => [r,i]).filter(([r]) => !r.won && !r.createur).sort((a,b) => abd(a[0]) - abd(b[0])).map(([r,i]) => {
     const a = voit(r) ? ratesList(r.rates).slice(0, 2) : [], ab = ratesList(r.rates).length < 2;
-    return `<tr class="ko${i === mi ? " me" : ""}"><td>–</td><td class="p" style="white-space:normal">${esc(r.pseudo)}${a.length ? ` <span class="rates">${strk(a)}</span>` : ""}</td><td class="n">${ab ? "abandon" : "pas trouvé"}</td></tr>`;
+    return `<tr class="ko${i === mi ? " me" : ""}"><td>–</td><td class="p" style="white-space:normal">${esc(r.pseudo)}</td><td class="x">${a.length ? `<span class="rates">${strk(a)}</span>` : ""}</td><td class="ck"></td><td class="n"><span class="st">${ab ? "abandon" : "pas trouvé"}</span></td></tr>`;
   }).join("");
   const live = fin ? Date.now() < fin + 60000 : true;
   const note = !fin ? "Classement : 1er essai devant 2e essai, puis du plus rapide au plus lent (de « Commencer » à la bonne réponse). Il se met à jour automatiquement." : Date.now() < fin
@@ -3521,7 +3529,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-16e";
+const BUILD = "2026-12-16i";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
