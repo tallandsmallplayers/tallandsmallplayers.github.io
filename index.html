@@ -535,7 +535,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
 .rank td.ck{width:22px;padding-left:0;padding-right:4px;text-align:center}
 .rank td.x .rates.rW{display:inline-block;max-width:120px;white-space:normal;line-height:1.25}
 .rank td.x .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}
-.rank td.x .rates s{white-space:nowrap}   /* deux réponses longues : une par ligne, sans couper les pseudos (16/12, demande de Maxime) */
+.rank td.x .rates s{white-space:nowrap;text-decoration:line-through;text-decoration-thickness:.5px;text-decoration-color:rgba(255,138,138,.55)}   /* trait plus fin (16/12, demande de Maxime) : épaisseur minimale + trait plus clair */   /* deux réponses longues : une par ligne, sans couper les pseudos (16/12, demande de Maxime) */
 .rank td.ck .okChk{width:20px;height:13px;vertical-align:-1px;margin-left:0}
 .rank td.n .st{font-size:.82em}
 </style>
@@ -3542,7 +3542,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-16k";
+const BUILD = "2026-12-16l";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
