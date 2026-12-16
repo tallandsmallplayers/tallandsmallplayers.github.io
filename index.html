@@ -533,7 +533,8 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
 /* classement du défi : réponses barrées et coche dans des colonnes alignées à droite, « pas trouvé » à la largeur d'un temps (16/12, demande de Maxime) */
 .rank td.x{text-align:left;white-space:nowrap;padding-left:14px;padding-right:30px;line-height:1.2}
 .rank td.ck{width:22px;padding-left:0;padding-right:4px;text-align:center}
-.rank td.x .rates{display:inline-block;max-width:120px;white-space:normal;line-height:1.25;font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}
+.rank td.x .rates.rW{display:inline-block;max-width:120px;white-space:normal;line-height:1.25}
+.rank td.x .rates{font-size:12px;color:#ff8a8a;font-style:italic;font-weight:400}
 .rank td.x .rates s{white-space:nowrap}   /* deux réponses longues : une par ligne, sans couper les pseudos (16/12, demande de Maxime) */
 .rank td.ck .okChk{width:20px;height:13px;vertical-align:-1px;margin-left:0}
 .rank td.n .st{font-size:.82em}
@@ -2949,6 +2950,16 @@ async function sbDefiRows(tok){
   try { await fetchClosed([tok]); } catch(e){}
   return r.json();
 }
+/* Réponses barrées sur une ligne ; passage à la ligne seulement si un pseudo serait coupé, en commençant par la ligne la plus large (16/12, demande de Maxime) */
+function ratesFit(el){
+  const t = el.querySelector("table"); if (!t || !t.offsetWidth) return;
+  const cut = () => [...t.querySelectorAll("td.p")].some(c => c.scrollWidth > c.clientWidth + 1);
+  let guard = 0;
+  while (cut() && guard++ < 50) {
+    const r = [...t.querySelectorAll("td.x .rates:not(.rW)")].filter(x => x.querySelectorAll("s").length > 1).sort((a, b) => b.offsetWidth - a.offsetWidth)[0];
+    if (!r) break; r.classList.add("rW");
+  }
+}
 async function showDefiRank(el, d, mine){
   if (DEFI_TIMER) { clearTimeout(DEFI_TIMER); DEFI_TIMER = null; }
   let rows;
@@ -3021,6 +3032,7 @@ async function showDefiRank(el, d, mine){
     el.querySelector("h3").insertAdjacentHTML("afterend", `<div class="msg bad small" style="margin:4px 0 8px">Ton résultat n'a pas été enregistré.</div><div class="row" style="margin:0 0 8px"><button class="primary btnFin pendBtn" type="button">Renvoyer mon résultat</button></div>`);
     el.querySelector(".pendBtn").onclick = () => defiResend(el, d);
   }
+  ratesFit(el);
   if ($(el.id + "Refresh")) $(el.id + "Refresh").onclick = () => showDefiRank(el, d, mine);
   if ($(el.id + "Give")) $(el.id + "Give").onclick = () => defiGive(d);
   if ($(el.id + "Invite")) $(el.id + "Invite").onclick = () => { const h = finTxt(fin/1000).replace(/(\d{1,2}):(\d{2})/, "$1 h $2");
@@ -3530,7 +3542,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-16j";
+const BUILD = "2026-12-16k";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
