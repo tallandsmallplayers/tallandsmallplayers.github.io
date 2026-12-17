@@ -47,6 +47,7 @@
   .big{width:100%;text-align:left;padding:16px}
   .big strong{display:block;font-size:18px;margin-bottom:2px}
   .big small{color:var(--muted)}
+/* croix d'effacement du champ « Défi entre amis » (17/12, demande de Maxime) */.clrWrap{position:relative;display:block}#create #presetSearch{padding-right:38px}.clrBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;min-width:0;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.28);color:#0d1a10;font-size:19px;line-height:24px;text-align:center;cursor:pointer}.clrBtn[hidden]{display:none}
   input[type=search]{-webkit-appearance:none;appearance:none}   /* champs de réponse : type « search » pour éviter « Préremplir le contact » sur iPhone (02/12) */
   input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
   input,textarea,select{font:inherit;color:var(--text);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
@@ -146,9 +147,9 @@
   .trioClubs div{border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center;font-weight:700;font-size:17px;line-height:1.2;background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:70px}
   .trioClubs .flag{font-size:20px}
   .trioClubs div{box-sizing:border-box;min-height:95px}   /* hauteur fixe (2 lignes de nom) : l'écran ne bouge plus selon la longueur du club (13/12, demande de Maxime) */
-  #clmLv,#clmEra,#trioLv,#trioEra,#dtLv,#dtEra,#soloPick #levels,#soloPick #eras{display:grid;gap:6px}
-  #clmLv,#trioLv,#dtLv,#soloPick #levels{grid-template-columns:repeat(4,1fr)} #clmEra,#trioEra,#dtEra,#soloPick #eras{grid-template-columns:repeat(5,1fr)}
-  #clmLv button,#clmEra button,#trioLv button,#trioEra button,#dtLv button,#dtEra button,#soloPick #levels button,#soloPick #eras button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal}
+  #clmLv,#clmEra,#trioLv,#trioEra,#dtLv,#dtEra{display:grid;gap:6px}
+  #clmLv,#trioLv,#dtLv{grid-template-columns:repeat(4,1fr)} #clmEra,#trioEra,#dtEra{grid-template-columns:repeat(5,1fr)}
+  #clmLv button,#clmEra button,#trioLv button,#trioEra button,#dtLv button,#dtEra button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal}
   .clmSel{display:flex;gap:6px;margin:4px 0 8px}
   .clmSel select{flex:1;min-width:0;padding:5px 6px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line);font:inherit;font-size:13px}
   .trioCount{text-align:center;color:var(--accent);font-weight:600;font-size:14px;margin-bottom:10px}
@@ -328,7 +329,6 @@ body.typing .trioCount{margin-bottom:6px}
 #presetHits{margin-top:6px;font-size:14px;color:#7bd88f;min-height:0}
 #presetHits:empty{display:none}
 .soloBlock{margin-top:8px;display:flex;flex-direction:column;gap:8px}
-.soloBlock #btnSolo{width:100%;margin:0}
 .dpRanks{display:flex;gap:8px;margin-top:8px}
 .finRes{display:block;text-align:center;line-height:1.5}
 #resultText:not(:empty) .finRes:not(:first-child){margin-top:10px}
@@ -337,8 +337,6 @@ body.typing .trioCount{margin-bottom:6px}
 .finRes .sq{letter-spacing:2px}
 .endRanks{margin-top:12px}
 .dpRanks button{flex:1 1 0;font-size:min(12px,2.95vw);padding:6px 3px;line-height:1.2;white-space:nowrap}
-/* Jeu libre retiré de l'accueil et des règles le 24/11/2026 (code conservé) : supprimer la ligne suivante pour le remettre */
-.jeuLibre{display:none !important}
 /* Bouton « Règles du jeu » de l'accueil masqué le 24/11/2026 (code et page des règles conservés) : supprimer la ligne suivante pour le remettre */
 #rulesBtn{display:none !important}
 /* Bloc « Consulter une des N fiches » de l'accueil masqué le 25/11/2026 (code conservé) : supprimer la ligne suivante pour le remettre */
@@ -373,7 +371,6 @@ body #home .grid{grid-template-columns:1fr 1fr}
 h1.brand{position:relative}.clmPickCard,#trioPick{position:relative}.cardShare{position:absolute;top:4px;right:4px;width:36px;height:36px;padding:0 !important;min-height:0 !important;border:none !important;background:none !important;color:var(--accent);display:flex;align-items:center;justify-content:center;z-index:2}.cardShare svg{width:21px;height:21px}.cardShare ~ .pickTitle,.cardShare + * .pickTitle{margin-top:18px !important}
 #shareGame{display:none;position:absolute;top:-17px;right:-6px;width:40px;height:40px;padding:0;border:none;background:none;align-items:center;justify-content:center;color:var(--accent)}body.home-bg:not(.typing) #shareGame{display:flex}
 .friendSearch{margin-top:8px}.rank .rkRow>button:only-child{flex:1 1 auto;width:100%}.friendSearch .fsInput{width:100%;box-sizing:border-box;margin:0;padding:6px 10px;font-size:16px;text-align:left}.fsRes{margin-top:4px}
-.soloBlock .soloSettings{margin:0 !important;border-top-left-radius:0;border-top-right-radius:0;border-top:none}
 .playcount{text-align:center;font-size:10.5px;line-height:1.45;color:#fff;margin:12px 0 0;font-weight:500}.playcount span{white-space:nowrap}.playcount .sep{margin:0 10px}
 body:not(.home-bg) .playcount{display:none}
 /* Accueil compact */
@@ -439,8 +436,6 @@ body:not(.home-bg) .playcount{display:none}
   #home .card.compact .levels{gap:5px;flex-wrap:nowrap}
   #home .card.compact .levels button{flex:1 1 0;padding:3px 2px;font-size:12px;line-height:1.1;min-width:0;border-radius:8px}
   #home .card.compact .levels button small{display:none}
-  #home .soloSettings .lbl{font-size:12px;margin-bottom:3px}
-  #home .soloSettings{padding-top:8px;padding-bottom:8px}
   #home .card.compact h2{font-size:15px;margin:0 0 6px}
   #home .card.compact input{padding:7px 10px;font-size:15px}
   #home .card.compact button.primary{padding:7px 12px;font-size:14px}
@@ -554,7 +549,6 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <div class="dailyWrap"><button class="big" id="btnTrio"><strong><svg class="ico ico3" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 4.5 L8 2.5 L14 4.5 V11 C14 15.5 11.3 18.6 8 20.5 C4.7 18.6 2 15.5 2 11 Z"/><path d="M16 4.5 L22 2.5 L28 4.5 V11 C28 15.5 25.3 18.6 22 20.5 C18.7 18.6 16 15.5 16 11 Z"/><path d="M5 8.5 H11 M19 8.5 H25" stroke-linecap="round"/></svg>Qui a joué dans ces 2 clubs ?</strong><small id="trioSub">2 min pour trouver le maximum de joueurs</small></button><button class="rankBtn hide" id="trioRankBtn">Classement</button></div>
     </div>
     <div class="soloBlock">
-      <div class="dailyWrap jeuLibre"><button class="big" id="btnSolo"><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 7.6V3.2M15.3 10l4.2-1.4M14 13.9l2.6 3.6M10 13.9l-2.6 3.6M8.7 10 4.5 8.6"/></svg>Jeu libre</strong><small id="soloSub">4 min pour marquer le plus de points</small></button><button class="rankBtn hide" id="soloRankBtn">Classement</button></div>
       <button class="big" id="btnCreate"><strong><svg class="ico ico4" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="8.5" r="2.4"/><path d="M1.2 18.5c0-2.5 1.7-4.5 3.8-4.5.9 0 1.7.3 2.4.8"/><circle cx="29" cy="8.5" r="2.4"/><path d="M32.8 18.5c0-2.5-1.7-4.5-3.8-4.5-.9 0-1.7.3-2.4.8"/><circle cx="12.6" cy="7.6" r="2.9"/><path d="M7.6 20.5c0-3.1 2.2-5.6 5-5.6 1.3 0 2.5.5 3.4 1.4"/><circle cx="21.4" cy="7.6" r="2.9"/><path d="M26.4 20.5c0-3.1-2.2-5.6-5-5.6-1.3 0-2.5.5-3.4 1.4"/></svg>Défi entre amis</strong><small>Choisis un joueur et fais-le deviner</small><small class="odBadge hide" id="odBadge"></small><span id="defiAlert" class="hide"><span class="daT" id="defiAlertT"></span><span class="daX" id="defiAlertX" role="button" aria-label="Fermer">×</span></span></button>   <!-- alerte « X a trouvé ton défi » dans le bloc (15/12, demande de Maxime) -->
     </div>
     <p class="playcount hide" id="playCount" style="margin-top:113px"></p>   <!-- remonté de 30 px ≈ 5 mm (10/12, demande de Maxime) -->
@@ -655,14 +649,14 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <div class="levels" id="clmEra">
         <button data-v="toutes">Toutes</button><button data-v="90">1990</button><button data-v="00">2000</button><button data-v="10">2010</button><button data-v="20">2020</button>
       </div>
-      <div class="small muted" id="clmPickInfo" style="margin:10px 0 0"></div>
-      <div class="small muted" style="margin:2px 0 10px">Seul le niveau «&nbsp;Tous&nbsp;» est classé.</div>
+      <div class="small muted" id="clmPickInfo" style="display:none"></div>   <!-- nombre de joueurs possibles masqué au contre-la-montre (17/12, demande de Maxime) -->
+      <div class="small muted" style="margin:10px 0 10px">Seul le niveau «&nbsp;Tous&nbsp;» est classé.</div>
       <button class="primary" id="clmGo" style="width:100%">Commencer</button>
       <button id="clmPickRank" style="width:100%;margin-top:10px;padding:6px 12px !important;min-height:0 !important;font-size:.85rem !important">Voir le classement</button>
     </div>
   </section>
 
-  <!-- JEU LIBRE : choix -->
+  <!-- LES 5 FICHES DU JOUR : page -->
   <section id="dailyPage" class="hide">
     <button class="rulesLink" type="button" data-rules="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M12 10.5v6" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.1" fill="currentColor" stroke="none"/></svg>Règles</button>
     <button class="back" data-home>← Accueil</button>
@@ -689,24 +683,6 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       </div>
       <div class="small muted" id="dtLock" style="text-align:center">Disponible après la partie du jour.</div>
       <button class="primary hide" id="dtOpen" type="button" style="width:100%">S'entraîner</button>   <!-- bloc fermé après la partie du jour, ouvert au clic (11/12, choix B de Maxime) -->
-    </div>
-  </section>
-  <section id="soloPick" class="hide">
-    <button class="back" data-home>← Accueil</button>
-    <div class="card clmPickCard">
-      <h2 class="pickTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 7.6V3.2M15.3 10l4.2-1.4M14 13.9l2.6 3.6M10 13.9l-2.6 3.6M8.7 10 4.5 8.6"/></svg>Jeu libre</h2>
-      <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">4 min pour marquer le plus de points.</p>
-      <div class="lbl">Niveau</div>
-      <div class="levels" id="levels">
-        <button data-level="tous">Tous</button><button data-level="facile">Facile</button><button data-level="moyen">Moyen</button><button data-level="difficile">Difficile</button>
-      </div>
-      <div class="lbl" style="margin-top:8px">Années</div>
-      <div class="levels" id="eras">
-        <button data-era="toutes">Toutes</button><button data-era="90">1990</button><button data-era="00">2000</button><button data-era="10">2010</button><button data-era="20">2020</button>
-      </div>
-      <div class="small muted" id="levelCount" style="margin:10px 0"></div>
-      <button class="primary" id="soloGo" style="width:100%">Commencer</button>
-      <button id="soloPickRank" style="width:100%;margin-top:10px">Voir le classement</button>
     </div>
   </section>
 
@@ -759,12 +735,6 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <li>Coche «&nbsp;Même tirage pour mes amis&nbsp;» pour leur envoyer un lien&nbsp;: pendant 15&nbsp;min, tout le monde joue les mêmes paires. À la fin, le classement de la partie s'affiche&nbsp;; elle compte aussi pour le classement de la semaine.</li>
         <li>Les médailles 1, 2 et 3 marquent les 3&nbsp;meilleurs scores de tous les temps&nbsp;; la coupe, ton propre record.</li>
       </ul></div>
-      <h3 class="jeuLibre">Jeu libre</h3>
-      <ul class="jeuLibre">
-        <li>Une partie dure 4 min. Les joueurs sont tirés au hasard selon le niveau et l'époque choisis ; on peut cocher plusieurs niveaux et plusieurs époques (ex. : facile et moyen, années 2000, 2010 et 2020). Le téléphone retient le dernier choix.</li>
-        <li>Trois propositions par joueur (100, 60 ou 30 points), indices et « Passer », mais les points d'un joueur moyen sont multipliés par 1,5 et ceux d'un difficile par 2, indices et fautes compris : un difficile trouvé du premier coup rapporte 200 points.</li>
-        <li>Seules les parties « Tous » niveaux sont classées, quelles que soient les époques cochées. Le classement général retient le meilleur score de chaque joueur ; il n'est pas remis à zéro chaque jour. On peut rejouer autant qu'on veut. Une partie quittée avant la fin n'est pas classée.</li>
-      </ul>
       <p class="small muted" style="margin:14px 0 0">Sources des statistiques : Wikipédia et sites spécialisés.</p>
     </div>
     <div class="row hide" style="margin-top:12px"><button id="rvBack2" style="flex:0 0 auto">Retour à l'accueil</button></div>
@@ -837,7 +807,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <p class="small muted pickDesc" style="margin:0 0 10px;text-align:center">Choisis un joueur et fais-le deviner à tes amis.</p>
       <label for="presetSearch" id="presetLabel" class="lbl" style="display:none">Choisir un joueur de la base</label>
       <div style="display:flex;gap:8px;align-items:stretch">   <!-- « Envoyer le défi » à côté du champ (03/12, demande de Maxime) -->
-        <input id="presetSearch" placeholder="Ex. : Zidane" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="flex:1 1 auto;min-width:0">
+        <span class="clrWrap" style="flex:1 1 auto;min-width:0"><input id="presetSearch" placeholder="Ex. : Zidane" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" id="presetClear" class="clrBtn" aria-label="Effacer le nom" hidden>&times;</button></span>   <!-- croix pour effacer le nom (17/12, demande de Maxime) -->
         <button class="primary" id="genCode" style="flex:0 0 auto;white-space:nowrap;margin:0">Envoyer le défi</button>
       </div>
       <div id="presetHits"></div>
@@ -2013,7 +1983,7 @@ const PLAYERS = [
 const $ = id => document.getElementById(id);
 const norm = s => (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/ı/g,"i").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/œ/g,"oe").replace(/ł/g,"l").replace(/ß/g,"ss").replace(/đ/g,"d").replace(/[’'`\-\.]/g," ").replace(/\s+/g," ").trim();
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-function show(id){ if (id === "home") window._dtOpen = false; if (window._rankLive) { clearInterval(window._rankLive); window._rankLive = null; } ["home","intro","game","create","rankView","rulesView","trio","clmPick","soloPick","dailyPage"].forEach(s => $(s).classList.toggle("hide", s!==id)); document.body.classList.toggle("home-bg", id==="home"); document.body.classList.toggle("rank-bg", id==="rankView"); { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = "#0f2213"; } window.scrollTo(0,0); if (id === "home") { loadPlayCount(); if (typeof rankBtns === "function") { rankBtns(); clmSub(); } } }
+function show(id){ if (id === "home") window._dtOpen = false; if (window._rankLive) { clearInterval(window._rankLive); window._rankLive = null; } ["home","intro","game","create","rankView","rulesView","trio","clmPick","dailyPage"].forEach(s => $(s).classList.toggle("hide", s!==id)); document.body.classList.toggle("home-bg", id==="home"); document.body.classList.toggle("rank-bg", id==="rankView"); { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = "#0f2213"; } window.scrollTo(0,0); if (id === "home") { loadPlayCount(); if (typeof rankBtns === "function") { rankBtns(); clmSub(); } } }
 document.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { if (dailyQuitGuard()) return; if (b.dataset.ret === "defi" && b.closest("#game")) { $("btnCreate").onclick(); return; } show("home"); });   /* défi entre amis : « ← Retour » vers la page du défi (15/12, demande de Maxime) */
 /* 5 fiches du jour (partie classée) : revenir à l'accueil arrête la partie définitivement, après confirmation */
 function dailyInProgress(){
@@ -2189,7 +2159,6 @@ function clubFlag(club, div){
 
 /* ---------- partie ---------- */
 let G = null;
-let order = [], orderIdx = 0;
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
 /* Barème : 100 points de base ; 100 % au 1er essai, 60 % au 2e, 30 % au 3e ; chaque indice retire 25 points */
@@ -2198,13 +2167,12 @@ const BASE = 100, TRY_FACTOR = [1, 0.6, 0.3], HINT_COST = { p: 10, c: 25, e: 15 
 const DAILY_HINT_COST = { p: 25, c: 40 };   /* nationalité 40 (choix de Maxime, 02/12) */
 const TRIO_HINT_COST = { p: 10, c: 30, e: 20 };   /* trio : barème arrondi (choix de Maxime, 24/11) ; ×1,5 moyen, ×2 difficile */
 const hintCost = k => (G && G.mode === "daily" && DAILY_HINT_COST[k] != null) ? DAILY_HINT_COST[k] : HINT_COST[k];
-const LEVEL_COEF = { facile: 1, moyen: 1.5, difficile: 2 };   // pondération du jeu libre
-const coefOf = () => (G && G.mode === "solo") ? (LEVEL_COEF[G.p.d] || 1) : 1;
+const LEVEL_COEF = { facile: 1, moyen: 1.5, difficile: 2 };   // pondération des points de « Qui a joué dans ces 2 clubs ? »
 function computeScore(){
   const f = TRY_FACTOR[G.tries.length] ?? 0;
   const hints = Object.keys(G.hintsUsed).reduce((s,k) => s + (hintCost(k) || 0), 0);
   const raw = Math.max(MIN_FOUND, Math.round(BASE * f) - hints - (G.presque ? PRESQUE_COST : G.approx ? TYPO_COST : 0));   // minimum garanti si le joueur est trouvé
-  return Math.round(raw * coefOf());
+  return raw;
 }
 const GT_ICO = { daily: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><text x="12" y="18.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="Inter,Arial">5</text></svg>', clm: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5"/></svg>' };
 function setGameTitle(kind, badge){   /* titre centré de l'écran de jeu (24/11) */
@@ -2226,13 +2194,12 @@ function startGame(player, mode){
   $("score").style.visibility = ""; $("score").style.display = ""; $("gameLabel").style.display = "";
   setGameTitle(mode === "daily" ? "daily" : mode === "chrono" || mode === "defi" ? "defi" : "", mode === "daily" && DAILY.train ? `<span class="badge trainB">Entraînement</span>` : mode === "daily" && DAILY.late ? `<span class="badge trainB">Rattrapage ${lateShort(DAILY.key)}</span>` : "");
   $("game").classList.toggle("dly", mode === "daily"); $("game").classList.toggle("dfi", mode === "chrono"); $("game").classList.toggle("cm", mode === "clm"); $("dlyInfo").classList.toggle("hide", mode !== "daily");
-  $("gameLabel").innerHTML = mode === "solo" ? `Joueur ${orderIdx} sur ${order.length}` + badge
-    : mode === "daily" ? ""   /* 5 fiches du jour : « Joueur N sur 5 » (et « Entraînement ») dans la ligne #dlyInfo (09/12) */
+  $("gameLabel").innerHTML = mode === "daily" ? ""   /* 5 fiches du jour : « Joueur N sur 5 » (et « Entraînement ») dans la ligne #dlyInfo (09/12) */
     : "";   /* « Défi entre amis » dans le titre (10/12) ; « 2 essais » retiré (11/12, demande de Maxime) */
   if (!$("gameLabel").innerHTML) $("gameLabel").style.display = "none";
   $("guessInput").value = ""; $("msg").textContent = ""; $("msg").className = "msg";
   $("guessCard").classList.remove("hide"); $("resultCard").classList.add("hide");
-  $("nextBtn").textContent = mode === "solo" ? "Joueur suivant" : mode === "daily" ? (DAILY.idx + 1 < DAILY.list.length ? "Joueur suivant" : DAILY.train ? "Rejouer l'entraînement" : "Retour à l'accueil") : "Retour à l'accueil";
+  $("nextBtn").textContent = mode === "daily" ? (DAILY.idx + 1 < DAILY.list.length ? "Joueur suivant" : DAILY.train ? "Rejouer l'entraînement" : "Retour à l'accueil") : "Retour à l'accueil";
   $("resHome").classList.add("hide");   // « ← Accueil » en haut suffit
   $("nextBtn").classList.toggle("hide", $("nextBtn").textContent === "Retour à l'accueil");
   $("shareRow").classList.add("hide"); $("shareMsg").textContent = "";
@@ -2283,7 +2250,7 @@ function renderHints(){
     if (G.hintsUsed[k] || G.over){
       const s = document.createElement("span"); s.className = "hint-val"; s.textContent = G.p[k]; s.title = label; box.appendChild(s);   /* valeur seule, sans « Poste : » (14/12, choix de Maxime : la ligne reste sur une seule ligne) */
     } else {
-      const btn = document.createElement("button"); btn.textContent = `${label} (−${Math.round(hintCost(k) * coefOf())} pts)`;
+      const btn = document.createElement("button"); btn.textContent = `${label} (−${hintCost(k)} pts)`;
       btn.onclick = () => { G.hintsUsed[k] = true; G.score = computeScore(); renderHints(); renderScore(); dailySaveCur(); };
       box.appendChild(btn);
     }
@@ -2445,24 +2412,14 @@ function endGame(won){
     : (G.mode === "daily" && G.tries.length ? "Ce n'est pas lui. " : G.tries.length >= 3 ? "Trois propositions manquées. " : "") + "Score : 0 point.";
   if (G.mode === "chrono") endDefi(won);
   if (G.mode === "daily") dailyEnd(won);
-  if (G.mode === "solo") {
-    SESSION.total += G.score; SESSION.played++; if (won) SESSION.found++;
-    SESSION.res.push({ won, tries: G.tries.length }); SESSION.end = Date.now();
-    renderSession();
-    $("resultText").textContent += ` Total de la partie : ${SESSION.total} points (${SESSION.found} joueur${SESSION.found>1?"s":""} trouvé${SESSION.found>1?"s":""} sur ${SESSION.played}).`;
-    try { const best = JSON.parse(localStorage.getItem("carriere_scores")||"[]"); best.push(G.score); localStorage.setItem("carriere_scores", JSON.stringify(best.slice(-200))); } catch(e){}
-  }
 }
 $("nextBtn").onclick = () => {
   if (G.mode === "clm") { clmPick(); return; }
-  if (G.mode === "solo") { if (SESSION.over) $("btnSolo").onclick(); else nextSolo(); }
-  else if (G.mode === "daily" && DAILY.idx + 1 < DAILY.list.length) { DAILY.idx++; dailyStart(); }
+  if (G.mode === "daily" && DAILY.idx + 1 < DAILY.list.length) { DAILY.idx++; dailyStart(); }
   else if (G.mode === "daily" && DAILY.train) dtStart();
   else show("home");
 };
 
-const SOLO_SEL = lsGet("ts_solo_sel", { lv: [], era: [] });
-let levels = new Set(SOLO_SEL.lv || []), eras = new Set(SOLO_SEL.era || []);   // vide = tous / toutes ; dernier choix mémorisé
 /* Décennie principale : celle où le joueur a disputé le plus de matchs (années 80 rattachées aux années 90) */
 function mainEra(p){
   const c = {};
@@ -2470,67 +2427,6 @@ function mainEra(p){
   return Object.entries(c).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]))[0]?.[0] || "90";
 }
 PLAYERS.forEach(p => { if (!p.e) p.e = mainEra(p); });
-const pool = () => PLAYERS.map((p,i)=>[p,i]).filter(([p]) => (!levels.size || levels.has(p.d)) && (!eras.size || eras.has(p.e))).map(([,i])=>i);
-function renderLevelCount(){ const n = pool().length, main = !levels.size; $("levelCount").textContent = `${n} joueur${n>1?"s":""} possible${n>1?"s":""}. ` + (main ? "Partie classée : classement général." : "Entraînement : cette combinaison n'est pas classée."); $("soloGo").disabled = !n; $("soloGo").textContent = !n ? "Aucun joueur pour ce choix" : main ? "Commencer" : "Commencer (entraînement)"; }
-/* Choix multiples : « Tous » / « Toutes » annule la sélection ; tout cocher revient à « Tous » */
-function multiSelect(boxId, attr, allVal, set){
-  const btns = [...document.querySelectorAll(`#${boxId} button`)];
-  const n = btns.length - 1;
-  const paint = () => btns.forEach(x => x.classList.toggle("on", x.dataset[attr] === allVal ? !set.size : set.has(x.dataset[attr])));
-  btns.forEach(b => b.onclick = () => {
-    const v = b.dataset[attr];
-    if (v === allVal) set.clear();
-    else { set.has(v) ? set.delete(v) : set.add(v); if (set.size === n) set.clear(); }
-    paint(); order = []; orderIdx = 0; lsSet("ts_solo_sel", { lv: [...levels], era: [...eras] }); renderLevelCount();
-  });
-  paint();
-}
-multiSelect("levels", "level", "tous", levels);
-multiSelect("eras", "era", "toutes", eras);
-renderLevelCount();
-
-let SESSION = { total: 0, played: 0, found: 0, res: [] };
-const SOLO_TOTAL = 4 * 60 * 1000;   // durée d'une partie de jeu libre
-const fmtClock = ms => { const t = Math.max(0, Math.ceil(ms/1000)); return Math.floor(t/60) + ":" + String(t%60).padStart(2,"0"); };
-function soloLeft(){ return SOLO_TOTAL - (Date.now() - SESSION.start); }
-function soloLive(){
-  if (G.mode !== "solo" || !SESSION.live) return;
-  const left = soloLeft();
-  $("clmLive").classList.remove("hide"); $("clmFlash").textContent = "";
-  $("clmTime").innerHTML = `<span>⏱ ${fmtClock(left)}</span><span>${SESSION.total} pts</span><span>${SESSION.found} trouvé${SESSION.found>1?"s":""}</span>`
-    + `<div class="clmbar"><div style="width:${(Math.max(0,left) / SOLO_TOTAL * 100).toFixed(1)}%"></div></div>`;
-}
-function soloTick(){
-  if (!SESSION.live) { clearInterval(window._soloTick); return; }
-  if ($("game").classList.contains("hide") || !G || G.mode !== "solo") { SESSION.live = false; clearInterval(window._soloTick); return; }   // partie quittée : non classée
-  if (soloLeft() <= 0) { soloEnd(); return; }
-  renderSession(); soloLive();
-}
-function soloEnd(){
-  SESSION.live = false; SESSION.over = true; clearInterval(window._soloTick);
-  SESSION.end = SESSION.start + SOLO_TOTAL;
-  const cur = !G.over ? G.p.n : null;
-  if (!G.over) { G.over = true; renderCareer(); renderHints(); }
-  $("clmLive").classList.add("hide");
-  $("guessCard").classList.add("hide");
-  const rc = $("resultCard"); rc.classList.remove("hide"); rc.classList.remove("lost");
-  $("resultTitle").textContent = "Temps écoulé !";
-  const f = SESSION.found, n = SESSION.played;
-  $("resultText").textContent = `${f} joueur${f>1?"s":""} trouvé${f>1?"s":""} sur ${n}.` + (cur ? ` La dernière fiche était ${cur}.` : "");
-  $("score").innerHTML = `${SESSION.total} <small>points</small>`;
-  renderSession();
-  $("shareImg").classList.remove("hide");
-  $("nextBtn").textContent = "Rejouer"; $("nextBtn").classList.remove("hide");
-  $("resHome").classList.add("hide");   // Jeu libre : « ← Accueil » en haut suffit
-  SESSION.key = todayKey();
-  lsSet("ts_solo_last", { key: SESSION.key, found: f, played: n });
-  if (!SESSION.ranked) { $("resultText").textContent += " Entraînement : partie non classée."; SESSION.sent = true; showSoloRank($("rankBox"), false, true); return; }
-  const db = lsGet("ts_solo_day", null);   /* meilleur score classé du jour, affiché sur l'accueil (01/12) */
-  if (!db || db.key !== SESSION.key || SESSION.total > db.points) lsSet("ts_solo_day", { key: SESSION.key, points: SESSION.total, found: f, played: n });
-  const best = lsGet("ts_solo_best5", null);
-  if (!best || SESSION.total > best.points) lsSet("ts_solo_best5", { key: SESSION.key, points: SESSION.total });
-  showSoloRank($("rankBox"));
-}
 /* Recherche d'un ami dans un classement (24/11) : affichée dès qu'il y a plus de 10 joueurs */
 function friendSearch(el, rows, line){
   /* page des classements : bouton Actualiser supprimé, la mise à jour se fait seule toutes les 30 s (02/12, décision de Maxime) */
@@ -2549,59 +2445,11 @@ function friendSearch(el, rows, line){
   };
   inp.oninput = run; inp.onkeydown = e => { if (e.key === "Enter") inp.blur(); }; run();
 }
-async function showSoloRank(el, quiet, view){
-  const H3 = "<h3>Classement du Jeu libre</h3>";
-  el.classList.remove("hide");
-  let ps = myPseudo();
-  if (!view && !SESSION.sent) {
-    if (!hasId()) { idPrompt(el, H3, "Choisis ton pseudo pour apparaître dans le classement.", () => showSoloRank(el)); return; }
-    el.innerHTML = H3 + `<div class="small muted">Envoi de ton score…</div>`;
-    try {
-      const r = await fetch(SB_URL + "/solo_scores", { method: "POST",
-        headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ day: SESSION.key, device: deviceId(), pseudo: ps, points: SESSION.total, found: SESSION.found, played: SESSION.played, duree: 240, ptoken: myToken() }) });
-      if (r.status !== 201 && await scoreRefused(r) === "token") { idPrompt(el, H3, "Confirme ton pseudo avec ton code pour publier ton score.", () => showSoloRank(el)); return; }
-      if (r.status !== 201) throw new Error("envoi " + r.status);
-      SESSION.sent = true;
-    } catch(e) { el.innerHTML = H3 + `<div class="small muted">Classement indisponible pour le moment.</div><div class="row"><button id="soloRetry">Réessayer</button></div>`; $("soloRetry").onclick = () => showSoloRank(el); return; }
-  } else if (!quiet) el.innerHTML = H3 + `<div class="small muted">Chargement du classement…</div>`;
-  let rows;
-  try {
-    const r = await fetch(SB_URL + "/solo_ranking_all?select=pseudo,points,found,played&order=points.desc,found.desc&limit=1000", { headers: { apikey: SB_KEY } });
-    if (!r.ok) throw new Error("lecture " + r.status); rows = await r.json();
-  } catch(e) { if (!quiet) el.innerHTML = H3 + `<div class="small muted">Classement indisponible pour le moment.</div>`; return; }
-  const best = lsGet("ts_solo_best5", null) || { points: SESSION ? SESSION.total : -1 };
-  const mi = rows.findIndex(r => r.pseudo === ps && r.points === best.points);
-  const line = (r, i) => `<tr class="${i === mi ? "me" : ""}"><td>${rangTxt(i+1)}</td><td class="p">${esc(r.pseudo)}</td><td class="n">${r.points} pts</td><td class="n">${r.found}/${r.played}</td></tr>`;
-  let body = rows.slice(0, 15).map(line).join("");
-  if (mi >= 15) body += (mi > 15 ? `<tr><td colspan="4" class="muted">…</td></tr>` : "") + line(rows[mi], mi);
-  el.innerHTML = H3 + `<div class="me-line">${mi >= 0 ? `Tu es ${rangTxt(mi+1)} sur ${rows.length} joueur${rows.length>1?"s":""}` : `${rows.length} joueur${rows.length>1?"s":""} classé${rows.length>1?"s":""}`}</div>
-    <table>${body}</table>
-    <div class="small muted" style="margin-top:6px">Meilleur score de chaque joueur sur 4 min. Le classement est conservé d'un jour à l'autre.${el.id === "viewRankBox" ? " Mise à jour toutes les 30 sec." : ""}</div>
-    ${el.id === "rankBox" ? "" : `<div class="row"><button id="${el.id}SoloRefresh">Actualiser</button></div>`}`;
-  friendSearch(el, rows, line);
-  if ($(el.id + "SoloRefresh")) $(el.id + "SoloRefresh").onclick = () => showSoloRank(el, false, view);
-}
 function renderSession(){
   const el = $("sessionTotal");
   if (G && G.mode === "daily") { const t = DAILY.res.reduce((s,r)=>s+r.pts,0), f = DAILY.res.filter(r=>r.won).length; const nf = DAILY.res.length;   /* fiches déjà jouées : 2/2 sur la 3e fiche (choix de Maxime, 02/12) */ el.textContent = ""; $("dlyTot").innerHTML = `${f}/${nf} trouvé${plS(f)} <small>· ${nbS(t, 3)} pts · ⏱ ${fmtDurNb((DAILY.end || Date.now()) - DAILY.start)}</small>`; return; }
-  if (!G || G.mode !== "solo" || SESSION.over) { el.textContent = ""; return; }   // fin du Jeu libre : ligne du haut retirée
-  el.textContent = "";   // Jeu libre : chrono, points et trouvés affichés dans le bandeau de la zone de réponse
+  el.textContent = "";
 }
-function nextSolo(){
-  if (orderIdx >= order.length) { order = shuffle(pool()); orderIdx = 0; }
-  const p = PLAYERS[order[orderIdx++]];
-  startGame(JSON.parse(JSON.stringify(p)), "solo");
-  soloLive();
-}
-$("btnSolo").onclick = () => { show("soloPick"); renderLevelCount(); };
-$("soloGo").onclick = () => {
-  if (!pool().length) return;
-  SESSION = { total: 0, played: 0, found: 0, res: [], start: Date.now(), end: 0, live: true, over: false, sent: false, ranked: !levels.size };
-  clearInterval(window._soloTick); window._soloTick = setInterval(soloTick, 250);
-  logPlay("solo");
-  order = shuffle(pool()); orderIdx = 0; nextSolo();
-};
 
 /* ---------- créer un défi ---------- */
 const ERA_LABEL = {toutes:"toutes", "90":"années 1990", "00":"années 2000", "10":"années 2010", "20":"années 2020"};
@@ -2616,9 +2464,13 @@ function fillPreset(){
   $("presetLabel").textContent = `Choisir un joueur de la base (${PLAYERS.length} joueurs)`;
 }
 $("btnCreate").onclick = () => { if (!$("defiAlert").classList.contains("hide")) defiAlertSeen(); fillPreset(); show("create"); loadMyDefis().finally(loadOpenDefis); };
-$("preset").addEventListener("change", () => { const v = $("preset").value; $("presetSearch").value = v !== "" ? PLAYERS[v].n : ""; });
+$("preset").addEventListener("change", () => { const v = $("preset").value; $("presetSearch").value = v !== "" ? PLAYERS[v].n : "";  $("presetClear").hidden = $("presetSearch").value === ""; });
+/* croix : efface le nom sans fermer le clavier (17/12) */
+$("presetClear").addEventListener("pointerdown", e => e.preventDefault());
+$("presetClear").addEventListener("click", () => { $("presetSearch").value = ""; $("presetSearch").oninput(); $("presetSearch").focus(); });
 $("presetSearch").oninput = () => {
   const q = $("presetSearch").value, box = $("presetHits");
+  $("presetClear").hidden = q === "";
   $("codeBox").classList.add("hide"); $("createMsg").textContent = "";
   const hits = norm(q).length >= 3 ? viewFind(q) : [];
   const v = hits.length === 1 ? String(PLAYERS.indexOf(hits[0])) : "";
@@ -3542,7 +3394,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-16l";
+const BUILD = "2026-12-17c";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3927,7 +3779,7 @@ async function showWeekRank(el, quiet){
 }
 let RANK_FROM = null, RANK_Y = 0;
 function openRank(render){
-  const cur = ["home","intro","game","create","trio","clmPick","soloPick","dailyPage"].find(s => !$(s).classList.contains("hide"));
+  const cur = ["home","intro","game","create","trio","clmPick","dailyPage"].find(s => !$(s).classList.contains("hide"));
   RANK_FROM = cur || "home"; RANK_Y = window.scrollY;
   show("rankView");
   rankSwitch(render);
@@ -4332,24 +4184,14 @@ function rankBtns(){
   setTimeout(() => document.querySelectorAll(".rankBtn").forEach(b => b.parentElement.classList.toggle("hasRank", !b.classList.contains("hide"))), 0);
   dailyDoneSub();
   const c = clmSaved(); $("clmRankBtn").classList.toggle("hide", !(c && c.done));
-  $("soloRankBtn").classList.toggle("hide", !lsGet("ts_solo_best5", null));
   $("trioRankBtn").classList.toggle("hide", !lsGet("ts_trio_best3", null));
   { const d = lsGet("ts_trio_day", null);   /* « Mon score du jour » : meilleure partie classée du jour (01/12) */
     $("trioSub").textContent = "2 min pour trouver le maximum de joueurs"; }   /* sous-titre fixe sur l'accueil (15/12, demande de Maxime) */
-  { const d = lsGet("ts_solo_day", null);
-    if (d && d.key === todayKey()) $("soloSub").innerHTML = `Mon score du jour :<br>${d.points} point${d.points>1?"s":""}`;
-    else lastSub("soloSub", "ts_solo_last", "4 min pour marquer le plus de points"); }
-}
-function lastSub(id, k, def){
-  const s = lsGet(k, null);
-  $(id).textContent = s && s.key === todayKey() ? `Dernière partie : ${s.found}/${s.played} trouvé${s.found>1?"s":""}` : def;
 }
 $("dailyRankBtn").onclick = () => openRank((el, q) => showRank(el, q));
 $("clmRankBtn").onclick = () => openRank((el, q) => showClmRank(el, q, q ? undefined : clmDay().last));
-$("soloRankBtn").onclick = () => openRank((el, q) => showSoloRank(el, q, true));
 $("clmPickRank").onclick = () => $("clmRankBtn").onclick();
 $("trioPickRank").onclick = () => $("trioRankBtn").onclick();
-$("soloPickRank").onclick = () => $("soloRankBtn").onclick();
 $("btnDaily").onclick = () => { show("dailyPage"); dpRender(); fitLines(); newsLate(); };
 /* Sous-titres sur une ligne (30/11, demande de Maxime) : la taille du texte baisse par pas de 0,5 px s'il ne tient pas (11 px au minimum) */
 function fitLines(root){
@@ -4691,8 +4533,7 @@ function scoreCardData(){
   }
   if (G.mode === "trio") { const f = TRIO.found, n = TRIO.played;
     return { icon: "btnTrio", title: "Qui a joué dans ces 2 clubs ?", date: fmtDate(TRIO.key || todayKey()), big: `${f}/${n}`, unit: `trouvé${f>1?"s":""}`, line: "", time: TRIO_TOTAL, res: TRIO.res.slice(-20) }; }   /* même présentation que le CLM (25/11) */
-  const f = SESSION.found, n = SESSION.played;
-  return { title: "Jeu libre", big: `${SESSION.total}`, unit: "pts", line: `${f} joueur${f>1?"s":""} trouvé${f>1?"s":""} sur ${n}`, time: (SESSION.end || Date.now()) - SESSION.start, res: SESSION.res.slice(-20) };
+  return { icon: "btnCreate", title: "Défi entre amis", big: "", unit: "", line: "", res: [] };   /* repli (Jeu libre supprimé le 17/12) */
 }
 /* pictos de l'accueil, préchargés en images pour l'image de partage */
 const CARD_ICONS = {};
@@ -5059,7 +4900,6 @@ function partieEnCours(){
   if (!vis("game") || !G) return false;
   if (!G.over) return true;
   if (G.mode === "daily") return DAILY.res.length < DAILY.list.length;
-  if (G.mode === "solo") return !!(SESSION.live && !SESSION.over);
   if (G.mode === "clm") return !!(CLM && !CLM.over);
   return false;
 }
