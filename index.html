@@ -681,8 +681,8 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <div class="levels" id="dtLv"><button data-v="tous">Tous</button><button data-v="facile">Facile</button><button data-v="moyen">Moyen</button><button data-v="difficile">Difficile</button></div>
         <div class="lbl" style="margin-top:8px">Années</div>
         <div class="levels" id="dtEra"><button data-v="toutes">Toutes</button><button data-v="90">1990</button><button data-v="00">2000</button><button data-v="10">2010</button><button data-v="20">2020</button></div>
-        <div class="lbl" style="margin-top:8px">Club</div>
-        <div id="dtClubBox"><div class="dtChips" id="dtClubs"></div><input id="dtClubIn" placeholder="Filtrer (jusqu'à 3 clubs)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div id="dtClubSug" class="hide"></div></div>
+        <div class="lbl" style="margin-top:8px" id="dtClubLbl">Club ou pays</div>   <!-- club ou nationalité dans un même bloc (17/12, demande de Maxime) -->
+        <div id="dtClubBox"><div class="dtChips" id="dtClubs"></div><input id="dtClubIn" placeholder="Filtrer (jusqu'à 3 clubs ou pays)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div id="dtClubSug" class="hide"></div></div>
         <button class="primary" id="dtGo" style="width:100%">Commencer l'entraînement</button>
       </div>
       <div class="small muted" id="dtLock" style="text-align:center">Disponible après la partie du jour.</div>
@@ -3122,7 +3122,7 @@ const CLM_ERA = { toutes: "toutes époques", "90": "années 1990", "00": "année
 const CLM_ERA_ORDER = ["toutes","90","00","10","20"];
 /* Sélections multiples (niveau / époque) : tableau vide = « Tous » / « Toutes » ; les anciennes valeurs simples sont converties */
 const selArr = (v, all) => Array.isArray(v) ? v : (!v || v === all ? [] : [v]);
-const normSel = o => ({ lv: selArr(o && o.lv, "tous"), era: selArr(o && o.era, "toutes"), club: Array.isArray(o && o.club) ? o.club.filter(c => typeof c === "string").slice(0, 3) : [] });
+const normSel = o => ({ lv: selArr(o && o.lv, "tous"), era: selArr(o && o.era, "toutes"), club: Array.isArray(o && o.club) ? o.club.filter(c => typeof c === "string").slice(0, 3) : [], pays: Array.isArray(o && o.pays) ? o.pays.filter(c => typeof c === "string").slice(0, 3) : [] });
 function toggleSel(arr, v, all, n){ if (v === all) return []; const a = arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v); return a.length >= n ? [] : a; }
 function paintSel(boxId, arr, all){ document.querySelectorAll(`#${boxId} button`).forEach(b => b.classList.toggle("on", b.dataset.v === all ? !arr.length : arr.includes(b.dataset.v))); }
 const ERA_SHORT = { "90": "1990", "00": "2000", "10": "2010", "20": "2020" };
@@ -3461,7 +3461,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-17e";
+const BUILD = "2026-12-17h";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4460,13 +4460,14 @@ function clubIndex(){
   return CLUB_IDX = { names: Object.keys(count).sort((a, b) => a.localeCompare(b, "fr")), byPlayer, count };
 }
 const dtPool = sel => { const ci = (sel.club || []).length ? clubIndex() : null;
-  return PLAYERS.map((p,i)=>[p,i]).filter(([p,i]) => (!sel.lv.length || sel.lv.includes(p.d)) && (!sel.era.length || sel.era.includes(p.e)) && (!ci || sel.club.some(c => ci.byPlayer[i].has(c)))).map(([,i])=>i); };
+  return PLAYERS.map((p,i)=>[p,i]).filter(([p,i]) => (!sel.lv.length || sel.lv.includes(p.d)) && (!sel.era.length || sel.era.includes(p.e)) && (!ci || sel.club.some(c => ci.byPlayer[i].has(c))) && (!(sel.pays || []).length || sel.pays.includes(p.c))).map(([,i])=>i); };   /* Pays = nationalité (17/12) : plusieurs pays = l'un d'eux ; combiné au club */
 function dtRender(){
   paintSel("dtLv", DT_SEL.lv, "tous"); paintSel("dtEra", DT_SEL.era, "toutes");
-  $("dtClubs").innerHTML = DT_SEL.club.map((c, k) => `<span class="dtChip">${esc(c)}<button type="button" data-k="${k}" aria-label="Retirer">×</button></span>`).join("");
-  $("dtClubs").querySelectorAll("button").forEach(b => b.onclick = () => { DT_SEL.club.splice(+b.dataset.k, 1); lsSet("ts_dt_sel", DT_SEL); dtRender(); });
-  $("dtClubIn").classList.toggle("hide", DT_SEL.club.length >= 3);
-  $("dtClubIn").placeholder = DT_SEL.club.length ? "Ajouter un club" : "Filtrer (jusqu'à 3 clubs)";   /* texte de Maxime (30/11) */
+  const chip = t => (c, k) => `<span class="dtChip">${esc(c)}<button type="button" data-t="${t}" data-k="${k}" aria-label="Retirer">×</button></span>`;
+  $("dtClubs").innerHTML = DT_SEL.club.map(chip("club")).join("") + DT_SEL.pays.map(chip("pays")).join("");
+  $("dtClubs").querySelectorAll("button").forEach(b => b.onclick = () => { DT_SEL[b.dataset.t].splice(+b.dataset.k, 1); lsSet("ts_dt_sel", DT_SEL); dtRender(); });
+  $("dtClubIn").classList.toggle("hide", DT_SEL.club.length + DT_SEL.pays.length >= 3);
+  $("dtClubIn").placeholder = DT_SEL.club.length ? "Ajouter un club" : DT_SEL.pays.length ? "Ajouter un pays" : "Filtrer (jusqu'à 3 clubs ou pays)";   /* texte de Maxime (30/11), pays ajoutés le 17/12 */
   const n = dtPool(DT_SEL).length;
   $("dtCount").textContent = `${n} joueur${n>1?"s":""} possible${n>1?"s":""}`;
   $("dtGo").disabled = n < 5; $("dtGo").textContent = n < 5 ? "Pas assez de joueurs pour ce choix" : "Commencer l'entraînement";
@@ -4478,20 +4479,25 @@ document.querySelectorAll("#dtEra button").forEach(b => b.onclick = () => { DT_S
   const fold = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const show = () => {
     const q = fold(inp.value.trim()); if (!q) { sug.classList.add("hide"); return; }
-    const ci = clubIndex(), words = q.split(/\s+/);
-    const hits = ci.names.filter(n => !DT_SEL.club.includes(n) && words.every(w => fold(n).includes(w)))
-      .map(n => ({ n, st: fold(n).split(/[\s-]+/).some(w => w.startsWith(words[0])) ? 0 : 1 }))
-      .sort((a, b) => a.st - b.st || ci.count[b.n] - ci.count[a.n]).slice(0, 8);
-    sug.innerHTML = hits.length ? hits.map(h => `<button type="button" data-n="${esc(h.n)}">${esc(h.n)}<span>${ci.count[h.n]} joueur${ci.count[h.n] > 1 ? "s" : ""}</span></button>`).join("") : `<div class="none">Aucun club trouvé</div>`;
+    const ci = clubIndex(), pc = paysCount(), words = q.split(/\s+/), okClub = !DT_SEL.pays.length, okPays = !DT_SEL.club.length;   /* clubs ou pays, pas les deux (17/12) */
+    const cand = (okClub ? ci.names.filter(n => !DT_SEL.club.includes(n)).map(n => ({ n, t: "club", c: ci.count[n] })) : [])
+      .concat(okPays ? Object.keys(pc).filter(n => !DT_SEL.pays.includes(n)).map(n => ({ n, t: "pays", c: pc[n] })) : []);
+    const hits = cand.filter(h => words.every(w => fold(h.n).includes(w)))
+      .map(h => Object.assign(h, { st: fold(h.n).split(/[\s'-]+/).some(w => w.startsWith(words[0])) ? 0 : 1 }))
+      .sort((a, b) => a.st - b.st || b.c - a.c).slice(0, 8);
+    sug.innerHTML = hits.length ? hits.map(h => `<button type="button" data-t="${h.t}" data-n="${esc(h.n)}">${esc(h.n)}<span>${h.t === "pays" ? "Pays · " : ""}${h.c} joueur${h.c > 1 ? "s" : ""}</span></button>`).join("") : `<div class="none">${okClub && okPays ? "Aucun club ni pays trouvé" : okClub ? "Aucun club trouvé" : "Aucun pays trouvé"}</div>`;
     sug.classList.remove("hide");
     sug.querySelectorAll("button").forEach(b => b.onpointerdown = e => { e.preventDefault();
-      DT_SEL.club.push(b.dataset.n); lsSet("ts_dt_sel", DT_SEL); inp.value = ""; sug.classList.add("hide"); dtRender(); });
+      DT_SEL[b.dataset.t === "pays" ? "pays" : "club"].push(b.dataset.n); lsSet("ts_dt_sel", DT_SEL); inp.value = ""; sug.classList.add("hide"); dtRender(); });
   };
   inp.oninput = show;
   inp.onfocus = () => { show(); setTimeout(() => inp.scrollIntoView({ block: "start", behavior: "smooth" }), 350); };
   inp.onblur = () => setTimeout(() => sug.classList.add("hide"), 150);
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const b = sug.querySelector("button"); if (b) b.onpointerdown(e); } };
 })();
+/* nombre de joueurs par nationalité, pour les suggestions « Club ou pays » (17/12) */
+let PAYS_CNT = null;
+function paysCount(){ return PAYS_CNT || (PAYS_CNT = PLAYERS.reduce((o, p) => { if (p.c) o[p.c] = (o[p.c] || 0) + 1; return o; }, {})); }
 function dtPick(sel){
   const all = dtPool(sel), shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   if (!sel.lv.length) {   // tous niveaux : même composition que la partie du jour (2 faciles, 2 moyens, 1 difficile) si possible
