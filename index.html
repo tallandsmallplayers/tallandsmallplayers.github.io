@@ -455,7 +455,7 @@ body:not(.home-bg) .playcount{display:none}
 .odWin{color:var(--accent);font-weight:600}#home .big small.odBadge{color:var(--accent);font-weight:600;margin-top:2px}
 .odItem{display:flex;align-items:center;gap:10px;padding:8px 2px}.odBlk+.odBlk{border-top:1px solid var(--line)}#openDefis .odList{max-height:340px}
 .odTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.odTxt .mdS{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.odItem button{flex:0 0 auto;padding:6px 14px}.odItem button[data-r]{padding:5px 10px;font-size:14px}.odTxt .mdS{text-overflow:clip}
+.odItem button{flex:0 0 auto;padding:6px 14px}#openDefis .odItem button.primary[data-c]{background:var(--accent);border-color:var(--accent);color:#123d1c}/* « Jouer » en jaune tant que le défi n'est pas joué (17/12, demande de Maxime) */.odItem button[data-r]{padding:5px 10px;font-size:14px}.odTxt .mdS{text-overflow:clip}
 .pubRow{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:min(14px,3.2vw);color:var(--text)}.pubRow input{width:15px;height:15px;margin:0;accent-color:var(--accent)}
 #myDefis h3{margin:0 0 4px;text-align:center}
 .mdItem+.mdItem{border-top:1px solid var(--line)}
@@ -3394,7 +3394,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-17c";
+const BUILD = "2026-12-17d";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
