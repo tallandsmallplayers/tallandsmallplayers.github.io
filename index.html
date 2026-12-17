@@ -147,6 +147,7 @@
   .trioClubs div{border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center;font-weight:700;font-size:17px;line-height:1.2;background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:70px}
   .trioClubs .flag{font-size:20px}
   .trioClubs div{box-sizing:border-box;min-height:95px}   /* hauteur fixe (2 lignes de nom) : l'écran ne bouge plus selon la longueur du club (13/12, demande de Maxime) */
+  #clmLv.off,#clmEra.off{opacity:.45;pointer-events:none}
   #clmLv,#clmEra,#trioLv,#trioEra,#dtLv,#dtEra{display:grid;gap:6px}
   #clmLv,#trioLv,#dtLv{grid-template-columns:repeat(4,1fr)} #clmEra,#trioEra,#dtEra{grid-template-columns:repeat(5,1fr)}
   #clmLv button,#clmEra button,#trioLv button,#trioEra button,#dtLv button,#dtEra button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal}
@@ -651,6 +652,9 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       </div>
       <div class="small muted" id="clmPickInfo" style="display:none"></div>   <!-- nombre de joueurs possibles masqué au contre-la-montre (17/12, demande de Maxime) -->
       <div class="small muted" style="margin:10px 0 10px">Seul le niveau «&nbsp;Tous&nbsp;» est classé.</div>
+      <div id="clmAmisZone" style="margin:0 0 12px">   <!-- partie entre amis du contre-la-montre (17/12, demande de Maxime) : décochée par défaut -->
+        <label class="pubRow" id="clmAmisRow" style="margin:0"><input type="checkbox" id="clmAmis"> Même tirage pour mes amis</label>
+        <div id="clmAmisInfo" class="hide" style="text-align:center;line-height:1.25"></div></div>
       <button class="primary" id="clmGo" style="width:100%">Commencer</button>
       <button id="clmPickRank" style="width:100%;margin-top:10px;padding:6px 12px !important;min-height:0 !important;font-size:.85rem !important">Voir le classement</button>
     </div>
@@ -715,6 +719,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <li>Une seule réponse par fiche, sans indice.</li>
         <li>Choisis tes niveaux et tes années. Seules les parties avec tous les niveaux sont classées.</li>
         <li>Rejoue autant que tu veux&nbsp;: le classement de la semaine (du lundi au dimanche) garde ta meilleure partie, au nombre de joueurs trouvés, puis au plus petit nombre de fiches vues, puis au temps moyen.</li>
+        <li>Coche «&nbsp;Même tirage pour mes amis&nbsp;» pour leur envoyer un lien&nbsp;: pendant 15&nbsp;min, tout le monde joue les mêmes fiches, au niveau «&nbsp;Tous&nbsp;». À la fin, le classement de la partie s'affiche&nbsp;; elle compte aussi pour le classement de la semaine.</li>
         <li>Les médailles 1, 2 et 3 marquent les 3&nbsp;meilleurs scores de tous les temps&nbsp;; la coupe, ton propre record.</li>
       </ul></div>
       <div class="rsec" data-g="defi"><h3>Défi entre amis</h3>
@@ -783,7 +788,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <button id="shareCopy" class="hide" style="flex:0 0 auto">Copier</button>
       </div>
       <div class="small muted" id="shareMsg" style="margin-bottom:8px"></div>
-      <div class="rank hide" id="rankBox"></div>
+      <div class="rank hide" id="clmAmisBox" style="margin-bottom:14px"></div><div class="rank hide" id="rankBox"></div>
       <div class="row resFoot">
         <button id="shareImg" class="mini">📸 Partager mon score à des amis</button>
         <button data-home class="mini" id="resHome">Accueil</button>
@@ -2185,7 +2190,7 @@ function setGameTitle(kind, badge){   /* titre centré de l'écran de jeu (24/11
 function startGame(player, mode){
   $("clmFlash").textContent = ""; clearTimeout(window._presqueT); $("hints").style.display = "";
   $("clmLive").classList.add("hide"); $("careerCard").classList.remove("hide");
-  $("rankBox").classList.add("hide");
+  $("rankBox").classList.add("hide"); $("clmAmisBox").classList.add("hide");
   $("shareImg").classList.remove("hide");
   G = { p: player, mode, score: 100, tries: [], hintsUsed: {}, revealed: new Set(), over: false, expert: false };
   G.score = computeScore();
@@ -3142,20 +3147,28 @@ function clmSub(){   /* accueil : toujours le sous-titre qui explique le jeu, pl
   $("clmSub").textContent = "30 sec maximum par fiche";
 }
 const clmPool = sel => PLAYERS.filter(p => !p.h && (!sel.lv.length || sel.lv.includes(p.d)) && (!sel.era.length || sel.era.includes(p.e)));
-function clmList(ranked, sel){
+function clmList(ranked, sel, r){
   const pool = clmPool(sel).filter(p => !ranked || !p.x || p.x <= todayKey()).sort((a,b) => a.n.localeCompare(b.n));
   const combo = clmCombo(sel);
-  const rnd = Math.random;   /* parties classées rejouables depuis le 25/11 (choix de Maxime) : tirage au hasard à chaque partie */
+  const rnd = r || Math.random;   /* r : tirage à graine d'une partie entre amis (17/12) ; parties classées rejouables depuis le 25/11 (choix de Maxime) : tirage au hasard à chaque partie */
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   return pool;
 }
 function clmPickRender(){
-  paintSel("clmLv", CLM_SEL.lv, "tous"); paintSel("clmEra", CLM_SEL.era, "toutes");
-  const n = clmPool(CLM_SEL).length, combo = clmCombo(CLM_SEL), g = null;
+  const A = CLM_AMIS, amis = !!A || $("clmAmis").checked, SEL = amis ? { lv: [], era: [] } : CLM_SEL;   /* partie entre amis : tous niveaux, toutes années (17/12) */
+  paintSel("clmLv", SEL.lv, "tous"); paintSel("clmEra", SEL.era, "toutes");
+  $("clmLv").classList.toggle("off", amis); $("clmEra").classList.toggle("off", amis);
+  const n = clmPool(SEL).length, combo = clmCombo(SEL), g = null;
+  const now = Date.now() / 1000, fin = A ? A.t + CLM_AMIS_VALID : 0, vieux = A && A.n && A.n !== PLAYERS.length, fini = A && now > fin;
+  $("clmAmisRow").classList.toggle("hide", !!A); $("clmAmisInfo").classList.toggle("hide", !A);
+  if (A) $("clmAmisInfo").innerHTML = `<div style="font-weight:600">${A.by ? `Partie de <span style="color:var(--accent)">${esc(A.by)}</span>` : "Partie entre amis"}</div>`
+    + `<div class="small muted" style="font-size:min(14px,3.2vw)">${vieux ? "Ton jeu n'est pas à jour : ferme-le, puis rouvre le lien." : fini ? "Partie terminée à " + hhmmD(fin) : "Même tirage pour tous · jusqu'à " + hhmmD(fin)}</div>`;
+  let pr = $("clmAmisPickRank"); if (!pr) { pr = document.createElement("div"); pr.id = "clmAmisPickRank"; pr.className = "rank hide"; pr.style.marginTop = "14px"; $("clmPick").querySelector(".card").appendChild(pr); }
+  pr.classList.add("hide"); if (fini && !vieux) showClmAmisRank(pr, A, true);
   const main = combo.startsWith("tous-");
   $("clmPickInfo").textContent = `${n} joueur${n>1?"s":""} possible${n>1?"s":""}`;   // classée ou entraînement : indiqué par le bouton (« Commencer », « Commencer (entraînement) », « Rejouer (hors classement) »)
-  $("clmGo").disabled = n < 4;
-  $("clmGo").textContent = n < 4 ? "Pas assez de joueurs" : (!main ? "Commencer (entraînement)" : g && g.done ? "Rejouer (hors classement)" : "Commencer");
+  $("clmGo").disabled = n < 4 || !!vieux || !!fini;
+  $("clmGo").textContent = n < 4 ? "Pas assez de joueurs" : fini ? "Partie terminée" : (!A && $("clmAmis").checked) ? "Envoyer le lien" : (!main ? "Commencer (entraînement)" : g && g.done ? "Rejouer (hors classement)" : "Commencer");
 }
 function clmPick(){
   const d = clmDay(); let ch = false;
@@ -3166,11 +3179,12 @@ function clmPick(){
 document.querySelectorAll("#clmLv button").forEach(b => b.onclick = () => { CLM_SEL.lv = toggleSel(CLM_SEL.lv, b.dataset.v, "tous", 3); lsSet("ts_clm_sel", CLM_SEL); clmPickRender(); });
 document.querySelectorAll("#clmEra button").forEach(b => b.onclick = () => { CLM_SEL.era = toggleSel(CLM_SEL.era, b.dataset.v, "toutes", 4); lsSet("ts_clm_sel", CLM_SEL); clmPickRender(); });
 function clmStart(){
-  const sel = { lv: CLM_SEL.lv.slice(), era: CLM_SEL.era.slice() }, combo = clmCombo(sel);
+  const A = CLM_AMIS, sel = A ? { lv: [], era: [] } : { lv: CLM_SEL.lv.slice(), era: CLM_SEL.era.slice() }, combo = clmCombo(sel);
+  $("clmAmisBox").classList.add("hide"); clearInterval(window._clmAmisTick);
   logPlay("clm");
   const ranked = combo.startsWith("tous-");   /* toutes les parties « Tous » sont classées ; le classement garde le meilleur score du jour (25/11) */
-  CLM = { ranked, combo, sel, key: todayKey(), list: clmList(ranked, sel), idx: -1, found: 0, ms: [], res: [], seen: 0, start: Date.now(), cardStart: 0, flash: "", flashOk: false, over: false };
-  if (ranked) { const d = clmDay(); d.games[combo] = { found: 0, avg: 0, seen: 0, done: false }; d.last = combo; lsSet("ts_clm", d); }
+  CLM = { ranked, combo, sel, key: todayKey(), list: clmList(ranked, sel, A ? mulberry32(seedOf("clm" + A.code)) : null), amis: A ? A.code : null, amisBy: A ? A.by : "", amisT: A ? A.t : 0, idx: -1, found: 0, ms: [], res: [], seen: 0, start: Date.now(), cardStart: 0, flash: "", flashOk: false, over: false };
+  if (ranked) { const d = clmDay(); d.games[combo] = { found: 0, avg: 0, seen: 0, done: false, amis: CLM.amis || null }; d.last = combo; lsSet("ts_clm", d); }
   clearInterval(window._clmTick);
   window._clmTick = setInterval(clmTick, 100);
   clmNext();
@@ -3191,7 +3205,7 @@ function clmNext(){
   CLM.idx++; CLM.seen++; CLM.cardStart = Date.now();
   const p = CLM.list[CLM.idx % CLM.list.length];
   G = { p, mode: "clm", score: 0, tries: [], hintsUsed: {}, revealed: new Set(), over: false, expert: false };
-  $("rankBox").classList.add("hide");
+  $("rankBox").classList.add("hide"); $("clmAmisBox").classList.add("hide");
   $("game").classList.add("cm"); $("game").classList.remove("dly", "dfi");   /* présentation fixe avec ou sans clavier (13/12) */
   $("dlyInfo").classList.remove("hide");   /* trouvés, temps de la fiche et chrono en haut à droite, comme les 5 fiches du jour (15/12, demande de Maxime) */
   const badge = p.d ? `<span class="badge ${p.d}">${p.d}</span>` : "";
@@ -3260,6 +3274,7 @@ function clmEnd(quit){
   $("nextBtn").textContent = "Rejouer"; $("nextBtn").classList.remove("hide");
   $("resHome").classList.add("hide");   // « ← Accueil » en haut suffit
   showClmRank($("rankBox"), false, CLM.combo);
+  if (CLM.amis) clmAmisAfter();
 }
 /* Classements contre-la-montre et « 2 clubs » (07/12, demande de Maxime) : classement de la semaine (rang),
    plus des lignes record (bleues, classées à leur place) : top 3 de tous les temps et record du joueur, s'ils dépassent le score de la semaine. */
@@ -3303,7 +3318,7 @@ async function showClmRank(el, quiet, combo){
     try {
       const r = await fetch(SB_URL + "/clm_scores", { method: "POST",
         headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ day: s.key, device: deviceId(), pseudo: ps, found: s.found, avg_ms: s.avg, seen: s.seen, combo, ptoken: myToken() }) });
+        body: JSON.stringify({ day: s.key, device: deviceId(), pseudo: ps, found: s.found, avg_ms: s.avg, seen: s.seen, combo, ptoken: myToken(), amis: s.amis || undefined }) });
       const why = r.status === 201 ? null : await scoreRefused(r);
       if (why === "token") { idPrompt(el, H3, "Confirme ton pseudo avec ton code pour publier ton score.", () => showClmRank(el, false, combo)); return; }
       if (r.status !== 201 && !why) throw new Error("envoi " + r.status);
@@ -3337,7 +3352,59 @@ async function showClmRank(el, quiet, combo){
   if ($(el.id + "ClmRefresh")) $(el.id + "ClmRefresh").onclick = () => showClmRank(el, false, combo);
 }
 $("btnClm").onclick = clmPick;
-$("clmGo").onclick = clmStart;
+/* ---------- Contre-la-montre entre amis, même tirage (17/12, demande de Maxime) ----------
+   Lien ?clm=CODE.T.N.PSEUDO valable 15 min : mêmes fiches, dans le même ordre, pour tous (tirage à graine), niveau « Tous », toutes années ;
+   chacun lance ses 2 min quand il veut. Score classé comme une partie ordinaire (colonne amis de clm_scores),
+   plus un classement de la partie (vue clm_ranking_amis : 1re partie de chaque pseudo). Script : supabase/clm-amis.sql. */
+const CLM_AMIS_VALID = 15 * 60;
+let CLM_AMIS = (function(){
+  const m = /[?&]clm=([a-z0-9]{8})\.([0-9a-z]{5,8})\.([0-9a-z]{1,4})(?:\.([^&#]*))?/.exec(location.search); if (!m) return null;
+  let by = ""; try { by = decodeURIComponent(m[4] || "").trim().slice(0, 20); } catch(e){}
+  return { code: m[1], t: parseInt(m[2], 36), n: parseInt(m[3], 36), by };
+})();
+async function showClmAmisRank(el, A, quiet){
+  if (!el || !A) return;
+  let rows;
+  try { const r = await fetch(SB_URL + "/clm_ranking_amis?amis=eq." + A.code + "&select=pseudo,found,seen,avg_ms&order=found.desc,seen.asc,avg_ms.asc&limit=50", { headers: { apikey: SB_KEY } });
+    if (!r.ok) throw 0; rows = await r.json(); }
+  catch(e){ if (!quiet || !el.innerHTML) { el.classList.remove("hide"); el.innerHTML = `<div class="small muted">Classement de la partie indisponible pour le moment.</div>`; } return; }
+  const eq = (a, b) => a.found === b.found && a.seen === b.seen && a.avg_ms === b.avg_ms;
+  rows.forEach((r, i) => r.rk = i && eq(rows[i-1], r) ? rows[i-1].rk : i + 1);
+  const mp = (myPseudo() || "").trim().toLowerCase(), isMe = r => !!mp && (r.pseudo || "").trim().toLowerCase() === mp, mi = rows.findIndex(isMe);
+  el.classList.remove("hide");
+  el.innerHTML = `<h3>${A.by ? "Partie de " + esc(A.by) : "Partie entre amis"}</h3><div class="rkSub">Même tirage pour tous</div><div class="me-line">${mi >= 0 ? "Tu es " + rangTxt(rows[mi].rk) : ""}</div>`
+    + `<table>${rows.map(r => `<tr class="${isMe(r) ? "me" : ""}"><td>${rangTxt(r.rk)}</td><td class="p">${esc(r.pseudo)}</td>${clmCells(r)}</tr>`).join("") || `<tr><td class="muted">Personne n'a encore terminé la partie.</td></tr>`}</table>`
+    + (rows.length ? `<button type="button" class="amisShot" style="width:100%;margin-top:10px">📸 Partage ce classement</button>` : "");
+  const b = el.querySelector(".amisShot");
+  if (b) b.onclick = () => { const d = rankImageData(el); if (d) shareCanvas(drawRankCard(d), "tallsmall-partie.png", d.title + " sur TALL&small players\n" + baseUrl()); };
+}
+/* fin d'une partie entre amis : classement de la partie au-dessus de celui de la semaine, mis à jour toutes les 10 s ; on revient ensuite au jeu seul */
+function clmAmisAfter(){
+  const A = { code: CLM.amis, by: CLM.amisBy, t: CLM.amisT }, box = $("clmAmisBox"), stop = Date.now() + 20 * 60 * 1000;
+  CLM_AMIS = null; $("clmAmis").checked = false;
+  try { if (/[?&]clm=/.test(location.search)) history.replaceState(null, "", location.pathname); } catch(e){}
+  box.classList.remove("hide"); box.style.minHeight = "";
+  box.innerHTML = `<h3>${A.by ? "Partie de " + esc(A.by) : "Partie entre amis"}</h3><div class="rkSub">Même tirage pour tous</div><div class="me-line">&nbsp;</div><table><tr><td class="muted">Chargement…</td></tr></table>`;
+  box.style.minHeight = (box.offsetHeight + 3 * 30 + 50) + "px";   /* place réservée : le classement de la semaine ne bouge pas */
+  setTimeout(() => showClmAmisRank(box, A), 1500);
+  clearInterval(window._clmAmisTick);
+  window._clmAmisTick = setInterval(() => {
+    if (Date.now() > stop || $("game").classList.contains("hide") || box.classList.contains("hide")) { clearInterval(window._clmAmisTick); return; }
+    if (document.visibilityState === "visible") showClmAmisRank(box, A, true);
+  }, 10000);
+}
+$("clmAmis").onchange = () => clmPickRender();
+$("clmGo").onclick = () => {
+  if (!CLM_AMIS && $("clmAmis").checked) {   /* partie entre amis : le lien d'abord, puis « Commencer » */
+    const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+    CLM_AMIS = { code, t: Math.floor(Date.now() / 1000), n: PLAYERS.length, by: (myPseudo() || "").trim().slice(0, 20) };
+    shareInvite(null, "", baseUrl() + "?clm=" + [code, CLM_AMIS.t.toString(36), CLM_AMIS.n.toString(36)].join(".") + (CLM_AMIS.by ? "." + encodeURIComponent(CLM_AMIS.by) : ""));
+    clmPickRender(); return;
+  }
+  clmStart();
+};
+/* ouverture directe d'un lien de partie entre amis */
+if (CLM_AMIS) setTimeout(() => $("btnClm").onclick(), 300);
 { const d = clmDay(); let ch = false; Object.values(d.games).forEach(g => { if (!g.done) { g.done = true; ch = true; } }); if (ch) lsSet("ts_clm", d); clmSub(); }
 
 /* ---------- série du jour ---------- */
@@ -3394,7 +3461,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-17d";
+const BUILD = "2026-12-17e";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
