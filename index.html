@@ -2894,7 +2894,7 @@ async function showDefiRank(el, d, mine){
   if ($(el.id + "Give")) $(el.id + "Give").onclick = () => defiGive(d);
   if ($(el.id + "Invite")) $(el.id + "Invite").onclick = () => { const h = finTxt(fin/1000).replace(/(\d{1,2}):(\d{2})/, "$1 h $2");
     shareInvite(defiInviteCard("jusqu'à " + h), "tallsmall-defi.png", "Essaye de trouver ce footballeur !\n" + defiLink(d.tok)); };
-  if ($(el.id + "ResImg")) $(el.id + "ResImg").onclick = () => shareCanvas(drawDefiResult(DEFI_RES), "tallsmall-defi.png", "Résultat du défi TALL&small players");
+  if ($(el.id + "ResImg")) $(el.id + "ResImg").onclick = () => shareCanvas(drawDefiResult(DEFI_RES), "tallsmall-defi.png", "Résultat du défi TALL&small players\n" + defiLink(d.tok));   /* lien ajouté (18/12, demande de Maxime : toujours un lien cliquable) */
   if (el.classList.contains("mdRank")) {   /* « Mes défis en cours » : partage en picto sur la ligne du défi, à gauche de la croix (10/12, demande de Maxime) */
     const row = el.parentElement && el.parentElement.querySelector(".mdRow"), b = $(el.id + "ResImg");
     if (row) { row.querySelectorAll(".mdShare").forEach(x => x.remove()); row.classList.remove("hasShare"); }
@@ -3461,7 +3461,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-17h";
+const BUILD = "2026-12-18a";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
