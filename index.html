@@ -398,7 +398,7 @@ body:not(.home-bg) .playcount{display:none}
 #dpDec .decVal{color:var(--accent)}
 #dpLate .lateRow{margin:10px 0 2px;text-align:center;font-size:13px;color:var(--muted)}#dpLate .linkBtn{background:none;border:0;color:#fff;text-decoration:underline;font-size:inherit;padding:2px 4px;width:auto;white-space:nowrap}
 .lateNote{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
-#dpDec{margin:12px 0 0;text-align:center;font-size:10.5px}#dpDec .linkBtn{background:none;border:0;color:var(--muted);text-decoration:none;font-size:inherit;padding:0;width:auto;white-space:nowrap}
+#dpDec{margin:12px 0 0;text-align:center;font-size:10.5px}#dpDec .linkBtn{background:none;border:0;color:var(--accent);text-decoration:none;font-size:inherit;padding:0;width:auto;white-space:nowrap}
 #grpModal .qmBox{max-width:360px;width:100%;text-align:center;margin:0;background:#0b2413}
 #grpModal h2{margin:0 0 6px;font-size:19px}
 #grpModal p{margin:0 0 10px;font-size:14.5px;line-height:1.4}
@@ -3462,7 +3462,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-18f";
+const BUILD = "2026-12-18g";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4415,8 +4415,8 @@ function dpRender(){
   $("dtOpen").onclick = () => { window._dtOpen = true; dpRender(); };
   if (dtOpen) dtRender();
   const later = !!cur && decFor(key) !== decCur();
-  $("dpDec").innerHTML = `<button type="button" class="linkBtn" id="dpDecMod">${decCur() === "C" ? "<s>Années 90</s>" : "Années 90"}</button>` + (later ? `<div class="muted" style="margin-top:2px">Nouveau choix appliqué demain.</div>` : "");
-  $("dpDecMod").onclick = decOpen;   /* « Années 90 » en gris, barré si retirées (18/12, choix de Maxime) */
+  $("dpDec").innerHTML = `<button type="button" class="linkBtn" id="dpDecMod">${decCur() === "C" ? "sans années 90" : "avec années 90"}</button>` + (later ? `<div class="muted" style="margin-top:2px">Nouveau choix appliqué demain.</div>` : "");
+  $("dpDecMod").onclick = decOpen;   /* « avec années 90 » / « sans années 90 », en jaune (18/12, choix de Maxime) */
   lateRender();
   if (lsGet("ts_dec", null) === null && !$("dailyPage").classList.contains("hide")) decOpen();
 }
