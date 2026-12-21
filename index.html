@@ -729,8 +729,8 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <ul>
         <li>Une seule réponse par fiche, sans indice.</li>
         <li>Choisis tes niveaux et tes années. Seules les parties avec tous les niveaux sont classées.</li>
-        <li>Rejoue autant que tu veux&nbsp;: le classement de la semaine (du lundi au dimanche) garde ta meilleure partie, au nombre de joueurs trouvés, puis au plus petit nombre de fiches vues, puis au temps moyen.</li>
-        <li>Coche «&nbsp;Même tirage pour mes amis&nbsp;» pour leur envoyer un lien&nbsp;: pendant 15&nbsp;min, tout le monde joue les mêmes fiches, au niveau «&nbsp;Tous&nbsp;». À la fin, le classement de la partie s'affiche&nbsp;; elle compte aussi pour le classement de la semaine.</li>
+        <li>Rejoue autant que tu veux&nbsp;: le classement garde ta meilleure partie de la semaine (du lundi au dimanche) et ton record, au nombre de joueurs trouvés, puis au plus petit nombre de fiches vues, puis au temps moyen.</li>
+        <li>Coche «&nbsp;Même tirage pour mes amis&nbsp;» pour leur envoyer un lien&nbsp;: pendant 15&nbsp;min, tout le monde joue les mêmes fiches, au niveau «&nbsp;Tous&nbsp;». À la fin, le classement de la partie s'affiche&nbsp;; elle compte aussi pour le classement.</li>
         <li>Les médailles 1, 2 et 3 marquent les 3&nbsp;meilleurs scores de tous les temps&nbsp;; la coupe, ton propre record.</li>
       </ul></div>
       <div class="rsec" data-g="defi"><h3>Défi entre amis</h3>
@@ -747,8 +747,8 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <li>Les prêts comptent, les équipes réserves non. Chaque paire a au moins deux réponses&nbsp;: une seule suffit.</li>
         <li>Une seule réponse par paire, sans indice. «&nbsp;Passer&nbsp;» change de paire.</li>
         <li>Un joueur absent de notre base ne compte pas comme une erreur&nbsp;: essaie un autre nom.</li>
-        <li>Toutes les parties sont classées. Le classement de la semaine (du lundi au dimanche) garde ta meilleure partie, au nombre de paires trouvées.</li>
-        <li>Coche «&nbsp;Même tirage pour mes amis&nbsp;» pour leur envoyer un lien&nbsp;: pendant 15&nbsp;min, tout le monde joue les mêmes paires. À la fin, le classement de la partie s'affiche&nbsp;; elle compte aussi pour le classement de la semaine.</li>
+        <li>Toutes les parties sont classées. Le classement garde ta meilleure partie de la semaine (du lundi au dimanche) et ton record, au nombre de paires trouvées.</li>
+        <li>Coche «&nbsp;Même tirage pour mes amis&nbsp;» pour leur envoyer un lien&nbsp;: pendant 15&nbsp;min, tout le monde joue les mêmes paires. À la fin, le classement de la partie s'affiche&nbsp;; elle compte aussi pour le classement.</li>
         <li>Les médailles 1, 2 et 3 marquent les 3&nbsp;meilleurs scores de tous les temps&nbsp;; la coupe, ton propre record.</li>
       </ul></div>
       <p class="small muted" style="margin:14px 0 0">Sources des statistiques : Wikipédia et sites spécialisés.</p>
@@ -3332,13 +3332,15 @@ const CUP_D = "M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 
 const MEDAL_C = [null, ["#f2c94c", "#b8860b"], ["#d9dee3", "#8e979f"], ["#d58a4e", "#8a5326"]];   /* or, argent, bronze */
 const medalSvg = n => `<svg class="recTag medal" viewBox="0 0 24 24" aria-label="${n}${n === 1 ? "er" : "e"} meilleur score"><path d="M6.5 1h4.2l2.6 7.2H9.1zM17.5 1h-4.2l-2.6 7.2h4.2z" fill="${MEDAL_C[n][1]}"/><circle cx="12" cy="15" r="8" fill="${MEDAL_C[n][0]}" stroke="${MEDAL_C[n][1]}" stroke-width="1.4"/><text x="12" y="18.6" text-anchor="middle" font-family="Barlow, Arial, sans-serif" font-weight="700" font-size="10.5" fill="#1d2a20">${n}</text></svg>`;
 const cupSvg = `<svg class="recTag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="record"><path d="${CUP_D}"/></svg>`;
-const recTag = r => r.medal ? medalSvg(r.medal) : r.rec ? cupSvg : "";
-const recLeg = rows => { const m = rows.some(r => r.medal), c = rows.some(r => r.rec && !r.medal);   /* légende : médailles, puis coupe (14/12) */
-  return m || c ? `<div class="decLeg recLeg">${m ? medalSvg(1) + "meilleurs scores de tous les temps" : ""}${c ? `<span${m ? ' class="lg2"' : ""}>${cupSvg}record personnel</span>` : ""}</div>` : ""; };
-const rowCls = (r, me) => [me && !r.rec ? "me" : "",   /* ligne record du joueur : pas de jaune, coupe ou médaille seulement (14/12, Maxime) */ r.rec ? "rec" : "", r.medal ? "m" + r.medal : ""].join(" ").trim();
+/* coupe seulement sur le record du joueur lui-même ; les records des autres restent sans pictogramme (21/12, Maxime) */
+const myRec = r => !!r.rec && !!myPseudo() && (r.pseudo || "").trim().toLowerCase() === myPseudo().trim().toLowerCase();
+const recTag = r => r.medal ? medalSvg(r.medal) : myRec(r) ? cupSvg : "";
+const recLeg = rows => { const m = rows.some(r => r.medal), c = rows.some(r => myRec(r) && !r.medal);   /* légende : médailles, puis coupe (14/12) */
+  return m || c ? `<div class="decLeg recLeg">${m ? medalSvg(1) + "meilleurs scores de tous les temps" : ""}${c ? `<span${m ? ' class="lg2"' : ""}>${cupSvg}ton record</span>` : ""}</div>` : ""; };
+const rowCls = (r, me) => [me && !r.rec ? "me" : "",   /* ligne record du joueur : pas de jaune, coupe ou médaille seulement (14/12, Maxime) */ r.rec ? "rec" : "", myRec(r) ? "myrec" : "", r.medal ? "m" + r.medal : ""].join(" ").trim();
 const meLine = (rows, mi, g) =>   /* seulement « Tu es 3e » : plus de nombre de joueurs (07/12, 23 h 07, Maxime) */
   !rows.length ? (g ? "Personne du groupe n'a encore été classé." : "Personne n'a encore été classé.") : mi >= 0 ? `Tu es ${rangTxt(rows[mi].rk)}` : "";
-const RK_SUB = `<div class="rkSub">Classement de la semaine</div>`;
+const RK_SUB = `<div class="rkSub">Classement</div>`;   /* plus « de la semaine » : les records restent d'une semaine sur l'autre (21/12, Maxime) */
 async function showClmRank(el, quiet, combo){
   const d = clmDay();
   combo = d.last || "tous-toutes";   // la partie classée du jour (niveau « Tous ») ; le classement réunit toutes les époques
@@ -3500,7 +3502,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-21b";
+const BUILD = "2026-12-21c";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4883,7 +4885,7 @@ function rankImageData(bx){
   const cell = td => { const d = [...td.querySelectorAll("i:not(.no90)")].map(i => +((i.className.match(/d(\d)/) || [])[1]));   /* point gris à part (02/12 : il sortait en rouge) */
     if (d.length) return { dots: d, no90: !!td.querySelector("i.no90") };
     const cl = td.cloneNode(true); cl.querySelectorAll(".recTag").forEach(e => e.remove()); return { t: cl.textContent.trim() }; };   /* étiquette « record » retirée du pseudo (07/12) */
-  const all = tr.map(t => ({ me: t.classList.contains("me"), rec: t.classList.contains("rec"), medal: +((t.className.match(/\bm([123])\b/) || [])[1] || 0), c: [...t.cells].map(cell) }));
+  const all = tr.map(t => ({ me: t.classList.contains("me"), rec: t.classList.contains("rec"), myrec: t.classList.contains("myrec"), medal: +((t.className.match(/\bm([123])\b/) || [])[1] || 0), c: [...t.cells].map(cell) }));
   const N = 15;   /* 15 lignes sur l'image, pour tous les classements (18/12, demande de Maxime) */
   const top = all.slice(0, N), mi = all.findIndex(r => r.me);
   const gap = mi >= N;
@@ -4943,18 +4945,18 @@ function drawRankCard(d){
     x.textAlign = "left"; x.fillStyle = fg; x.font = (r.me ? "700 " : "600 ") + "40px Barlow, Arial, sans-serif";
     const nm = fit((r.c[1] && r.c[1].t) || "", right - 255 - (r.rec || r.medal ? 50 : 0)); x.fillText(nm, 245, y);
     if (r.medal) drawMedal(x, 245 + x.measureText(nm).width + 30, y - 15, 19, r.medal);
-    else if (r.rec) { const cx = 245 + x.measureText(nm).width + 12; x.save(); x.translate(cx, y - 34); x.scale(1.6, 1.6); x.strokeStyle = "#8fd3ff"; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(CUP_D)); x.restore(); }   /* coupe bleue, comme le classement */
+    else if (r.myrec) { const cx = 245 + x.measureText(nm).width + 12; x.save(); x.translate(cx, y - 34); x.scale(1.6, 1.6); x.strokeStyle = "#8fd3ff"; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(CUP_D)); x.restore(); }   /* coupe bleue, comme le classement */
     y += RH;
   });
   if (d.rows.some(r => r.c.some(v => v.no90))) {   /* légende du point gris (02/12) */
     x.textAlign = "left"; x.fillStyle = "#9aa59c"; x.beginPath(); x.arc(162, y - 26, 4, 0, Math.PI*2); x.fill();
     x.font = "500 26px Barlow, Arial, sans-serif"; x.fillText("sans les années 90", 180, y - 17);
   }
-  const lgM = d.rows.some(r => r.medal), lgC = d.rows.some(r => r.rec && !r.medal);   /* légende : médailles, puis coupe (14/12) */
+  const lgM = d.rows.some(r => r.medal), lgC = d.rows.some(r => r.myrec && !r.medal);   /* légende : médailles, puis coupe (14/12) */
   if (lgM || lgC) { let lx = 152; x.textAlign = "left"; x.font = "500 26px Barlow, Arial, sans-serif";
     if (lgM) { drawMedal(x, lx + 11, y - 26, 13, 1); x.fillStyle = "#9aa59c"; x.font = "500 26px Barlow, Arial, sans-serif"; x.textAlign = "left"; const t = "meilleurs scores de tous les temps"; x.fillText(t, lx + 32, y - 17); lx += 32 + x.measureText(t).width + 34; }
     if (lgC) { x.save(); x.translate(lx, y - 41); x.scale(1.1, 1.1); x.strokeStyle = "#8fd3ff"; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(CUP_D)); x.restore();
-      x.fillStyle = "#9aa59c"; x.font = "500 26px Barlow, Arial, sans-serif"; x.textAlign = "left"; x.fillText("record personnel", lx + 34, y - 17); }
+      x.fillStyle = "#9aa59c"; x.font = "500 26px Barlow, Arial, sans-serif"; x.textAlign = "left"; x.fillText("ton record", lx + 34, y - 17); }
   }
   x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "600 34px Barlow, Arial, sans-serif"; x.fillText("tallandsmallplayers.com", W/2, H - 150);
   return c;
