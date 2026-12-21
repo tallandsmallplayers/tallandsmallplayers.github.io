@@ -474,6 +474,9 @@ body:not(.home-bg) .playcount{display:none}
 .mdRank h3{display:none}
 #dtCount{font-family:inherit;font-size:13px;font-weight:400;margin-left:8px}
 #dtBox .lbl{font-size:13px}
+/* Entraînement ouvert : page à part, sans le bloc des 5 fiches du jour (21/12, demande de Maxime) */
+#dailyPage.training > .clmPickCard:not(#dpTrain){display:none} #dtBox.amisMode > .lbl,#dtBox.amisMode > .levels,#dtBox.amisMode > #dtClubBox{display:none} #dailyPage.training #dpTrain{margin-top:0 !important}
+#dtLg{display:grid;gap:6px;grid-template-columns:1fr 1.5fr 1fr} #dtLg button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal;white-space:nowrap;overflow:hidden}
 #dtGo{margin-top:12px}
 .oneLine{white-space:nowrap;overflow:hidden}
 #dtBox .levels button{padding-top:3px;padding-bottom:3px}
@@ -682,9 +685,15 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <div class="levels" id="dtLv"><button data-v="tous">Tous</button><button data-v="facile">Facile</button><button data-v="moyen">Moyen</button><button data-v="difficile">Difficile</button></div>
         <div class="lbl" style="margin-top:8px">Années</div>
         <div class="levels" id="dtEra"><button data-v="toutes">Toutes</button><button data-v="90">1990</button><button data-v="00">2000</button><button data-v="10">2010</button><button data-v="20">2020</button></div>
-        <div class="lbl" style="margin-top:8px" id="dtClubLbl">Club ou pays</div>   <!-- club ou nationalité dans un même bloc (17/12, demande de Maxime) -->
-        <div id="dtClubBox"><div class="dtChips" id="dtClubs"></div><input id="dtClubIn" placeholder="Filtrer (jusqu'à 3 clubs ou pays)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div id="dtClubSug" class="hide"></div></div>
+        <div class="lbl" style="margin-top:8px">Championnat</div>   <!-- 5 grands championnats (21/12, demande de Maxime) -->
+        <div class="levels" id="dtLg"><button data-v="tous">Tous</button><button data-v="l1">Ligue 1</button><button data-v="it">Calcio</button><button data-v="de">Bundesliga</button><button data-v="pl">Premier League</button><button data-v="es">Liga</button></div>
+        <div class="lbl" style="margin-top:8px" id="dtClubLbl">Clubs / Nationalités</div>   <!-- club ou nationalité dans un même bloc (17/12, demande de Maxime) -->
+        <div id="dtClubBox"><div class="dtChips" id="dtClubs"></div><input id="dtClubIn" placeholder="Filtrer (jusqu'à 3 clubs / nationalités)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div id="dtClubSug" class="hide"></div></div>
+        <div id="dtAmisZone" style="margin:10px 0 12px">   <!-- entraînement entre amis (21/12, demande de Maxime) : décochée par défaut -->
+          <label class="pubRow" id="dtAmisRow" style="margin:0"><input type="checkbox" id="dtAmis"> Même tirage pour mes amis</label>
+          <div id="dtAmisInfo" class="hide" style="text-align:center;line-height:1.25"></div></div>
         <button class="primary" id="dtGo" style="width:100%">Commencer l'entraînement</button>
+        <div class="rank hide" id="dtAmisPickRank" style="margin-top:14px"></div>
       </div>
       <div class="small muted" id="dtLock" style="text-align:center">Disponible après la partie du jour.</div>
       <button class="primary hide" id="dtOpen" type="button" style="width:100%">S'entraîner</button>   <!-- bloc fermé après la partie du jour, ouvert au clic (11/12, choix B de Maxime) -->
@@ -789,7 +798,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
         <button id="shareCopy" class="hide" style="flex:0 0 auto">Copier</button>
       </div>
       <div class="small muted" id="shareMsg" style="margin-bottom:8px"></div>
-      <div class="rank hide" id="clmAmisBox" style="margin-bottom:14px"></div><div class="rank hide" id="rankBox"></div>
+      <div class="rank hide" id="clmAmisBox" style="margin-bottom:14px"></div><div class="rank hide" id="dtAmisBox" style="margin-bottom:14px"></div><div class="rank hide" id="rankBox"></div>
       <div class="row resFoot">
         <button id="shareImg" class="mini">📸 Partager mon score à des amis</button>
         <button data-home class="mini" id="resHome">Accueil</button>
@@ -1009,7 +1018,7 @@ const PLAYERS = [
  {n:"Jean-Pierre Papin", b:"1963-11-05", d:"moyen", a:["papin", "jpp"], p:"Attaquant", c:"France", r:[["1981-82", "INF Vichy", "Division 3", 17, 3],["1982-83", "INF Vichy", "Division 3", 3, 0],["1983-84", "INF Vichy", "Division 3", 29, 10],["1984-85", "Valenciennes FC", "Division 2", 33, 15],["1985-86", "Club Bruges", "Belgique D1", 33, 21],["1986-87", "Olympique de Marseille", "Division 1", 33, 13],["1987-88", "Olympique de Marseille", "Division 1", 37, 19],["1988-89", "Olympique de Marseille", "Division 1", 35, 22],["1989-90", "Olympique de Marseille", "Division 1", 36, 30],["1990-91", "Olympique de Marseille", "Division 1", 36, 23],["1991-92", "Olympique de Marseille", "Division 1", 37, 27],["1992-93", "AC Milan", "Serie A", 22, 13],["1993-94", "AC Milan", "Serie A", 18, 5],["1994-95", "Bayern Munich", "Bundesliga", 7, 1],["1995-96", "Bayern Munich", "Bundesliga", 20, 2],["1996-97", "Girondins de Bordeaux", "Division 1", 32, 16],["1997-98", "Girondins de Bordeaux", "Division 1", 23, 6],["1998-99", "EA Guingamp", "Division 2", 10, 3],["1999-00", "JS Saint-Pierroise", "DH", 12, 4],["2000-01", "JS Saint-Pierroise", "DH", 15, 9],["2001-02", "US Lège-Cap-Ferret", "CFA 2", 24, 8],["2002-03", "US Lège-Cap-Ferret", "CFA 2", 17, 7],["2003-04", "US Lège-Cap-Ferret", "CFA 2", 16, 9]]},
  {n:"Fabrizio Ravanelli", b:"1968-12-11", d:"moyen", a:["ravanelli"], p:"Attaquant", c:"Italie", r:[["1986-87", "Pérouse", "Serie C2", 26, 5],["1987-88", "Pérouse", "Serie C2", 32, 23],["1988-89", "Pérouse", "Serie B", 32, 13],["1989-90", "Avellino", "Serie B", 7, 0],["1989-90", "Casertana", "Serie C1", 27, 12],["1990-91", "Reggiana", "Serie B", 34, 16],["1991-92", "Reggiana", "Serie B", 32, 8],["1992-93", "Juventus", "Serie A", 22, 5],["1993-94", "Juventus", "Serie A", 30, 9],["1994-95", "Juventus", "Serie A", 33, 15],["1995-96", "Juventus", "Serie A", 26, 12],["1996-97", "Middlesbrough", "Premier League", 33, 16],["1997-98", "Middlesbrough", "D2 anglaise", 2, 1],["1997-98", "Olympique de Marseille", "Division 1", 21, 9],["1998-99", "Olympique de Marseille", "Division 1", 29, 13],["1999-00", "Olympique de Marseille", "Division 1", 14, 6],["1999-00", "Lazio Rome", "Serie A", 16, 2],["2000-01", "Lazio Rome", "Serie A", 11, 2],["2001-02", "Derby County", "Premier League", 31, 9],["2002-03", "Derby County", "D2 anglaise", 19, 5],["2003-04", "Dundee FC", "Écosse D1", 5, 0],["2003-04", "Pérouse", "Serie A", 15, 6],["2004-05", "Pérouse", "Serie B", 24, 3]]},
  {n:"Franck Ribéry", b:"1983-04-07", d:"facile", a:["ribery", "ribéry"], p:"Ailier", c:"France", r:[["2000-01", "US Boulogne", "CFA", 4, 1],["2001-02", "US Boulogne", "National", 24, 5],["2002-03", "Olympique d'Alès", "National", 19, 1],["2003-04", "Stade brestois", "National", 35, 3],["2004-05", "FC Metz", "Ligue 1", 20, 2],["2004-05", "Galatasaray", "Süper Lig", 14, 0],["2005-06", "Olympique de Marseille", "Ligue 1", 35, 6],["2006-07", "Olympique de Marseille", "Ligue 1", 25, 5],["2007-08", "Bayern Munich", "Bundesliga", 28, 11],["2008-09", "Bayern Munich", "Bundesliga", 25, 9],["2009-10", "Bayern Munich", "Bundesliga", 19, 4],["2010-11", "Bayern Munich", "Bundesliga", 25, 7],["2011-12", "Bayern Munich", "Bundesliga", 32, 12],["2012-13", "Bayern Munich", "Bundesliga", 27, 10],["2013-14", "Bayern Munich", "Bundesliga", 22, 10],["2014-15", "Bayern Munich", "Bundesliga", 15, 5],["2015-16", "Bayern Munich", "Bundesliga", 13, 2],["2016-17", "Bayern Munich", "Bundesliga", 22, 5],["2017-18", "Bayern Munich", "Bundesliga", 20, 5],["2018-19", "Bayern Munich", "Bundesliga", 25, 6],["2019-20", "Fiorentina", "Serie A", 21, 3],["2020-21", "Fiorentina", "Serie A", 29, 2],["2021-22", "Salernitana", "Serie A", 23, 0],["2022-23", "Salernitana", "Serie A", 1, 0]]},
- {n:"George Weah", b:"1966-10-01", d:"facile", a:["weah"], p:"Attaquant", c:"Liberia", r:[["1988-89", "AS Monaco", "Division 1", 23, 14],["1989-90", "AS Monaco", "Division 1", 17, 5],["1990-91", "AS Monaco", "Division 1", 29, 10],["1991-92", "AS Monaco", "Division 1", 34, 18],["1992-93", "Paris SG", "Division 1", 30, 14],["1993-94", "Paris SG", "Division 1", 32, 11],["1994-95", "Paris SG", "Division 1", 34, 7],["1995-96", "AC Milan", "Serie A", 26, 11],["1996-97", "AC Milan", "Serie A", 28, 13],["1997-98", "AC Milan", "Serie A", 24, 10],["1998-99", "AC Milan", "Serie A", 26, 8],["1999-00", "AC Milan", "Serie A", 10, 4],["1999-00", "Chelsea (prêt)", "Premier League", 11, 3],["2000-01", "Manchester City", "Premier League", 7, 1],["2000-01", "Olympique de Marseille", "Division 1", 19, 5]]},
+ {n:"George Weah", b:"1966-10-01", d:"facile", a:["weah"], p:"Attaquant", c:"Libéria", r:[["1988-89", "AS Monaco", "Division 1", 23, 14],["1989-90", "AS Monaco", "Division 1", 17, 5],["1990-91", "AS Monaco", "Division 1", 29, 10],["1991-92", "AS Monaco", "Division 1", 34, 18],["1992-93", "Paris SG", "Division 1", 30, 14],["1993-94", "Paris SG", "Division 1", 32, 11],["1994-95", "Paris SG", "Division 1", 34, 7],["1995-96", "AC Milan", "Serie A", 26, 11],["1996-97", "AC Milan", "Serie A", 28, 13],["1997-98", "AC Milan", "Serie A", 24, 10],["1998-99", "AC Milan", "Serie A", 26, 8],["1999-00", "AC Milan", "Serie A", 10, 4],["1999-00", "Chelsea (prêt)", "Premier League", 11, 3],["2000-01", "Manchester City", "Premier League", 7, 1],["2000-01", "Olympique de Marseille", "Division 1", 19, 5]]},
  {n:"David Ginola", b:"1967-01-25", d:"moyen", a:["ginola"], p:"Ailier", c:"France", r:[["1985-86", "Sporting Toulon", "Division 1", 14, 0],["1986-87", "Sporting Toulon", "Division 1", 35, 0],["1987-88", "Sporting Toulon", "Division 1", 33, 4],["1988-89", "Racing Paris", "Division 1", 29, 7],["1989-90", "Racing Paris", "Division 1", 32, 1],["1990-91", "Stade brestois", "Division 1", 33, 6],["1991-92", "Stade brestois", "Division 2", 17, 8],["1991-92", "Paris SG", "Division 1", 15, 3],["1992-93", "Paris SG", "Division 1", 34, 6],["1993-94", "Paris SG", "Division 1", 38, 13],["1994-95", "Paris SG", "Division 1", 28, 11],["1995-96", "Newcastle United", "Premier League", 34, 5],["1996-97", "Newcastle United", "Premier League", 24, 1],["1997-98", "Tottenham Hotspur", "Premier League", 34, 6],["1998-99", "Tottenham Hotspur", "Premier League", 30, 3],["1999-00", "Tottenham Hotspur", "Premier League", 36, 4],["2000-01", "Aston Villa", "Premier League", 27, 3],["2001-02", "Aston Villa", "Premier League", 5, 0],["2001-02", "Everton", "Premier League", 5, 0]]},
  {n:"Youri Djorkaeff", b:"1968-03-09", d:"moyen", a:["djorkaeff", "djorkaef"], p:"Milieu offensif", c:"France", r:[["1984-85", "Grenoble", "Division 2", 3, 0],["1985-86", "Grenoble", "Division 2", 6, 0],["1986-87", "Grenoble", "National", 26, 4],["1987-88", "Grenoble", "Division 2", 19, 8],["1988-89", "Grenoble", "Division 2", 25, 11],["1989-90", "Grenoble", "Division 2", 3, 0],["1989-90", "RC Strasbourg", "Division 2", 28, 21],["1990-91", "RC Strasbourg", "Division 2", 7, 4],["1990-91", "AS Monaco", "Division 1", 20, 5],["1991-92", "AS Monaco", "Division 1", 35, 9],["1992-93", "AS Monaco", "Division 1", 32, 11],["1993-94", "AS Monaco", "Division 1", 35, 20],["1994-95", "AS Monaco", "Division 1", 33, 14],["1995-96", "Paris SG", "Division 1", 35, 13],["1996-97", "Inter Milan", "Serie A", 33, 14],["1997-98", "Inter Milan", "Serie A", 29, 8],["1998-99", "Inter Milan", "Serie A", 25, 8],["1999-00", "FC Kaiserslautern", "Bundesliga", 25, 11],["2000-01", "FC Kaiserslautern", "Bundesliga", 26, 3],["2001-02", "FC Kaiserslautern", "Bundesliga", 4, 0],["2001-02", "Bolton Wanderers", "Premier League", 12, 4],["2002-03", "Bolton Wanderers", "Premier League", 36, 7],["2003-04", "Bolton Wanderers", "Premier League", 27, 9],["2004-05", "Blackburn Rovers", "Premier League", 3, 0],["2005-06", "MetroStars", "MLS", 24, 10],["2006-07", "New York Red Bulls", "MLS", 21, 2]]},
  {n:"Michael Essien", b:"1982-12-03", d:"moyen", a:["essien"], p:"Milieu", c:"Ghana", r:[["2000-01", "SC Bastia", "Division 1", 13, 1],["2001-02", "SC Bastia", "Division 1", 24, 4],["2002-03", "SC Bastia", "Ligue 1", 29, 6],["2003-04", "Olympique lyonnais", "Ligue 1", 34, 3],["2004-05", "Olympique lyonnais", "Ligue 1", 37, 4],["2005-06", "Chelsea", "Premier League", 31, 2],["2006-07", "Chelsea", "Premier League", 33, 2],["2007-08", "Chelsea", "Premier League", 27, 6],["2008-09", "Chelsea", "Premier League", 11, 1],["2009-10", "Chelsea", "Premier League", 14, 3],["2010-11", "Chelsea", "Premier League", 33, 3],["2011-12", "Chelsea", "Premier League", 14, 0],["2012-13", "Real Madrid (prêt)", "Liga", 21, 2],["2013-14", "Chelsea", "Premier League", 5, 0],["2013-14", "AC Milan", "Serie A", 7, 0],["2014-15", "AC Milan", "Serie A", 13, 0],["2015-16", "Panathinaikos", "Grèce D1", 13, 1],["2017-18", "Persib Bandung", "Indonésie D1", 29, 5],["2018-19", "Sabail", "Azerbaïdjan D1", 4, 0],["2019-20", "Sabail", "Azerbaïdjan D1", 10, 0]]},
@@ -1982,7 +1991,21 @@ const PLAYERS = [
  {n:"Landon Donovan", b:"1982-03-04", d:"difficile", a:["donovan", "landon donovan"], p:"Attaquant", c:"États-Unis", x:"2026-12-16", r:[["2000-01", "San Jose Earthquakes (prêt)", "MLS", 22, 7],["2001-02", "San Jose Earthquakes (prêt)", "MLS", 20, 7],["2002-03", "San Jose Earthquakes (prêt)", "MLS", 22, 12],["2003-04", "San Jose Earthquakes (prêt)", "MLS", 23, 6],["2004-05", "Bayer Leverkusen", "Bundesliga", 7, 0],["2004-05", "LA Galaxy", "MLS", 22, 12],["2005-06", "LA Galaxy", "MLS", 24, 12],["2006-07", "LA Galaxy", "MLS", 25, 8],["2007-08", "LA Galaxy", "MLS", 25, 20],["2008-09", "LA Galaxy", "MLS", 25, 12],["2008-09", "Bayern Munich (prêt)", "Bundesliga", 6, 0],["2009-10", "LA Galaxy", "MLS", 24, 7],["2009-10", "Everton (prêt)", "Premier League", 10, 2],["2010-11", "LA Galaxy", "MLS", 23, 12],["2011-12", "LA Galaxy", "MLS", 26, 9],["2011-12", "Everton (prêt)", "Premier League", 7, 0],["2012-13", "LA Galaxy", "MLS", 22, 10],["2013-14", "LA Galaxy", "MLS", 31, 10],["2015-16", "LA Galaxy", "MLS", 6, 1],["2017-18", "León", "Liga MX", 6, 0]]},
  {n:"Guillermo Ochoa", b:"1985-07-13", d:"moyen", a:["ochoa", "guillermo ochoa"], p:"Gardien", c:"Mexique", h:1, x:"2026-12-16", r:[["2003-04", "Club América", "Liga MX", 12, 0],["2004-05", "Club América", "Liga MX", 25, 0],["2005-06", "Club América", "Liga MX", 28, 0],["2006-07", "Club América", "Liga MX", 32, 0],["2007-08", "Club América", "Liga MX", 24, 0],["2008-09", "Club América", "Liga MX", 32, 0],["2009-10", "Club América", "Liga MX", 26, 0],["2010-11", "Club América", "Liga MX", 32, 0],["2011-12", "AC Ajaccio", "Ligue 1", 37, 0],["2012-13", "AC Ajaccio", "Ligue 1", 38, 0],["2013-14", "AC Ajaccio", "Ligue 1", 37, 0],["2015-16", "Málaga CF", "Liga", 11, 0],["2016-17", "Grenade", "Liga", 38, 0],["2017-18", "Standard de Liège", "Belgique D1", 29, 0],["2018-19", "Standard de Liège", "Belgique D1", 30, 0],["2019-20", "Club América", "Liga MX", 23, 0],["2020-21", "Club América", "Liga MX", 28, 0],["2021-22", "Club América", "Liga MX", 31, 0],["2022-23", "Club América", "Liga MX", 16, 0],["2022-23", "Salernitana", "Serie A", 20, 0],["2023-24", "Salernitana", "Serie A", 21, 0],["2024-25", "AVS", "Primeira Liga", 23, 0],["2025-26", "AEL Limassol", "Chypre D1", 22, 0]]},
  {n:"Thomas Gravesen", b:"1976-03-11", d:"moyen", a:["gravesen", "thomas gravesen"], p:"Milieu défensif", c:"Danemark", x:"2026-12-16", r:[["1995-96", "Vejle BK", "Danemark D1", 28, 2],["1996-97", "Vejle BK", "Danemark D1", 30, 8],["1997-98", "Hambourg SV", "Bundesliga", 26, 2],["1998-99", "Hambourg SV", "Bundesliga", 22, 3],["1999-00", "Hambourg SV", "Bundesliga", 26, 1],["2000-01", "Everton", "Premier League", 32, 2],["2001-02", "Everton", "Premier League", 25, 2],["2002-03", "Everton", "Premier League", 33, 1],["2003-04", "Everton", "Premier League", 30, 2],["2004-05", "Everton", "Premier League", 21, 4],["2004-05", "Real Madrid", "Liga", 17, 1],["2005-06", "Real Madrid", "Liga", 17, 0],["2006-07", "Celtic Glasgow", "Écosse D1", 22, 6],["2007-08", "Everton (prêt)", "Premier League", 8, 0]]},
- {n:"André Schürrle", b:"1990-11-06", d:"moyen", a:["schurrle", "schuerrle", "andre schurrle"], p:"Ailier", c:"Allemagne", h:1, x:"2026-12-16", r:[["2009-10", "Mayence", "Bundesliga", 33, 5],["2010-11", "Mayence", "Bundesliga", 33, 15],["2011-12", "Bayer Leverkusen", "Bundesliga", 31, 7],["2012-13", "Bayer Leverkusen", "Bundesliga", 34, 11],["2013-14", "Chelsea", "Premier League", 30, 8],["2014-15", "Chelsea", "Premier League", 14, 3],["2014-15", "VfL Wolfsburg", "Bundesliga", 14, 1],["2015-16", "VfL Wolfsburg", "Bundesliga", 29, 9],["2016-17", "Borussia Dortmund", "Bundesliga", 15, 2],["2017-18", "Borussia Dortmund", "Bundesliga", 18, 1],["2018-19", "Fulham (prêt)", "Premier League", 24, 6],["2019-20", "Spartak Moscou (prêt)", "Premier League russe", 13, 1]]}
+ {n:"André Schürrle", b:"1990-11-06", d:"moyen", a:["schurrle", "schuerrle", "andre schurrle"], p:"Ailier", c:"Allemagne", h:1, x:"2026-12-16", r:[["2009-10", "Mayence", "Bundesliga", 33, 5],["2010-11", "Mayence", "Bundesliga", 33, 15],["2011-12", "Bayer Leverkusen", "Bundesliga", 31, 7],["2012-13", "Bayer Leverkusen", "Bundesliga", 34, 11],["2013-14", "Chelsea", "Premier League", 30, 8],["2014-15", "Chelsea", "Premier League", 14, 3],["2014-15", "VfL Wolfsburg", "Bundesliga", 14, 1],["2015-16", "VfL Wolfsburg", "Bundesliga", 29, 9],["2016-17", "Borussia Dortmund", "Bundesliga", 15, 2],["2017-18", "Borussia Dortmund", "Bundesliga", 18, 1],["2018-19", "Fulham (prêt)", "Premier League", 24, 6],["2019-20", "Spartak Moscou (prêt)", "Premier League russe", 13, 1]]},
+ {n:"Malcom", b:"1997-02-26", d:"moyen", a:["malcom", "malcolm"], p:"Ailier", c:"Brésil", x:"2026-12-22", r:[["2014-15", "Corinthians", "Série A (Brésil)", 20, 2],["2015-16", "Corinthians", "Série A (Brésil)", 31, 5],["2015-16", "Girondins de Bordeaux", "Ligue 1", 12, 1],["2016-17", "Girondins de Bordeaux", "Ligue 1", 37, 7],["2017-18", "Girondins de Bordeaux", "Ligue 1", 35, 12],["2018-19", "FC Barcelone", "Liga", 15, 1],["2019-20", "Zénith Saint-Pétersbourg", "Premier League russe", 12, 4],["2020-21", "Zénith Saint-Pétersbourg", "Premier League russe", 21, 3],["2021-22", "Zénith Saint-Pétersbourg", "Premier League russe", 24, 8],["2022-23", "Zénith Saint-Pétersbourg", "Premier League russe", 27, 23],["2023-24", "Al-Hilal", "Arabie saoudite D1", 31, 15],["2024-25", "Al-Hilal", "Arabie saoudite D1", 30, 9],["2025-26", "Al-Hilal", "Arabie saoudite D1", 33, 7],["2026-27", "Al-Hilal", "Arabie saoudite D1", 1, 1],["2026-27", "Al Jazira", "UAE Pro League", 9, 3]]},
+ {n:"Jacques Abardonado", b:"1978-05-27", d:"difficile", a:["abardonado", "jacques abardonado"], p:"Défenseur", c:"France", x:"2026-12-22", r:[["1998-99", "Olympique de Marseille", "Division 1", 2, 0],["1999-00", "Olympique de Marseille", "Division 1", 13, 2],["2000-01", "Olympique de Marseille", "Division 1", 18, 1],["2001-02", "FC Lorient", "Division 1", 28, 0],["2002-03", "OGC Nice", "Ligue 1", 38, 1],["2003-04", "OGC Nice", "Ligue 1", 34, 0],["2004-05", "OGC Nice", "Ligue 1", 31, 0],["2005-06", "OGC Nice", "Ligue 1", 32, 1],["2006-07", "OGC Nice", "Ligue 1", 30, 0],["2007-08", "OGC Nice", "Ligue 1", 10, 0],["2007-08", "FC Nuremberg", "Bundesliga", 10, 0],["2008-09", "FC Nuremberg", "2. Bundesliga", 1, 0],["2008-09", "Valenciennes FC", "Ligue 1", 18, 0],["2009-10", "Valenciennes FC", "Ligue 1", 15, 0],["2010-11", "Grenoble Foot 38", "Ligue 2", 28, 0],["2011-12", "ÉFC Fréjus Saint-Raphaël", "National", 10, 0]]},
+ {n:"Hiroki Sakai", b:"1990-04-12", d:"moyen", a:["sakai", "hiroki sakai"], p:"Défenseur", c:"Japon", x:"2026-12-22", r:[["2010-11", "Kashiwa Reysol", "J2 League", 9, 1],["2011-12", "Kashiwa Reysol", "J1 League", 27, 0],["2012-13", "Kashiwa Reysol", "J1 League", 15, 1],["2012-13", "Hannover 96", "Bundesliga", 13, 0],["2013-14", "Hannover 96", "Bundesliga", 26, 1],["2014-15", "Hannover 96", "Bundesliga", 27, 0],["2015-16", "Hannover 96", "Bundesliga", 26, 1],["2016-17", "Olympique de Marseille", "Ligue 1", 35, 0],["2017-18", "Olympique de Marseille", "Ligue 1", 33, 0],["2018-19", "Olympique de Marseille", "Ligue 1", 27, 1],["2019-20", "Olympique de Marseille", "Ligue 1", 21, 0],["2020-21", "Olympique de Marseille", "Ligue 1", 29, 0],["2021-22", "Urawa Red Diamonds", "J1 League", 14, 2],["2022-23", "Urawa Red Diamonds", "J1 League", 20, 0],["2023-24", "Urawa Red Diamonds", "J1 League", 25, 2],["2024-25", "Urawa Red Diamonds", "J1 League", 10, 1],["2024-25", "Auckland FC", "A-League", 23, 3],["2025-26", "Auckland FC", "A-League", 18, 0],["2026-27", "Auckland FC", "A-League", 8, 2]]},
+ {n:"Koji Nakata", b:"1979-07-09", d:"difficile", a:["nakata", "koji nakata"], p:"Milieu défensif", c:"Japon", x:"2026-12-22", r:[["1998-99", "Kashima Antlers", "J1 League", 5, 1],["1999-00", "Kashima Antlers", "J1 League", 16, 4],["2000-01", "Kashima Antlers", "J1 League", 29, 4],["2001-02", "Kashima Antlers", "J1 League", 25, 8],["2002-03", "Kashima Antlers", "J1 League", 29, 6],["2003-04", "Kashima Antlers", "J1 League", 18, 3],["2004-05", "Kashima Antlers", "J1 League", 21, 1],["2004-05", "Olympique de Marseille", "Ligue 1", 5, 0],["2005-06", "Olympique de Marseille", "Ligue 1", 4, 0],["2005-06", "FC Bâle", "Suisse D1", 10, 1],["2006-07", "FC Bâle", "Suisse D1", 34, 1],["2007-08", "FC Bâle", "Suisse D1", 18, 1],["2008-09", "Kashima Antlers", "J1 League", 9, 0],["2009-10", "Kashima Antlers", "J1 League", 22, 1],["2010-11", "Kashima Antlers", "J1 League", 32, 3],["2011-12", "Kashima Antlers", "J1 League", 26, 2],["2012-13", "Kashima Antlers", "J1 League", 5, 0],["2013-14", "Kashima Antlers", "J1 League", 25, 0],["2014-15", "Kashima Antlers", "J1 League", 3, 0]]},
+ {n:"Rodrigo Taddei", b:"1980-03-06", d:"difficile", a:["taddei", "rodrigo taddei"], p:"Ailier", c:"Brésil", x:"2026-12-22", r:[["2000-01", "Palmeiras", "Série A (Brésil)", 13, 0],["2001-02", "Palmeiras", "Série A (Brésil)", 12, 1],["2002-03", "Siena", "Serie B", 25, 3],["2003-04", "Siena", "Serie A", 27, 8],["2004-05", "Siena", "Serie A", 21, 3],["2005-06", "AS Rome", "Serie A", 38, 8],["2006-07", "AS Rome", "Serie A", 29, 5],["2007-08", "AS Rome", "Serie A", 26, 6],["2008-09", "AS Rome", "Serie A", 28, 1],["2009-10", "AS Rome", "Serie A", 33, 2],["2010-11", "AS Rome", "Serie A", 23, 0],["2011-12", "AS Rome", "Serie A", 24, 1],["2012-13", "AS Rome", "Serie A", 4, 0],["2013-14", "AS Rome", "Serie A", 19, 2],["2014-15", "Pérouse", "Serie B", 25, 3],["2015-16", "Pérouse", "Serie B", 15, 0]]},
+ {n:"Teddy Bertin", b:"1969-08-06", d:"difficile", a:["bertin", "teddy bertin"], p:"Défenseur", c:"France", x:"2026-12-22", r:[["1991-92", "Le Havre AC", "Division 1", 18, 1],["1992-93", "Le Havre AC", "Division 1", 26, 2],["1993-94", "Le Havre AC", "Division 1", 36, 4],["1994-95", "Le Havre AC", "Division 1", 36, 0],["1995-96", "Le Havre AC", "Division 1", 35, 4],["1996-97", "Le Havre AC", "Division 1", 36, 7],["1997-98", "Olympique de Marseille", "Division 1", 21, 0],["1998-99", "RC Strasbourg", "Division 1", 34, 8],["1999-00", "RC Strasbourg", "Division 1", 34, 4],["2000-01", "RC Strasbourg", "Division 1", 34, 5],["2001-02", "RC Strasbourg", "Division 2", 38, 4],["2002-03", "RC Strasbourg", "Ligue 1", 12, 2],["2003-04", "LB Châteauroux", "Ligue 2", 37, 4],["2004-05", "LB Châteauroux", "Ligue 2", 37, 7],["2005-06", "LB Châteauroux", "Ligue 2", 30, 5],["2006-07", "LB Châteauroux", "Ligue 2", 33, 3]]},
+ {n:"Ceará", b:"1980-06-18", d:"moyen", a:["ceara"], p:"Défenseur", c:"Brésil", x:"2026-12-22", r:[["1999-00", "Santos FC", "Série A (Brésil)", 4, 0],["2001-02", "Santa Cruz", "Série A (Brésil)", 18, 0],["2002-03", "Coritiba", "Série A (Brésil)", 5, 0],["2003-04", "Coritiba", "Série A (Brésil)", 25, 1],["2004-05", "São Caetano", "Série A (Brésil)", 26, 1],["2005-06", "Internacional", "Série A (Brésil)", 13, 0],["2006-07", "Internacional", "Série A (Brésil)", 32, 3],["2007-08", "Internacional", "Série A (Brésil)", 10, 1],["2007-08", "Paris SG", "Ligue 1", 30, 1],["2008-09", "Paris SG", "Ligue 1", 37, 0],["2009-10", "Paris SG", "Ligue 1", 29, 0],["2010-11", "Paris SG", "Ligue 1", 20, 0],["2011-12", "Paris SG", "Ligue 1", 24, 1],["2012-13", "Cruzeiro", "Série A (Brésil)", 20, 1],["2013-14", "Cruzeiro", "Série A (Brésil)", 26, 0],["2014-15", "Cruzeiro", "Série A (Brésil)", 17, 0],["2015-16", "Cruzeiro", "Série A (Brésil)", 19, 1],["2016-17", "Internacional", "Série A (Brésil)", 12, 0],["2016-17", "Coritiba", "Série A (Brésil)", 6, 0],["2017-18", "América Mineiro", "Série B (Brésil)", 5, 0],["2017-18", "Internacional", "Série B (Brésil)", 1, 0]]},
+ {n:"André Luiz", b:"1974-11-14", d:"difficile", a:["andre luiz", "luiz"], p:"Milieu offensif", c:"Brésil", x:"2026-12-22", r:[["1993-94", "São Paulo", "Série A (Brésil)", 19, 1],["1994-95", "São Paulo", "Série A (Brésil)", 15, 1],["1995-96", "São Paulo", "Série A (Brésil)", 17, 3],["1996-97", "São Paulo", "Série A (Brésil)", 11, 1],["1997-98", "Corinthians", "Série A (Brésil)", 1, 0],["1997-98", "Tenerife", "Liga", 23, 0],["1998-99", "Tenerife", "Liga", 12, 2],["1999-00", "Tenerife", "Segunda División", 10, 0],["1999-00", "Cruzeiro", "Série A (Brésil)", 11, 1],["2000-01", "Corinthians", "Série A (Brésil)", 16, 1],["2001-02", "Olympique de Marseille", "Division 1", 22, 2],["2002-03", "Paris SG", "Ligue 1", 17, 1],["2003-04", "Corinthians", "Série A (Brésil)", 6, 0],["2004-05", "AC Ajaccio", "Ligue 1", 29, 6],["2005-06", "AC Ajaccio", "Ligue 1", 25, 0],["2006-07", "Santos FC", "Série A (Brésil)", 13, 0],["2007-08", "Jaguares de Chiapas", "Liga MX", 30, 2],["2008-09", "Jaguares de Chiapas", "Liga MX", 25, 2],["2009-10", "San Jose Earthquakes", "MLS", 7, 0],["2010-11", "San Jose Earthquakes", "MLS", 9, 0]]},
+ {n:"Frédéric Meyrieu", b:"1968-02-09", d:"difficile", a:["meyrieu", "frederic meyrieu"], p:"Milieu offensif", c:"France", x:"2026-12-22", r:[["1985-86", "Olympique de Marseille", "Division 1", 6, 1],["1986-87", "Olympique de Marseille", "Division 1", 11, 1],["1987-88", "Olympique de Marseille", "Division 1", 1, 0],["1987-88", "Le Havre AC", "Division 1", 17, 0],["1988-89", "Olympique de Marseille", "Division 1", 16, 0],["1989-90", "Girondins de Bordeaux", "Division 1", 7, 0],["1990-91", "Sporting Toulon", "Division 1", 28, 2],["1991-92", "Sporting Toulon", "Division 1", 35, 5],["1992-93", "Sporting Toulon", "Division 1", 32, 7],["1993-94", "RC Lens", "Division 1", 34, 4],["1994-95", "RC Lens", "Division 1", 35, 6],["1995-96", "RC Lens", "Division 1", 34, 7],["1996-97", "RC Lens", "Division 1", 21, 2],["1996-97", "FC Sion", "Suisse D1", 14, 1],["1997-98", "FC Metz", "Division 1", 32, 5],["1998-99", "FC Metz", "Division 1", 29, 3],["1999-00", "FC Metz", "Division 1", 26, 4],["2000-01", "FC Metz", "Division 1", 32, 6],["2001-02", "FC Metz", "Division 1", 26, 2]]},
+ {n:"Branko Bošković", b:"1980-06-21", d:"difficile", a:["boskovic", "branko boskovic"], p:"Milieu", c:"Monténégro", x:"2026-12-22", r:[["1997-98", "Mogren Budva", "D2 (Yougoslavie)", 22, 8],["1998-99", "Mogren Budva", "D2 (Yougoslavie)", 9, 0],["1998-99", "Étoile rouge de Belgrade", "D1 (Yougoslavie)", 6, 1],["1999-00", "Étoile rouge de Belgrade", "D1 (Yougoslavie)", 31, 9],["2000-01", "Étoile rouge de Belgrade", "D1 (Yougoslavie)", 32, 9],["2001-02", "Étoile rouge de Belgrade", "D1 (Yougoslavie)", 28, 2],["2002-03", "Étoile rouge de Belgrade", "D1 (Yougoslavie)", 24, 8],["2003-04", "Étoile rouge de Belgrade", "D1 (Yougoslavie)", 2, 1],["2003-04", "Paris SG", "Ligue 1", 24, 3],["2004-05", "Paris SG", "Ligue 1", 12, 0],["2005-06", "ES Troyes AC", "Ligue 1", 19, 0],["2006-07", "Rapid Vienne", "Autriche D1", 12, 2],["2007-08", "Rapid Vienne", "Autriche D1", 34, 8],["2008-09", "Rapid Vienne", "Autriche D1", 29, 6],["2009-10", "Rapid Vienne", "Autriche D1", 29, 3],["2010-11", "D.C. United", "MLS", 13, 0],["2011-12", "D.C. United", "MLS", 4, 0],["2012-13", "D.C. United", "MLS", 26, 1],["2012-13", "Rapid Vienne", "Autriche D1", 10, 1],["2013-14", "Rapid Vienne", "Autriche D1", 19, 3]]},
+ {n:"Noureddine Naybet", b:"1970-02-10", d:"moyen", a:["naybet", "noureddine naybet"], p:"Défenseur", c:"Maroc", x:"2026-12-22", r:[["1989-90", "Wydad AC", "Maroc D1", 0, 0],["1990-91", "Wydad AC", "Maroc D1", 0, 0],["1991-92", "Wydad AC", "Maroc D1", 0, 0],["1992-93", "Wydad AC", "Maroc D1", 0, 0],["1993-94", "FC Nantes", "Division 1", 34, 1],["1994-95", "Sporting CP", "Primeira Liga", 26, 2],["1995-96", "Sporting CP", "Primeira Liga", 28, 3],["1996-97", "Deportivo La Corogne", "Liga", 34, 1],["1997-98", "Deportivo La Corogne", "Liga", 31, 4],["1998-99", "Deportivo La Corogne", "Liga", 30, 1],["1999-00", "Deportivo La Corogne", "Liga", 25, 0],["2000-01", "Deportivo La Corogne", "Liga", 26, 1],["2001-02", "Deportivo La Corogne", "Liga", 24, 2],["2002-03", "Deportivo La Corogne", "Liga", 25, 1],["2003-04", "Deportivo La Corogne", "Liga", 16, 1],["2004-05", "Tottenham Hotspur", "Premier League", 27, 1],["2005-06", "Tottenham Hotspur", "Premier League", 3, 0]]},
+ {n:"Zé Elias", b:"1976-09-25", d:"difficile", a:["ze elias", "elias"], p:"Milieu défensif", c:"Brésil", x:"2026-12-22", r:[["1993-94", "Corinthians", "Série A (Brésil)", 19, 2],["1994-95", "Corinthians", "Série A (Brésil)", 27, 0],["1995-96", "Corinthians", "Série A (Brésil)", 15, 0],["1996-97", "Corinthians", "Série A (Brésil)", 1, 0],["1996-97", "Bayer Leverkusen", "Bundesliga", 23, 0],["1997-98", "Inter Milan", "Serie A", 20, 0],["1998-99", "Inter Milan", "Serie A", 13, 0],["1999-00", "Bologne", "Serie A", 19, 0],["2000-01", "Olympiakos", "Grèce D1", 18, 0],["2001-02", "Olympiakos", "Grèce D1", 15, 0],["2002-03", "Olympiakos", "Grèce D1", 16, 2],["2003-04", "Genoa", "Serie B", 19, 1],["2004-05", "Santos FC", "Série A (Brésil)", 11, 0],["2005-06", "Santos FC", "Série A (Brésil)", 14, 1],["2006-07", "Guarani", "Série B (Brésil)", 1, 0],["2006-07", "Omonia Nicosie", "Chypre D1", 12, 1],["2008-09", "SCR Altach", "Autriche D1", 16, 0]]},
+ {n:"Geovanni", b:"1980-01-11", d:"difficile", a:["geovanni"], p:"Milieu offensif", c:"Brésil", x:"2026-12-22", r:[["1997-98", "Cruzeiro", "Série A (Brésil)", 7, 0],["1998-99", "América Mineiro", "Série A (Brésil)", 15, 1],["1999-00", "Cruzeiro", "Série A (Brésil)", 14, 2],["2000-01", "Cruzeiro", "Série A (Brésil)", 17, 8],["2001-02", "FC Barcelone", "Liga", 21, 1],["2002-03", "FC Barcelone", "Liga", 5, 0],["2002-03", "Benfica", "Primeira Liga", 17, 3],["2003-04", "Benfica", "Primeira Liga", 21, 5],["2004-05", "Benfica", "Primeira Liga", 31, 6],["2005-06", "Benfica", "Primeira Liga", 25, 2],["2006-07", "Cruzeiro", "Série A (Brésil)", 12, 2],["2007-08", "Cruzeiro", "Série A (Brésil)", 2, 0],["2007-08", "Manchester City", "Premier League", 19, 3],["2008-09", "Hull City", "Premier League", 34, 8],["2009-10", "Hull City", "Premier League", 26, 3],["2010-11", "San Jose Earthquakes", "MLS", 12, 1],["2011-12", "Vitória", "Série B (Brésil)", 35, 3],["2012-13", "Vitória", "Série B (Brésil)", 2, 0],["2012-13", "América Mineiro", "Série B (Brésil)", 10, 1],["2013-14", "Bragantino", "Série B (Brésil)", 11, 1]]},
+ {n:"Edvin Murati", b:"1975-11-12", d:"difficile", a:["murati", "edvin murati"], p:"Milieu", c:"Albanie", x:"2026-12-22", r:[["1995-96", "LB Châteauroux", "Division 2", 31, 0],["1997-98", "Paris SG", "Division 1", 1, 0],["1998-99", "Fortuna Düsseldorf", "2. Bundesliga", 11, 0],["1999-00", "Paris SG", "Division 1", 16, 0],["2000-01", "LOSC Lille", "Division 1", 14, 1],["2001-02", "LOSC Lille", "Division 1", 16, 0],["2002-03", "Iraklis Salonique", "Grèce D1", 22, 2],["2003-04", "Iraklis Salonique", "Grèce D1", 21, 2],["2004-05", "Iraklis Salonique", "Grèce D1", 7, 2],["2005-06", "Iraklis Salonique", "Grèce D1", 16, 0],["2006-07", "Panserraikos", "Grèce D2", 22, 7],["2007-08", "Panserraikos", "Grèce D2", 3, 0]]}
 ];
 
 /* ---------- utilitaires ---------- */
@@ -2191,7 +2214,7 @@ function setGameTitle(kind, badge){   /* titre centré de l'écran de jeu (24/11
 function startGame(player, mode){
   $("clmFlash").textContent = ""; clearTimeout(window._presqueT); $("hints").style.display = "";
   $("clmLive").classList.add("hide"); $("careerCard").classList.remove("hide");
-  $("rankBox").classList.add("hide"); $("clmAmisBox").classList.add("hide");
+  $("rankBox").classList.add("hide"); $("clmAmisBox").classList.add("hide"); $("dtAmisBox").classList.add("hide");
   $("shareImg").classList.remove("hide");
   G = { p: player, mode, score: 100, tries: [], hintsUsed: {}, revealed: new Set(), over: false, expert: false };
   G.score = computeScore();
@@ -2205,7 +2228,7 @@ function startGame(player, mode){
   if (!$("gameLabel").innerHTML) $("gameLabel").style.display = "none";
   $("guessInput").value = ""; $("msg").textContent = ""; $("msg").className = "msg";
   $("guessCard").classList.remove("hide"); $("resultCard").classList.add("hide");
-  $("nextBtn").textContent = mode === "daily" ? (DAILY.idx + 1 < DAILY.list.length ? "Joueur suivant" : DAILY.train ? "Rejouer l'entraînement" : "Retour à l'accueil") : "Retour à l'accueil";
+  $("nextBtn").textContent = mode === "daily" ? (DAILY.idx + 1 < DAILY.list.length ? "Joueur suivant" : DAILY.train ? (DAILY.amis ? "Retour à l'entraînement" : "Rejouer l'entraînement") : "Retour à l'accueil") : "Retour à l'accueil";
   $("resHome").classList.add("hide");   // « ← Accueil » en haut suffit
   $("nextBtn").classList.toggle("hide", $("nextBtn").textContent === "Retour à l'accueil");
   $("shareRow").classList.add("hide"); $("shareMsg").textContent = "";
@@ -2422,6 +2445,7 @@ function endGame(won){
 $("nextBtn").onclick = () => {
   if (G.mode === "clm") { clmPick(); return; }
   if (G.mode === "daily" && DAILY.idx + 1 < DAILY.list.length) { DAILY.idx++; dailyStart(); }
+  else if (G.mode === "daily" && DAILY.train && DAILY.amis) { show("dailyPage"); window._dtOpen = true; dpRender(); }   /* fin d'une partie entre amis : retour à la page Entraînement (21/12) */
   else if (G.mode === "daily" && DAILY.train) dtStart();
   else show("home");
 };
@@ -3123,7 +3147,10 @@ const CLM_ERA = { toutes: "toutes époques", "90": "années 1990", "00": "année
 const CLM_ERA_ORDER = ["toutes","90","00","10","20"];
 /* Sélections multiples (niveau / époque) : tableau vide = « Tous » / « Toutes » ; les anciennes valeurs simples sont converties */
 const selArr = (v, all) => Array.isArray(v) ? v : (!v || v === all ? [] : [v]);
-const normSel = o => ({ lv: selArr(o && o.lv, "tous"), era: selArr(o && o.era, "toutes"), club: Array.isArray(o && o.club) ? o.club.filter(c => typeof c === "string").slice(0, 3) : [], pays: Array.isArray(o && o.pays) ? o.pays.filter(c => typeof c === "string").slice(0, 3) : [] });
+const normSel = o => ({ lv: selArr(o && o.lv, "tous"), era: selArr(o && o.era, "toutes"), club: Array.isArray(o && o.club) ? o.club.filter(c => typeof c === "string").slice(0, 3) : [], pays: Array.isArray(o && o.pays) ? o.pays.filter(c => typeof c === "string").slice(0, 3) : [], lg: selArr(o && o.lg, "tous").filter(v => LG_DIV[v]) });
+/* Championnat (entraînement, 21/12, Maxime) : divisions de la base ; Ligue 1 = « Ligue 1 » et « Division 1 » (avant 2002-03) */
+var LG_DIV = { l1: ["Ligue 1", "Division 1"], it: ["Serie A"], pl: ["Premier League"], de: ["Bundesliga"], es: ["Liga"] };
+const seasonEra = s => { const y = parseInt(s); return y < 2000 ? "90" : y < 2010 ? "00" : y < 2020 ? "10" : "20"; };
 function toggleSel(arr, v, all, n){ if (v === all) return []; const a = arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v); return a.length >= n ? [] : a; }
 function paintSel(boxId, arr, all){ document.querySelectorAll(`#${boxId} button`).forEach(b => b.classList.toggle("on", b.dataset.v === all ? !arr.length : arr.includes(b.dataset.v))); }
 const ERA_SHORT = { "90": "1990", "00": "2000", "10": "2010", "20": "2020" };
@@ -3462,7 +3489,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-18g";
+const BUILD = "2026-12-21a";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3516,7 +3543,7 @@ function dailyPickDec(key, excl, dec){
   return out;
 }
 /* tirages déjà joués figés (03/12, choix de Maxime) : l'ajout de fiches ne les modifie plus */
-const DP_FROZEN = {"A2026-12-15": ["Robert Lewandowski", "Juan Mata", "George Weah", "Nemanja Matić", "Bonaventure Kalou"], "C2026-12-15": ["Robert Lewandowski", "Juan Mata", "Andrés Iniesta", "Nemanja Matić", "Bonaventure Kalou"], "A2026-12-14": ["Cole Palmer", "Lucas Beraldo", "André-Pierre Gignac", "Patrick Mboma", "Idrissa Gueye"], "C2026-12-14": ["Cole Palmer", "Lucas Beraldo", "André-Pierre Gignac", "Shabani Nonda", "Idrissa Gueye"], "A2026-12-12": ["José Luis Chilavert", "Lee Kang-in", "David Silva", "Ashley Young", "Milan Škriniar"], "C2026-12-12": ["Casemiro", "Lee Kang-in", "David Silva", "Ashley Young", "Milan Škriniar"], "A2026-12-13": ["Juan Román Riquelme", "Jorginho", "Petr Čech", "Ludovic Blas", "Jean II Makoun"], "C2026-12-13": ["Juan Román Riquelme", "Jorginho", "Petr Čech", "Ludovic Blas", "Jean II Makoun"], "A2026-12-01": ["Gerard Piqué", "Christian Eriksen", "Alan Shearer", "Robert Prosinečki", "Elye Wahi"], "C2026-12-01": ["Gerard Piqué", "Christian Eriksen", "Sergio Ramos", "Steven Nzonzi", "Elye Wahi"], "A2026-12-02": ["Michael Olise", "Willian Pacho", "Thiago Silva", "Santi Cazorla", "Guillaume Hoarau"], "C2026-12-02": ["Michael Olise", "Willian Pacho", "Thiago Silva", "Santi Cazorla", "Guillaume Hoarau"], "A2026-12-03": ["Rasmus Højlund", "Lucas Hernandez", "Arjen Robben", "Nuno Mendes", "Peter Schmeichel"], "C2026-12-03": ["Rasmus Højlund", "Lucas Hernandez", "Arjen Robben", "Nuno Mendes", "Riyad Mahrez"], "A2026-12-04": ["Ronald Araújo", "Jocelyn Angloma", "Gabriel Martinelli", "Mathieu Debuchy", "Diego Forlán"], "C2026-12-04": ["Ronald Araújo", "Yohan Cabaye", "Gabriel Martinelli", "Mathieu Debuchy", "Diego Forlán"], "A2026-12-05": ["Roberto Firmino", "Romelu Lukaku", "Kylian Mbappé", "Siniša Mihajlović", "Fred"], "C2026-12-05": ["Roberto Firmino", "Romelu Lukaku", "Kylian Mbappé", "Étienne Didot", "Fred"], "A2026-12-06": ["Luis Díaz", "Júlio Baptista", "David Villa", "Marcelo Salas", "Victor Osimhen"], "C2026-12-06": ["Luis Díaz", "Júlio Baptista", "David Villa", "Maghnes Akliouche", "Victor Osimhen"], "A2026-12-07": ["Frenkie de Jong", "Matthias Sammer", "Manu Koné", "Hugo Ekitiké", "Alexis Mac Allister"], "C2026-12-07": ["Frenkie de Jong", "Adrian Mutu", "Manu Koné", "Hugo Ekitiké", "Alexis Mac Allister"], "A2026-12-08": ["Miroslav Klose", "Dries Mertens", "Tomáš Rosický", "Manuel Ugarte", "Marc Overmars"], "C2026-12-08": ["Miroslav Klose", "Dries Mertens", "Tomáš Rosický", "Manuel Ugarte", "Rafael van der Vaart"], "A2026-12-09":["Neymar","Benoît Pedretti","Daniel Sturridge","Jérémy Doku","Bebeto"],"C2026-12-09":["Neymar","Benoît Pedretti","Daniel Sturridge","Jérémy Doku","Pascal Chimbonda"],"A2026-12-10":["Carlos Tevez","Cafu","Ferran Torres","Dietmar Hamann","Julián Álvarez"],"C2026-12-10":["Carlos Tevez","Koke","Ferran Torres","Dietmar Hamann","Julián Álvarez"],"A2026-12-11":["Warren Zaïre-Emery","Ludovic Giuly","Marco Simone","Marouane Fellaini","Manuel Neuer"],"C2026-12-11":["Warren Zaïre-Emery","Ludovic Giuly","Anthony Gordon","Marouane Fellaini","Manuel Neuer"]};
+const DP_FROZEN = {"C2026-12-21": ["Gareth Bale", "Kolo Touré", "Nicklas Bendtner", "Matthijs de Ligt", "Michael Owen"], "A2026-12-21": ["Gabriel Batistuta", "Kolo Touré", "Nicklas Bendtner", "Matthijs de Ligt", "Michael Owen"], "C2026-12-20": ["Sylvain Wiltord", "Amara Diané", "Luis Suárez", "Dejan Stanković", "Jonathan Clauss"], "A2026-12-20": ["Sylvain Wiltord", "Amara Diané", "Luis Suárez", "Dejan Stanković", "Jonathan Clauss"], "C2026-12-19": ["Paulo Dybala", "Jack Grealish", "Clinton Njie", "Ademola Lookman", "Bukayo Saka"], "A2026-12-19": ["Paulo Dybala", "Jack Grealish", "Clinton Njie", "Fernando Redondo", "Bukayo Saka"], "C2026-12-18": ["Timothy Weah", "Dominique Arribagé", "Joshua Kimmich", "Bruno Cheyrou", "Lorenzo Insigne"], "A2026-12-18": ["Timothy Weah", "Aldair", "Joshua Kimmich", "Bruno Cheyrou", "Lorenzo Insigne"], "C2026-12-17": ["Wayne Rooney", "Jimmy Floyd Hasselbaink", "Vedad Ibišević", "Thomas Lemar", "Sidney Govou"], "A2026-12-17": ["Wayne Rooney", "Jimmy Floyd Hasselbaink", "Vedad Ibišević", "Thomas Lemar", "Leonardo"], "C2026-12-16": ["Florian Wirtz", "Damien Duff", "Emmanuel Adebayor", "Mamadou Niang", "José Antonio Reyes"], "A2026-12-16": ["Luis Enrique", "Damien Duff", "Emmanuel Adebayor", "Mamadou Niang", "José Antonio Reyes"], "C2026-12-15": ["Robert Lewandowski", "Juan Mata", "Andrés Iniesta", "Nemanja Matić", "Bonaventure Kalou"], "A2026-12-15": ["Robert Lewandowski", "Juan Mata", "George Weah", "Nemanja Matić", "Bonaventure Kalou"], "C2026-12-14": ["Cole Palmer", "Lucas Beraldo", "André-Pierre Gignac", "Shabani Nonda", "Idrissa Gueye"], "A2026-12-14": ["Cole Palmer", "Lucas Beraldo", "André-Pierre Gignac", "Patrick Mboma", "Idrissa Gueye"], "C2026-12-13": ["Juan Román Riquelme", "Jorginho", "Petr Čech", "Ludovic Blas", "Jean II Makoun"], "A2026-12-13": ["Juan Román Riquelme", "Jorginho", "Petr Čech", "Ludovic Blas", "Jean II Makoun"], "C2026-12-12": ["Casemiro", "Lee Kang-in", "David Silva", "Ashley Young", "Milan Škriniar"], "A2026-12-12": ["José Luis Chilavert", "Lee Kang-in", "David Silva", "Ashley Young", "Milan Škriniar"], "C2026-12-11": ["Warren Zaïre-Emery", "Ludovic Giuly", "Anthony Gordon", "Marouane Fellaini", "Manuel Neuer"], "A2026-12-11": ["Warren Zaïre-Emery", "Ludovic Giuly", "Marco Simone", "Marouane Fellaini", "Manuel Neuer"], "C2026-12-10": ["Carlos Tevez", "Koke", "Ferran Torres", "Dietmar Hamann", "Julián Álvarez"], "A2026-12-10": ["Carlos Tevez", "Cafu", "Ferran Torres", "Dietmar Hamann", "Julián Álvarez"], "C2026-12-09": ["Neymar", "Benoît Pedretti", "Daniel Sturridge", "Jérémy Doku", "Pascal Chimbonda"], "A2026-12-09": ["Neymar", "Benoît Pedretti", "Daniel Sturridge", "Jérémy Doku", "Bebeto"], "C2026-12-08": ["Miroslav Klose", "Dries Mertens", "Tomáš Rosický", "Manuel Ugarte", "Rafael van der Vaart"], "A2026-12-08": ["Miroslav Klose", "Dries Mertens", "Tomáš Rosický", "Manuel Ugarte", "Marc Overmars"], "C2026-12-07": ["Frenkie de Jong", "Adrian Mutu", "Manu Koné", "Hugo Ekitiké", "Alexis Mac Allister"], "A2026-12-07": ["Frenkie de Jong", "Matthias Sammer", "Manu Koné", "Hugo Ekitiké", "Alexis Mac Allister"], "C2026-12-06": ["Luis Díaz", "Júlio Baptista", "David Villa", "Maghnes Akliouche", "Victor Osimhen"], "A2026-12-06": ["Luis Díaz", "Júlio Baptista", "David Villa", "Marcelo Salas", "Victor Osimhen"], "C2026-12-05": ["Roberto Firmino", "Romelu Lukaku", "Kylian Mbappé", "Étienne Didot", "Fred"], "A2026-12-05": ["Roberto Firmino", "Romelu Lukaku", "Kylian Mbappé", "Siniša Mihajlović", "Fred"], "C2026-12-04": ["Ronald Araújo", "Yohan Cabaye", "Gabriel Martinelli", "Mathieu Debuchy", "Diego Forlán"], "A2026-12-04": ["Ronald Araújo", "Jocelyn Angloma", "Gabriel Martinelli", "Mathieu Debuchy", "Diego Forlán"], "C2026-12-03": ["Rasmus Højlund", "Lucas Hernandez", "Arjen Robben", "Nuno Mendes", "Riyad Mahrez"], "A2026-12-03": ["Rasmus Højlund", "Lucas Hernandez", "Arjen Robben", "Nuno Mendes", "Peter Schmeichel"], "C2026-12-02": ["Michael Olise", "Willian Pacho", "Thiago Silva", "Santi Cazorla", "Guillaume Hoarau"], "A2026-12-02": ["Michael Olise", "Willian Pacho", "Thiago Silva", "Santi Cazorla", "Guillaume Hoarau"], "C2026-12-01": ["Gerard Piqué", "Christian Eriksen", "Sergio Ramos", "Steven Nzonzi", "Elye Wahi"], "A2026-12-01": ["Gerard Piqué", "Christian Eriksen", "Alan Shearer", "Robert Prosinečki", "Elye Wahi"]};
 function dailyPick2(key, dec){
   const ck = "2" + dec + key;
   if (DP_CACHE[ck]) return DP_CACHE[ck];
@@ -3598,6 +3625,7 @@ function dailyEnd(won){
     renderSession(); $("shareImg").classList.add("hide");
     const t = DAILY.res.reduce((s,r)=>s+r.pts,0), f = DAILY.res.filter(r=>r.won).length;
     if (last) $("resultText").insertAdjacentHTML("beforeend", `<span class="finRes">${DOTS(DAILY.res)}</span>`);
+    if (last && DAILY.amis) dtAmisAfter();
     return;
   }
   lsSet(dSlot(), Object.assign({ key: DAILY.key, res: DAILY.res, start: DAILY.start, end: DAILY.end }, DAILY.late ? { late: true, dec: DAILY.dec } : {}));
@@ -3682,7 +3710,8 @@ function idPrompt(el, head, intro, retry){
 }
 /* Réponse d'envoi d'un score : jeton refusé -> on redemande le code ; doublon de pseudo -> message */
 async function scoreRefused(r){
-  if (r.status === 401 || r.status === 403) { idForget(); return "token"; }
+  /* 401/403 : seul le refus « pseudo protege » (code faux ou absent) redemande le code ; un autre refus (droit manquant…) ne déconnecte plus le joueur (21/12, Maxime) */
+  if (r.status === 401 || r.status === 403) { const t = await r.clone().text().catch(() => ""); if (/pseudo prot/i.test(t)) { idForget(); return "token"; } return null; }
   if (r.status === 409) { const t = await r.text().catch(() => ""); return /pseudo/.test(t) ? "pseudo" : "device"; }
   return null;
 }
@@ -4409,10 +4438,11 @@ function dpRender(){
     $("dpGo").onclick = dailyGo;
     $("dpInvite").style.margin = "8px 0 0"; $("dpInvite").classList.remove("primary"); $("dpDesc").classList.remove("played");
   }
-  const dtOpen = done && !!window._dtOpen;   /* Entraînement fermé par défaut, ouvert par « S'entraîner » (11/12, demande de Maxime) */
-  $("dtBox").classList.toggle("hide", !dtOpen); $("dtLock").classList.toggle("hide", done); $("dtCount").classList.toggle("hide", !dtOpen);
+  const dtOpen = (done && !!window._dtOpen) || !!DT_AMIS;   /* lien d'entraînement entre amis : page ouverte directement, même sans la partie du jour (21/12) */   /* Entraînement fermé par défaut, ouvert par « S'entraîner » (11/12, demande de Maxime) */
+  $("dtBox").classList.toggle("hide", !dtOpen); $("dtLock").classList.toggle("hide", done || dtOpen); $("dtCount").classList.toggle("hide", !dtOpen);
   $("dtOpen").classList.toggle("hide", !done || dtOpen);
-  $("dtOpen").onclick = () => { window._dtOpen = true; dpRender(); };
+  $("dailyPage").classList.toggle("training", dtOpen);
+  $("dtOpen").onclick = () => { window._dtOpen = true; dpRender(); window.scrollTo(0, 0); };
   if (dtOpen) dtRender();
   const later = !!cur && decFor(key) !== decCur();
   $("dpDec").innerHTML = `<button type="button" class="linkBtn" id="dpDecMod">${decCur() === "C" ? "sans années 90" : "avec années 90"}</button>` + (later ? `<div class="muted" style="margin-top:2px">Nouveau choix appliqué demain.</div>` : "");
@@ -4458,35 +4488,50 @@ function clubIndex(){
   });
   const byPlayer = PLAYERS.map(p => new Set(p.r.map(x => map[noLoan(x[1])]))), count = {};
   byPlayer.forEach(st => st.forEach(c => { count[c] = (count[c] || 0) + 1; }));
-  return CLUB_IDX = { names: Object.keys(count).sort((a, b) => a.localeCompare(b, "fr")), byPlayer, count };
+  const lg = {};   /* divisions où chaque club a joué (filtre Championnat, 21/12) */
+  PLAYERS.forEach(p => p.r.forEach(x => { const c = map[noLoan(x[1])]; (lg[c] || (lg[c] = new Set())).add(x[2]); }));
+  return CLUB_IDX = { names: Object.keys(count).sort((a, b) => a.localeCompare(b, "fr")), byPlayer, count, lg };
 }
-const dtPool = sel => { const ci = (sel.club || []).length ? clubIndex() : null;
-  return PLAYERS.map((p,i)=>[p,i]).filter(([p,i]) => (!sel.lv.length || sel.lv.includes(p.d)) && (!sel.era.length || sel.era.includes(p.e)) && (!ci || sel.club.some(c => ci.byPlayer[i].has(c))) && (!(sel.pays || []).length || sel.pays.includes(p.c))).map(([,i])=>i); };   /* Pays = nationalité (17/12) : plusieurs pays = l'un d'eux ; combiné au club */
+/* club compatible avec les championnats choisis : il y a joué au moins une saison (Liga cochée : plus de Marseille, 21/12, demande de Maxime) */
+const clubInLg = (c, lgSel) => { if (!lgSel || !lgSel.length) return true; const d = clubIndex().lg[c]; return !!d && lgSel.some(v => LG_DIV[v].some(x => d.has(x))); };
+const dtPool = sel => { const ci = (sel.club || []).length ? clubIndex() : null, lg = (sel.lg || []).length ? new Set(sel.lg.flatMap(v => LG_DIV[v])) : null;
+  /* championnat choisi : au moins une saison jouée dans l'un d'eux, et dans les années choisies s'il y en a (« Ligue 1 » + « 2000 » = passé par la Ligue 1 dans les années 2000) */
+  const lgOk = p => p.r.some(x => lg.has(x[2]) && Number(x[3]) > 0 && (!sel.era.length || sel.era.includes(seasonEra(x[0]))));
+  return PLAYERS.map((p,i)=>[p,i]).filter(([p,i]) => (!sel.lv.length || sel.lv.includes(p.d)) && (lg ? lgOk(p) : (!sel.era.length || sel.era.includes(p.e))) && (!ci || sel.club.some(c => ci.byPlayer[i].has(c))) && (!(sel.pays || []).length || sel.pays.includes(p.c))).map(([,i])=>i); };   /* Pays = nationalité (17/12) : plusieurs pays = l'un d'eux ; combiné au club */
 function dtRender(){
-  paintSel("dtLv", DT_SEL.lv, "tous"); paintSel("dtEra", DT_SEL.era, "toutes");
+  paintSel("dtLv", DT_SEL.lv, "tous"); paintSel("dtEra", DT_SEL.era, "toutes"); paintSel("dtLg", DT_SEL.lg, "tous");
   const chip = t => (c, k) => `<span class="dtChip">${esc(c)}<button type="button" data-t="${t}" data-k="${k}" aria-label="Retirer">×</button></span>`;
-  $("dtClubs").innerHTML = DT_SEL.club.map(chip("club")).join("") + DT_SEL.pays.map(chip("pays")).join("");
+  $("dtClubs").innerHTML = DT_SEL.club.map(chip("club")).join("") + DT_SEL.pays.map(natLbl).map(chip("pays")).join("");
   $("dtClubs").querySelectorAll("button").forEach(b => b.onclick = () => { DT_SEL[b.dataset.t].splice(+b.dataset.k, 1); lsSet("ts_dt_sel", DT_SEL); dtRender(); });
   $("dtClubIn").classList.toggle("hide", DT_SEL.club.length + DT_SEL.pays.length >= 3);
-  $("dtClubIn").placeholder = DT_SEL.club.length ? "Ajouter un club" : DT_SEL.pays.length ? "Ajouter un pays" : "Filtrer (jusqu'à 3 clubs ou pays)";   /* texte de Maxime (30/11), pays ajoutés le 17/12 */
+  $("dtClubIn").placeholder = DT_SEL.club.length + DT_SEL.pays.length ? "Ajouter un club / une nationalité" : "Filtrer (jusqu'à 3 clubs / nationalités)";   /* texte de Maxime (30/11), pays ajoutés le 17/12 */
+  const A = DT_AMIS, now = Date.now() / 1000, fin = A ? A.t + DT_AMIS_VALID : 0, vieux = !!(A && A.n !== PLAYERS.length), fini = !!(A && now > fin);
+  $("dtBox").classList.toggle("amisMode", !!A);   /* partie entre amis : fiches déjà choisies, filtres masqués */
+  $("dtAmisRow").classList.toggle("hide", !!A); $("dtAmisInfo").classList.toggle("hide", !A);
+  if (A) $("dtAmisInfo").innerHTML = `<div style="font-weight:600">${A.by ? `Partie de <span style="color:var(--accent)">${esc(A.by)}</span>` : "Partie entre amis"}</div>`
+    + `<div class="small muted" style="font-size:min(14px,3.2vw)">${vieux ? "Ton jeu n'est pas à jour : ferme-le, puis rouvre le lien." : fini ? "Partie terminée à " + hhmmD(fin) : "Mêmes fiches pour tous · jusqu'à " + hhmmD(fin)}</div>`;
+  $("dtAmisPickRank").classList.add("hide"); if (fini && !vieux) showDtAmisRank($("dtAmisPickRank"), A, true);
   const n = dtPool(DT_SEL).length;
+  $("dtCount").classList.toggle("hide", !!A || $("dtBox").classList.contains("hide"));
+  if (A) { $("dtGo").disabled = vieux || fini; $("dtGo").textContent = fini ? "Partie terminée" : "Commencer l'entraînement"; return; }
   $("dtCount").textContent = `${n} joueur${n>1?"s":""} possible${n>1?"s":""}`;
-  $("dtGo").disabled = n < 5; $("dtGo").textContent = n < 5 ? "Pas assez de joueurs pour ce choix" : "Commencer l'entraînement";
+  $("dtGo").disabled = n < 5; $("dtGo").textContent = n < 5 ? "Pas assez de joueurs pour ce choix" : $("dtAmis").checked ? "Envoyer le lien" : "Commencer l'entraînement";
 }
 document.querySelectorAll("#dtLv button").forEach(b => b.onclick = () => { DT_SEL.lv = toggleSel(DT_SEL.lv, b.dataset.v, "tous", 3); lsSet("ts_dt_sel", DT_SEL); dtRender(); });
 document.querySelectorAll("#dtEra button").forEach(b => b.onclick = () => { DT_SEL.era = toggleSel(DT_SEL.era, b.dataset.v, "toutes", 4); lsSet("ts_dt_sel", DT_SEL); dtRender(); });
+document.querySelectorAll("#dtLg button").forEach(b => b.onclick = () => { DT_SEL.lg = toggleSel(DT_SEL.lg, b.dataset.v, "tous", 5); DT_SEL.club = DT_SEL.club.filter(c => clubInLg(c, DT_SEL.lg)); lsSet("ts_dt_sel", DT_SEL); dtRender(); });
 (() => {
   const inp = $("dtClubIn"), sug = $("dtClubSug");
   const fold = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const show = () => {
     const q = fold(inp.value.trim()); if (!q) { sug.classList.add("hide"); return; }
-    const ci = clubIndex(), pc = paysCount(), words = q.split(/\s+/), okClub = !DT_SEL.pays.length, okPays = !DT_SEL.club.length;   /* clubs ou pays, pas les deux (17/12) */
-    const cand = (okClub ? ci.names.filter(n => !DT_SEL.club.includes(n)).map(n => ({ n, t: "club", c: ci.count[n] })) : [])
+    const ci = clubIndex(), pc = paysCount(), words = q.split(/\s+/), okClub = true, okPays = true;   /* clubs et nationalités combinables (21/12, Maxime : « Brésiliens » + « Paris SG ») ; 3 choix au total */
+    const cand = (okClub ? ci.names.filter(n => !DT_SEL.club.includes(n) && clubInLg(n, DT_SEL.lg)).map(n => ({ n, t: "club", c: ci.count[n] })) : [])
       .concat(okPays ? Object.keys(pc).filter(n => !DT_SEL.pays.includes(n)).map(n => ({ n, t: "pays", c: pc[n] })) : []);
-    const hits = cand.filter(h => words.every(w => fold(h.n).includes(w)))
-      .map(h => Object.assign(h, { st: fold(h.n).split(/[\s'-]+/).some(w => w.startsWith(words[0])) ? 0 : 1 }))
+    const hits = cand.map(h => Object.assign(h, { l: h.t === "pays" ? natLbl(h.n) : h.n })).filter(h => words.every(w => fold(h.l).includes(w) || fold(h.n).includes(w)))
+      .map(h => Object.assign(h, { st: fold(h.l).split(/[\s'-]+/).some(w => w.startsWith(words[0])) ? 0 : 1 }))
       .sort((a, b) => a.st - b.st || b.c - a.c).slice(0, 8);
-    sug.innerHTML = hits.length ? hits.map(h => `<button type="button" data-t="${h.t}" data-n="${esc(h.n)}">${esc(h.n)}<span>${h.t === "pays" ? "Pays · " : ""}${h.c} joueur${h.c > 1 ? "s" : ""}</span></button>`).join("") : `<div class="none">${okClub && okPays ? "Aucun club ni pays trouvé" : okClub ? "Aucun club trouvé" : "Aucun pays trouvé"}</div>`;
+    sug.innerHTML = hits.length ? hits.map(h => `<button type="button" data-t="${h.t}" data-n="${esc(h.n)}">${esc(h.l)}<span>${h.c} joueur${h.c > 1 ? "s" : ""}</span></button>`).join("") : `<div class="none">${okClub && okPays ? "Aucun club ni nationalité trouvés" : okClub ? "Aucun club trouvé" : "Aucune nationalité trouvée"}</div>`;
     sug.classList.remove("hide");
     sug.querySelectorAll("button").forEach(b => b.onpointerdown = e => { e.preventDefault();
       DT_SEL[b.dataset.t === "pays" ? "pays" : "club"].push(b.dataset.n); lsSet("ts_dt_sel", DT_SEL); inp.value = ""; sug.classList.add("hide"); dtRender(); });
@@ -4496,11 +4541,76 @@ document.querySelectorAll("#dtEra button").forEach(b => b.onclick = () => { DT_S
   inp.onblur = () => setTimeout(() => sug.classList.add("hide"), 150);
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const b = sug.querySelector("button"); if (b) b.onpointerdown(e); } };
 })();
-/* nombre de joueurs par nationalité, pour les suggestions « Club ou pays » (17/12) */
+/* Nationalités au pluriel (« Brésiliens » plutôt que « Brésil », 21/12, Maxime) ; la base garde le nom du pays */
+const NAT_PL = {"Afrique du Sud":"Sud-Africains","Albanie":"Albanais","Algérie":"Algériens","Allemagne":"Allemands","Angleterre":"Anglais","Argentine":"Argentins","Australie":"Australiens","Autriche":"Autrichiens","Belgique":"Belges","Biélorussie":"Biélorusses","Bosnie-Herzégovine":"Bosniens","Brésil":"Brésiliens","Bulgarie":"Bulgares","Bénin":"Béninois","Cameroun":"Camerounais","Canada":"Canadiens","Centrafrique":"Centrafricains","Chili":"Chiliens","Colombie":"Colombiens","Corée du Sud":"Sud-Coréens","Costa Rica":"Costaricains","Croatie":"Croates","Côte d'Ivoire":"Ivoiriens","Danemark":"Danois","Espagne":"Espagnols","Finlande":"Finlandais","France":"Français","Gabon":"Gabonais","Ghana":"Ghanéens","Grèce":"Grecs","Guinée":"Guinéens","Géorgie":"Géorgiens","Hongrie":"Hongrois","Irlande":"Irlandais","Italie":"Italiens","Japon":"Japonais","Libéria":"Libériens","Macédoine du Nord":"Macédoniens","Madagascar":"Malgaches","Mali":"Maliens","Maroc":"Marocains","Mexique":"Mexicains","Monténégro":"Monténégrins","Nigeria":"Nigérians","Norvège":"Norvégiens","Paraguay":"Paraguayens","Pays de Galles":"Gallois","Pays-Bas":"Néerlandais","Pologne":"Polonais","Portugal":"Portugais","Pérou":"Péruviens","RD Congo":"Congolais (RD)","Roumanie":"Roumains","Russie":"Russes","République tchèque":"Tchèques","Serbie":"Serbes","Slovaquie":"Slovaques","Slovénie":"Slovènes","Suisse":"Suisses","Suède":"Suédois","Sénégal":"Sénégalais","Tchad":"Tchadiens","Togo":"Togolais","Trinité-et-Tobago":"Trinidadiens","Turquie":"Turcs","Ukraine":"Ukrainiens","Uruguay":"Uruguayens","Écosse":"Écossais","Égypte":"Égyptiens","Équateur":"Équatoriens","États-Unis":"Américains"};
+const natLbl = c => NAT_PL[c] || c;
+/* ---------- Entraînement entre amis, même tirage (21/12, demande de Maxime) ----------
+   Lien ?ent=CODE.T.N.FICHES.PSEUDO valable 15 min : les 5 fiches choisies par le créateur (ses filtres), jamais celles du jour ;
+   chacun joue quand il veut ; classement de la partie (table train_scores, vue train_ranking_amis : 1re partie de chaque pseudo). Script : supabase/entrainement-amis.sql. */
+const DT_AMIS_VALID = 15 * 60;
+let DT_AMIS = (function(){
+  const m = /[?&]ent=([a-z0-9]{8})\.([0-9a-z]{5,8})\.([0-9a-z]{1,4})\.([0-9a-z]{1,4}(?:-[0-9a-z]{1,4}){4})(?:\.([^&#]*))?/.exec(location.search); if (!m) return null;
+  let by = ""; try { by = decodeURIComponent(m[5] || "").trim().slice(0, 20); } catch(e){}
+  const list = m[4].split("-").map(x => parseInt(x, 36));
+  if (list.some(i => !(i >= 0 && i < PLAYERS.length))) return null;
+  return { code: m[1], t: parseInt(m[2], 36), n: parseInt(m[3], 36), list, by };
+})();
+const dtAmisCells = r => `<td class="n">${r.found}/5</td><td class="n">${r.points}\u00a0pts</td><td class="n">${fmtDur(r.ms)}</td>`;
+async function showDtAmisRank(el, A, quiet){
+  if (!el || !A) return;
+  let rows;
+  try { const r = await fetch(SB_URL + "/train_ranking_amis?amis=eq." + A.code + "&select=pseudo,points,found,ms&order=points.desc,ms.asc&limit=50", { headers: { apikey: SB_KEY } });
+    if (!r.ok) throw 0; rows = await r.json(); }
+  catch(e){ if (!quiet || !el.innerHTML) { el.classList.remove("hide"); el.innerHTML = `<div class="small muted">Classement de la partie indisponible pour le moment.</div>`; } return; }
+  const eq = (a, b) => a.points === b.points && a.ms === b.ms;
+  rows.forEach((r, i) => r.rk = i && eq(rows[i-1], r) ? rows[i-1].rk : i + 1);
+  const mp = (myPseudo() || "").trim().toLowerCase(), isMe = r => !!mp && (r.pseudo || "").trim().toLowerCase() === mp, mi = rows.findIndex(isMe);
+  el.classList.remove("hide");
+  el.innerHTML = `<h3>${A.by ? "Partie de " + esc(A.by) : "Partie entre amis"}</h3><div class="rkSub">Mêmes fiches pour tous</div><div class="me-line">${mi >= 0 ? "Tu es " + rangTxt(rows[mi].rk) : ""}</div>`
+    + `<table>${rows.map(r => `<tr class="${isMe(r) ? "me" : ""}"><td>${rangTxt(r.rk)}</td><td class="p">${esc(r.pseudo)}</td>${dtAmisCells(r)}</tr>`).join("") || `<tr><td class="muted">Personne n'a encore terminé la partie.</td></tr>`}</table>`
+    + (rows.length ? `<button type="button" class="amisShot" style="width:100%;margin-top:10px">📸 Partage ce classement</button>` : "");
+  const b = el.querySelector(".amisShot");
+  if (b) b.onclick = () => { const d = rankImageData(el); if (d) shareCanvas(drawRankCard(d), "tallsmall-partie.png", d.title + " sur TALL&small players\n" + baseUrl()); };
+}
+/* envoi du score d'une partie entre amis ; « token » = code à confirmer */
+async function dtAmisSend(D){
+  const sum = dailySummary(D);
+  const r = await fetch(SB_URL + "/train_scores", { method: "POST",
+    headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ amis: D.amis, device: deviceId(), pseudo: myPseudo(), points: sum.points, found: sum.found, ms: Math.max(5000, (D.end || 0) - (D.start || 0)), res: dailyRes(D), ptoken: myToken() || null }) });
+  if (r.status === 201) return null;
+  return (await scoreRefused(r)) || "erreur";
+}
+/* fin d'une partie entre amis : envoi du score, puis classement de la partie, mis à jour toutes les 10 s */
+async function dtAmisAfter(){
+  const D = DAILY, A = { code: D.amis, by: D.amisBy, t: D.amisT }, box = $("dtAmisBox"), stop = Date.now() + 20 * 60 * 1000;
+  DT_AMIS = null; $("dtAmis").checked = false;
+  try { if (/[?&]ent=/.test(location.search)) history.replaceState(null, "", location.pathname); } catch(e){}
+  box.classList.remove("hide"); box.style.minHeight = "";
+  const H = `<h3>${A.by ? "Partie de " + esc(A.by) : "Partie entre amis"}</h3><div class="rkSub">Mêmes fiches pour tous</div>`;
+  const send = async () => {
+    if (D.sent) return true;
+    if (!hasId()) { idPrompt(box, H, "Choisis ton pseudo pour apparaître dans le classement de la partie.", () => dtAmisRetry()); return false; }
+    box.innerHTML = H + `<div class="small muted">Envoi de ton score…</div>`;
+    let why; try { why = await dtAmisSend(D); } catch(e){ why = "erreur"; }
+    if (why === "token") { idPrompt(box, H, "Confirme ton pseudo avec ton code pour publier ton score.", () => dtAmisRetry()); return false; }
+    if (why && why !== "pseudo" && why !== "device") { box.innerHTML = H + `<div class="small muted">Score non envoyé (réseau). Réessaie dans un instant.</div><button type="button" class="mini" id="dtAmisAgain" style="margin-top:8px">Réessayer</button>`; $("dtAmisAgain").onclick = () => dtAmisRetry(); return false; }
+    D.sent = true; return true;
+  };
+  window.dtAmisRetry = async () => { if (await send()) showDtAmisRank(box, A); };
+  if (!(await send())) return;
+  showDtAmisRank(box, A);
+  clearInterval(window._dtAmisTick);
+  window._dtAmisTick = setInterval(() => {
+    if (Date.now() > stop || $("game").classList.contains("hide") || box.classList.contains("hide")) { clearInterval(window._dtAmisTick); return; }
+    if (document.visibilityState === "visible") showDtAmisRank(box, A, true);
+  }, 10000);
+}
+/* nombre de joueurs par nationalité, pour les suggestions « Club ou nationalité » (17/12) */
 let PAYS_CNT = null;
 function paysCount(){ return PAYS_CNT || (PAYS_CNT = PLAYERS.reduce((o, p) => { if (p.c) o[p.c] = (o[p.c] || 0) + 1; return o; }, {})); }
-function dtPick(sel){
-  const all = dtPool(sel), shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function dtPick(sel, ex){
+  const all = dtPool(sel).filter(i => !ex || !ex.has(i)), shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   if (!sel.lv.length) {   // tous niveaux : même composition que la partie du jour (2 faciles, 2 moyens, 1 difficile) si possible
     const by = l => shuf(all.filter(i => PLAYERS[i].d === l));
     const f = by("facile"), m = by("moyen"), d = by("difficile");
@@ -4510,7 +4620,18 @@ function dtPick(sel){
   const rank = { facile: 0, moyen: 1, difficile: 2 };
   return out.sort((a, b) => (rank[PLAYERS[a].d] ?? 1) - (rank[PLAYERS[b].d] ?? 1));   // du plus facile au plus difficile
 }
-$("dtGo").onclick = dtStart;
+$("dtGo").onclick = () => {
+  if (!DT_AMIS && $("dtAmis").checked) {   /* entraînement entre amis : le lien d'abord, puis « Commencer » (21/12) */
+    const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+    const ex = new Set([...dailyPick(todayKey(), "A"), ...dailyPick(todayKey(), "C")]);   /* jamais les fiches du jour : les amis qui n'ont pas joué ne les découvrent pas ici */
+    const list = dtPick(DT_SEL, ex);
+    DT_AMIS = { code, t: Math.floor(Date.now() / 1000), n: PLAYERS.length, list, by: (myPseudo() || "").trim().slice(0, 20) };
+    shareInvite(null, "", baseUrl() + "?ent=" + [code, DT_AMIS.t.toString(36), DT_AMIS.n.toString(36), list.map(i => i.toString(36)).join("-")].join(".") + (DT_AMIS.by ? "." + encodeURIComponent(DT_AMIS.by) : ""));
+    dtRender(); return;
+  }
+  dtStart();
+};
+$("dtAmis").onchange = () => dtRender();
 /* Invitation aux 5 fiches du jour : lien qui ouvre directement la page du jeu ; le score est cité s'il est fait, jamais les réponses */
 $("dpInvite").onclick = async () => {
   const saved = lsGet("ts_daily", null), done = saved && saved.key === todayKey() && (saved.res || []).length >= 5;
@@ -4525,7 +4646,9 @@ $("dpInvite").onclick = async () => {
 };
 function dtStart(){
   logPlay("daily");
-  DAILY = { list: dtPick(DT_SEL), idx: 0, res: [], key: todayKey(), start: Date.now(), end: 0, train: true };
+  const A = DT_AMIS;
+  $("dtAmisBox").classList.add("hide"); clearInterval(window._dtAmisTick);
+  DAILY = { list: A ? A.list.slice() : dtPick(DT_SEL), idx: 0, res: [], key: todayKey(), start: Date.now(), end: 0, train: true, amis: A ? A.code : null, amisBy: A ? A.by : "", amisT: A ? A.t : 0 };
   dailyStart();
 }
 async function dailyGo(){
@@ -5029,6 +5152,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 setTimeout(checkBuildIdle, 1500);
 /* Lien d'invitation aux 5 fiches du jour (?jour) : ouvre directement la page du jeu */
 if (/[?&]jour\b/.test(location.search)) { show("dailyPage"); dpRender(); fitLines(); newsLate(); }
+if (DT_AMIS) setTimeout(() => { show("dailyPage"); dpRender(); fitLines(); }, 300);   /* lien d'entraînement entre amis (21/12) */
 setTimeout(news1000, 600);
 /* Première ouverture du site sur ce navigateur : pseudo + code proposés tout de suite (« Plus tard » possible : reproposé à la prochaine visite).
    Pas sur un lien de défi : le pseudo y est demandé en appuyant sur « Commencer ». */
