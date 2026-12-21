@@ -110,6 +110,7 @@
   .rankBtn{position:absolute;right:10px;bottom:7px;font-size:11.5px;font-weight:500;padding:2px 10px;border-radius:999px;color:var(--text);border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);line-height:1.4;z-index:1}
   .rank .me-line:empty{display:none}.me-line{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;color:var(--accent);margin-bottom:8px}
   .rank table{width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}
+.rkScroll{max-height:465px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative;border-bottom:1px solid var(--line)}
   .rank td{padding:4px 4px;border-bottom:1px solid var(--line);width:auto}
   .rank td.p{width:100%;overflow:hidden;text-overflow:ellipsis;max-width:0;white-space:nowrap}
   /* petit point gris avant les ronds : participant ayant choisi « De 2000 à aujourd'hui » (01/12, demande de Maxime) */
@@ -2458,13 +2459,22 @@ function mainEra(p){
 }
 PLAYERS.forEach(p => { if (!p.e) p.e = mainEra(p); });
 /* Recherche d'un ami dans un classement (24/11) : affichée dès qu'il y a plus de 10 joueurs */
+/* Classement complet dans un cadre de 15 lignes qui défile sur lui-même ; le reste de la page ne bouge pas (21/12, demande de Maxime) */
+function rkScroll(el){
+  const t = el.querySelector("table:not(.fsRes)"); if (!t || t.rows.length <= 15 || t.parentElement.classList.contains("rkScroll")) return;
+  const w = document.createElement("div"); w.className = "rkScroll"; t.parentNode.insertBefore(w, t); w.appendChild(t);
+  const fit = () => { const r = t.rows[14]; const h = r ? r.offsetTop + r.offsetHeight : 0; if (h > 0) w.style.maxHeight = (h + 1) + "px"; };
+  fit(); requestAnimationFrame(fit);
+  w.scrollTop = el._rkTop || 0; w.onscroll = () => { el._rkTop = w.scrollTop; };   /* position gardée lors des mises à jour automatiques */
+}
 function friendSearch(el, rows, line){
+  rkScroll(el);
   /* page des classements : bouton Actualiser supprimé, la mise à jour se fait seule toutes les 30 s (02/12, décision de Maxime) */
   if (el.id === "viewRankBox") { const rb = el.querySelector('.row button[id$="Refresh"]'); if (rb) { const rw = rb.parentElement; rb.remove(); if (!rw.children.length) rw.remove(); } }
   if (!rows || rows.length <= 15) return;
   const t = el.querySelector("table"); if (!t) return;
   const q0 = el.dataset.fq || "";
-  t.insertAdjacentHTML("afterend", `<div class="friendSearch"><input class="fsInput" placeholder="Rechercher un ami" value="${esc(q0)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><table class="fsRes"></table></div>`);
+  (t.closest(".rkScroll") || t).insertAdjacentHTML("afterend", `<div class="friendSearch"><input class="fsInput" placeholder="Rechercher un ami" value="${esc(q0)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><table class="fsRes"></table></div>`);
   const inp = el.querySelector(".fsInput"), res = el.querySelector(".fsRes");
   const norm = v => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const run = () => {
@@ -3314,7 +3324,8 @@ function weekRec(all, week, cmp){
   /* lignes record : seulement les 3 meilleurs records de tous les temps, plus le record du joueur lui-même, visible par lui seul (07/12, 22 h 46, choix de Maxime) */
   const t3 = all.slice().sort(cmp).slice(0, 3).map(k), top3 = new Set(t3), me = (myPseudo() || "").trim().toLowerCase();
   /* médailles or, argent, bronze (1, 2, 3) sur les 3 meilleurs scores de tous les temps ; la coupe reste pour le record du joueur (14/12, choix de Maxime) */
-  all.forEach(r => { const w = inWeek.get(k(r)), m = t3.indexOf(k(r)) + 1; if ((top3.has(k(r)) || (me && k(r) === me)) && (!w || cmp(r, w) < 0)) out.push(Object.assign({}, r, { rk: 0, rec: true, medal: m })); else if (w && m) w.medal = m; });
+  all.forEach(r => { const w = inWeek.get(k(r)), m = t3.indexOf(k(r)) + 1; /* depuis le 21/12 (demande de Maxime, peu de participants) : record de chaque joueur gardé d'une semaine sur l'autre, 2 lignes au plus par joueur (record et meilleure partie de la semaine) */
+  if ((!w || cmp(r, w) < 0)) out.push(Object.assign({}, r, { rk: 0, rec: true, medal: m })); else if (w && m) w.medal = m; });
   return out.sort((a, b) => cmp(a, b) || (a.rec ? 1 : 0) - (b.rec ? 1 : 0)).map((r, i) => Object.assign(r, { rk: i + 1 }));   /* records classés eux aussi, à leur place (07/12, Maxime) */
 }
 const CUP_D = "M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M9 17h6";   /* petite coupe à la place de « record » (07/12, Maxime) */
@@ -3323,7 +3334,7 @@ const medalSvg = n => `<svg class="recTag medal" viewBox="0 0 24 24" aria-label=
 const cupSvg = `<svg class="recTag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="record"><path d="${CUP_D}"/></svg>`;
 const recTag = r => r.medal ? medalSvg(r.medal) : r.rec ? cupSvg : "";
 const recLeg = rows => { const m = rows.some(r => r.medal), c = rows.some(r => r.rec && !r.medal);   /* légende : médailles, puis coupe (14/12) */
-  return m || c ? `<div class="decLeg recLeg">${m ? medalSvg(1) + "meilleurs scores de tous les temps" : ""}${c ? `<span${m ? ' class="lg2"' : ""}>${cupSvg}ton record</span>` : ""}</div>` : ""; };
+  return m || c ? `<div class="decLeg recLeg">${m ? medalSvg(1) + "meilleurs scores de tous les temps" : ""}${c ? `<span${m ? ' class="lg2"' : ""}>${cupSvg}record personnel</span>` : ""}</div>` : ""; };
 const rowCls = (r, me) => [me && !r.rec ? "me" : "",   /* ligne record du joueur : pas de jaune, coupe ou médaille seulement (14/12, Maxime) */ r.rec ? "rec" : "", r.medal ? "m" + r.medal : ""].join(" ").trim();
 const meLine = (rows, mi, g) =>   /* seulement « Tu es 3e » : plus de nombre de joueurs (07/12, 23 h 07, Maxime) */
   !rows.length ? (g ? "Personne du groupe n'a encore été classé." : "Personne n'a encore été classé.") : mi >= 0 ? `Tu es ${rangTxt(rows[mi].rk)}` : "";
@@ -3489,7 +3500,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-21a";
+const BUILD = "2026-12-21b";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -3923,7 +3934,7 @@ async function grpPrep(el, rows, rerender, waitTxt){
     + list.map(x => `<option value="${esc(x.code)}"${g && g.code === x.code ? " selected" : ""}>${esc(x.name)}</option>`).join("")
     + (list.length < 10 ? `<option value="+">+ Créer un groupe</option>` : "");
   const bar = (x = "") => `<div class="grpBar"><select class="grpSel" aria-label="Classement à afficher">${opts}</select>${x}</div>`;   /* liste remise en haut du classement (02/12, Maxime) */
-  if (!g) return { rows, lim: 15, g: null, bar: bar(`<div style="height:8px"></div>`), foot: "", bind: () => grpBind(el, rerender, null) };
+  if (!g) return { rows, lim: 1e4, g: null, bar: bar(`<div style="height:8px"></div>`), foot: "", bind: () => grpBind(el, rerender, null) };
   const f = rows.filter(r => g.set.has(pkeyOf(r.pseudo)));
   const seen = new Set(f.map(r => pkeyOf(r.pseudo)));
   const wait = (g.members || []).filter(m => m.a && !seen.has(pkeyOf(m.p))).map(m => esc(m.p));
@@ -4943,7 +4954,7 @@ function drawRankCard(d){
   if (lgM || lgC) { let lx = 152; x.textAlign = "left"; x.font = "500 26px Barlow, Arial, sans-serif";
     if (lgM) { drawMedal(x, lx + 11, y - 26, 13, 1); x.fillStyle = "#9aa59c"; x.font = "500 26px Barlow, Arial, sans-serif"; x.textAlign = "left"; const t = "meilleurs scores de tous les temps"; x.fillText(t, lx + 32, y - 17); lx += 32 + x.measureText(t).width + 34; }
     if (lgC) { x.save(); x.translate(lx, y - 41); x.scale(1.1, 1.1); x.strokeStyle = "#8fd3ff"; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(CUP_D)); x.restore();
-      x.fillStyle = "#9aa59c"; x.font = "500 26px Barlow, Arial, sans-serif"; x.textAlign = "left"; x.fillText("ton record", lx + 34, y - 17); }
+      x.fillStyle = "#9aa59c"; x.font = "500 26px Barlow, Arial, sans-serif"; x.textAlign = "left"; x.fillText("record personnel", lx + 34, y - 17); }
   }
   x.textAlign = "center"; x.fillStyle = "#f2c94c"; x.font = "600 34px Barlow, Arial, sans-serif"; x.fillText("tallandsmallplayers.com", W/2, H - 150);
   return c;
