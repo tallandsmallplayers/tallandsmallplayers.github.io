@@ -419,6 +419,8 @@ body:not(.home-bg) .playcount{display:none}
   #quitModal.hide,#idModal.hide{display:none}
   #n1kModal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
   #n1kModal.hide{display:none}
+  #naModal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}#naModal.hide{display:none}
+  #naModal .qmBox,#naModal h2,#naModal p{text-align:center} #naModal h2{margin:0 0 10px;color:var(--accent)} #naModal p{margin:0 0 12px} #naModal .naDemo{justify-content:center;margin:22px 0 26px;font-size:16px;font-weight:600} #naModal .naDemo input{width:18px;height:18px;pointer-events:none} #naModal button{width:100%;padding-top:5px;padding-bottom:5px}
   #n1kModal svg{width:min(68vw,300px);max-height:60vh;height:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
   #n1kModal svg text{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;fill:var(--accent);text-anchor:middle}
   #n1kModal button{width:min(80vw,320px)}
@@ -3502,7 +3504,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-21c";
+const BUILD = "2026-12-23a";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4411,6 +4413,20 @@ function newsLate(){
   m.classList.remove("hide");
   $("newsOk").onclick = () => { m.classList.add("hide"); lsSet("ts_news_late", true); };
 }
+/* Annonce des parties entre amis (23/12, demande de Maxime) : vue une fois par jour et par appareil, du 23 au 25/12 inclus, à l'ouverture du site (accueil ou 5 fiches), après les autres fenêtres ; pas sur un lien de défi, de groupe ou de partie entre amis */
+function newsAmis(){
+  if (todayKey() < "2026-12-23" || todayKey() > "2026-12-25" || lsGet("ts_news_amis", "") === todayKey() || /[?&#](?:[dg]|amis|clm|ent)=/.test(location.search + location.hash)) return;
+  const vis = id => { const e = $(id); return !!e && !e.classList.contains("hide") && !!e.innerHTML; };
+  if (["quitModal","idModal","decModal","grpModal","n1kModal","newsModal"].some(vis) || !(vis("home") || vis("dailyPage"))) { setTimeout(newsAmis, 1000); return; }
+  let m = $("naModal");
+  if (!m) { m = document.createElement("div"); m.id = "naModal"; document.body.appendChild(m); }
+  m.innerHTML = `<div class="card qmBox"><h2>Nouveauté pour les différents jeux\u00a0!</h2>
+    <p>Désormais, joue contre une ou plusieurs personnes avec l'option\u00a0:</p>
+    <div class="pubRow naDemo"><input type="checkbox" checked tabindex="-1" aria-hidden="true"> Même tirage pour mes amis</div>
+    <button type="button" id="newsAmisOk">J'ai compris</button></div>`;
+  m.classList.remove("hide");
+  $("newsAmisOk").onclick = () => { m.classList.add("hide"); lsSet("ts_news_amis", todayKey()); };   /* une fois par jour, du 23 au 25/12 (Maxime, 23/12) */
+}
 /* Annonce des 1 000 joueurs (15/12, demande de Maxime) : fenêtre vue une fois par appareil à l'ouverture du site, jusqu'au mercredi 16/12 inclus, y compris pour les nouveaux participants (après la fenêtre de bienvenue) ; pas sur un lien de défi ou de groupe */
 function news1000(){
   if (todayKey() > "2026-12-16" || lsGet("ts_news_1000", false) || /[?&#](?:[dg]|amis)=/.test(location.search + location.hash)) return;
@@ -5167,6 +5183,7 @@ setTimeout(checkBuildIdle, 1500);
 if (/[?&]jour\b/.test(location.search)) { show("dailyPage"); dpRender(); fitLines(); newsLate(); }
 if (DT_AMIS) setTimeout(() => { show("dailyPage"); dpRender(); fitLines(); }, 300);   /* lien d'entraînement entre amis (21/12) */
 setTimeout(news1000, 600);
+setTimeout(newsAmis, 700);
 /* Première ouverture du site sur ce navigateur : pseudo + code proposés tout de suite (« Plus tard » possible : reproposé à la prochaine visite).
    Pas sur un lien de défi : le pseudo y est demandé en appuyant sur « Commencer ». */
 (function(){
