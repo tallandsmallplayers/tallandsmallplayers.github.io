@@ -475,11 +475,11 @@ body:not(.home-bg) .playcount{display:none}
 .mdN{color:var(--accent)}
 .mdRank{padding:0 0 10px}
 .mdRank h3{display:none}
-#dtCount{font-family:inherit;font-size:13px;font-weight:400;margin-left:8px}
-#dtBox .lbl{font-size:13px}
+#dpTrain h3{white-space:nowrap}@media(max-width:345px){#dpTrain h3{font-size:15px}#dpTrain h3 #dtCount{font-size:11px;margin-left:5px}}#dpTrain h3 .ico{width:24px;height:24px;vertical-align:-5px;margin-right:7px;color:var(--accent)}#dtCount{font-family:inherit;font-size:13px;font-weight:400;margin-left:8px}
+#dtBox .lbl{font-size:13px;color:var(--accent)}#clmPick .lbl{color:var(--accent);font-size:13px;text-align:center}
 /* Entraînement ouvert : page à part, sans le bloc des 5 fiches du jour (21/12, demande de Maxime) */
 #dailyPage.training > .clmPickCard:not(#dpTrain){display:none} #dtBox.amisMode > .lbl,#dtBox.amisMode > .levels,#dtBox.amisMode > #dtClubBox{display:none} #dailyPage.training #dpTrain{margin-top:0 !important}
-#dtLg{display:grid;gap:6px;grid-template-columns:1fr 1.5fr 1fr} #dtLg button{padding:8px 2px;font-size:14px;min-width:0;line-height:normal;white-space:nowrap;overflow:hidden}
+#dtLg{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))} #dtLg button{padding:8px 0;font-size:min(14px,3.35vw);min-width:0;line-height:normal;white-space:nowrap;overflow:hidden}
 #dtGo{margin-top:12px}
 .oneLine{white-space:nowrap;overflow:hidden}
 #dtBox .levels button{padding-top:3px;padding-bottom:3px}
@@ -681,7 +681,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
       <div id="dpDec"></div>
     </div>
     <div class="card clmPickCard" id="dpTrain" style="margin-top:96px">   <!-- descendu de 1 cm (11/12, demande de Maxime ; 1 cm ≈ 38 px) -->
-      <h3 style="margin:0 0 3px;text-align:center">Entraînement<span class="muted hide" id="dtCount"></span></h3>
+      <h3 style="margin:0 0 3px;text-align:center"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-45 12 12)"><path d="M8 12h8M8 6.5v11M5 8.5v7M16 6.5v11M19 8.5v7M2.5 12H5M19 12h2.5"/></g></svg>Entraînement<span class="muted hide" id="dtCount"></span></h3>
       <p class="small muted oneLine" data-fg="dp" style="margin:0 0 10px;text-align:center">Ces parties ne comptent pas pour le classement.</p>
       <div id="dtBox">
         <div class="lbl">Niveau</div>
@@ -3504,7 +3504,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2026-12-23a";
+const BUILD = "2026-12-23e";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
