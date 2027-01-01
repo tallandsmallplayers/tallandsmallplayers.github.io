@@ -8,7 +8,7 @@
 <meta property="og:description" content="Retrouve le footballeur à partir de sa carrière, saison par saison.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tallandsmallplayers.com/">
-<meta property="og:image" content="https://tallandsmallplayers.com/apercu.png">
+<meta property="og:image" content="https://tallandsmallplayers.com/partage-jeu.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <title>TALL&amp;small players</title>
@@ -2369,17 +2369,20 @@ function unpackToken(tok){
   return JSON.parse(new TextDecoder().decode(new Uint8Array(bytes)));
 }
 const playerKey = p => norm(p.n);
+/* pages d'aperçu : tallandsmallplayers.com/quiz, /2-clubs… (01/01, demande de Maxime) */
+const PAGE_JEU = { jeu: "juego", "5-fiches": "5-fichas", "contre-la-montre": "contrarreloj", "2-clubs": "2-clubes", quiz: "quiz-es", defi: "desafio" };
+const pageJeu = k => baseUrl() + (i18nActif() ? PAGE_JEU[k] : k);
 function baseUrl(){ return PUBLIC_URL || (location.origin + location.pathname); }
 $("shareGame").onclick = async () => {   /* partage du jeu entier (24/11) ; sur la page des classements : image du classement affiché (29/11) */
   if (!$("rankView").classList.contains("hide")) { shareRankImage(); return; }
-  const url = baseUrl(), txt = "Retrouve le footballeur à partir de sa carrière\u00a0!";   /* texte dicté par Maxime (24/11) */
+  const url = pageJeu("jeu"), txt = "Retrouve le footballeur à partir de sa carrière\u00a0!";   /* texte dicté par Maxime (24/11) */
   shareInvite(gameInviteCard(), "tallsmall-jeu.png", i18n(txt) + "\n" + url);   /* lien seul depuis le 13/12 : la phrase revient dans le message */   /* image d'invitation, comme le défi entre amis (01/12, demande de Maxime) */
 };
 $("shareDefiGame").onclick = () => {   /* lien vers la page « Défi entre amis » (03/12, demande de Maxime) */
-  shareInvite(defiGameCard(), "tallsmall-defi-amis.png", baseUrl() + "?p=defi");
+  shareInvite(defiGameCard(), "tallsmall-defi-amis.png", pageJeu("defi"));
 };
-$("trioShareGame").onclick = () => shareInvite(trioGameCard(), "tallsmall-2-clubs.png", baseUrl() + "?p=trio");   /* 03/12 */
-$("clmShareGame").onclick = () => shareInvite(clmGameCard(), "tallsmall-contre-la-montre.png", baseUrl() + "?p=clm");
+$("trioShareGame").onclick = () => shareInvite(trioGameCard(), "tallsmall-2-clubs.png", pageJeu("2-clubs"));   /* 03/12 */
+$("clmShareGame").onclick = () => shareInvite(clmGameCard(), "tallsmall-contre-la-montre.png", pageJeu("contre-la-montre"));
 function defiLink(tok){ const c = (lsGet("ts_shorts", {}) || {})[tok]; return baseUrl() + "?d=" + (c || tok); }
 /* Liens courts : le défi est enregistré dans Supabase sous un code de 7 caractères */
 const SHORT_RE = /^[A-Za-z0-9]{7}$/;
@@ -3770,7 +3773,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-01h";
+const BUILD = "2027-01-01i";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4812,7 +4815,7 @@ function quizChoose(){
 $("btnQuiz").onclick = quizChoose;
 $("quizAgain").onclick = quizChoose;
 $("quizAmis").onchange = quizPickRender;
-$("quizShareGame").onclick = () => shareInvite(quizGameCard(), "tallsmall-quiz.png", baseUrl() + "?p=quiz");
+$("quizShareGame").onclick = () => shareInvite(quizGameCard(), "tallsmall-quiz.png", pageJeu("quiz"));
 $("quizGo").onclick = () => {
   if (!QUIZ_DATA) return;
   if (!QUIZ_AMIS && $("quizAmis").checked) {   /* partie entre amis : le lien d'abord, puis « Commencer » */
@@ -5374,7 +5377,7 @@ $("dpInvite").onclick = async () => {
     $("shareImg").onclick(); return;
   }
   const txt = "Les 5 fiches du jour. À toi de jouer\u00a0!";
-  shareInvite(dailyInviteCard(), "tallsmall-5-fiches.png", i18n(txt) + "\n" + url);   /* image d'invitation, comme l'image de score (30/11) */
+  shareInvite(dailyInviteCard(), "tallsmall-5-fiches.png", i18n(txt) + "\n" + pageJeu("5-fiches"));   /* image d'invitation, comme l'image de score (30/11) */
 };
 function dtStart(){
   logPlay("daily");
