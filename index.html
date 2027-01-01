@@ -3773,7 +3773,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-01i";
+const BUILD = "2027-01-01j";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4574,7 +4574,7 @@ const I18N = { es: { t: {
   "Partie terminée": "Partida terminada", "Envoyer le lien": "Enviar el enlace", "Partie de": "Partida de", "Partie entre amis": "Partida entre amigos", "Même tirage pour tous": "Mismo sorteo para todos",
   "Ton jeu n'est pas à jour : ferme-le, puis rouvre le lien.": "Tu juego no está actualizado: ciérralo y vuelve a abrir el enlace.",
   "Nom du joueur": "Nombre del jugador", "Valider": "Validar", "Passer": "Pasar", "Poste": "Posición", "Nationalité": "Nacionalidad", "Initiale": "Inicial", "Indice": "Pista", "50/50 utilisé": "50/50 usado",
-  "✓ Bien joué !": "✓ ¡Bien hecho!", "✗ C'était": "✗ Era", "Presque ! Vérifie l'orthographe.": "¡Casi! Revisa la ortografía.",
+  "✓ Bien joué !": "✓ ¡Bien hecho!", "✗ C'était": "✗ Era", "C'est son surnom : écris son nom.": "Ese es su apodo: escribe su nombre.", "Presque ! Vérifie l'orthographe.": "¡Casi! Revisa la ortografía.",
   "Quiz terminé !": "¡Quiz terminado!", "Rejouer": "Volver a jugar", "Envoyer mon score à des amis": "Enviar mi puntuación a mis amigos",
   /* classements, pseudo, groupes */
   "Classement": "Clasificación", "Choisis ton pseudo pour apparaître dans le classement.": "Elige tu apodo para aparecer en la clasificación.", "Confirme ton pseudo avec ton code pour publier ton score.": "Confirma tu apodo con tu código para publicar tu puntuación.",
@@ -4885,6 +4885,13 @@ $("quizPass").onclick = () => quizClose(false);
 $("quizForm").onsubmit = e => {
   e.preventDefault(); if (!QUIZ || !QUIZ.live) return;
   const v = $("quizInput").value.trim(); if (!v) return;
+  /* surnoms : recopier le surnom n'est pas répondre (01/01) ; on redemande le nom, sans pénalité */
+  if (QUIZ.list[QUIZ.k].t === "Surnoms") {
+    const plat = x => norm(x).replace(/^(le|la|l|el|il|o|the) /, "").replace(/[^a-z0-9]/g, ""), q0 = QUIZ.list[QUIZ.k];
+    if ([q0.q, quizTr(q0, "q")].some(x => { const m = /«\s*(.+?)\s*»/.exec(x); return m && plat(m[1].replace(/['’]/g, " ")) === plat(v.replace(/['’]/g, " ")); })) {
+      $("quizMsg").className = "msg bad"; $("quizMsg").textContent = "C'est son surnom : écris son nom."; $("quizInput").focus(); return;
+    }
+  }
   const J = QUIZ.list[QUIZ.k].a.map(quizJoueur), R = J.map(p => checkGuess(v, p)), M = $("quizMsg");
   let i = R.indexOf("exact"); if (i >= 0) { quizClose(true, J[i].n); return; }
   const autre = PLAYERS.some(p => checkGuess(v, p) === "exact");
