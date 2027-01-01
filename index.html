@@ -555,9 +555,14 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
 #home #btnQuiz strong .ico,#home #btnCreate strong .ico{display:block;margin:0 0 5px;height:24px}#home #btnQuiz strong .ico{width:24px}
 #home #btnQuiz small,#home #btnCreate small{margin-top:3px}
 #home #btnCreate #defiAlert{margin-top:6px;padding:5px 4px 5px 8px;gap:2px}#home #btnCreate #defiAlert .daT{font-size:12.5px}#home #btnCreate #defiAlert .daT small{font-size:11.5px}
+#platGo{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;margin:6px auto -10px;padding:0 12px;background:none;border:0;box-shadow:none;color:#cfdcd2;font-size:14px;font-weight:400}#platGo span{text-decoration:underline;text-underline-offset:3px}
+#platRoue svg{display:block;width:min(100%,58vh,360px);margin:12px auto 14px;overflow:visible}#platRoue g{cursor:pointer;outline:none}#platRoue g:active path,#platRoue g:focus-visible path{stroke:#fff}#platRoue text{font-weight:700;text-anchor:middle;pointer-events:none}
+#quizPlat.carte{border-top:12px solid var(--plat)}#platT{text-align:center;font-weight:600;font-size:15px;color:#cfdcd2}#platQ{font-size:min(23px,6.2vw);line-height:1.35;font-weight:600;text-align:center;text-wrap:balance;min-height:6.75em;display:flex;align-items:center;justify-content:center;margin:10px 0}
+#platC{display:grid;gap:6px;margin:0 0 14px}#platC:empty{display:none}#platC div{padding:9px 12px;border:1.5px solid rgba(255,255,255,.18);border-radius:10px;text-align:center;font-weight:600;font-size:17px}#platC div.ok{border-color:#2ecc71;background:rgba(46,204,113,.16)}
+#platR{text-align:center;font-weight:700;font-size:21px;line-height:1.35;color:#2ecc71;border:1.5px solid #2ecc71;background:rgba(46,204,113,.12);border-radius:12px;padding:12px;margin:0 0 14px}#platR.long{font-size:15px;font-weight:600}#platVoir,#platRetour{width:100%;font-size:18px;padding:14px}#platCarte .row button{flex:1}
 #quiz{position:relative}#quizPick{position:relative}
 #quiz:has(#quizPick.hide) .rulesLink{display:none}
-.langBtn{position:absolute;top:10px;right:46px;z-index:1;width:24px;height:24px;min-width:0;min-height:0;margin:0;padding:0;border:1.5px solid #d4af37;border-radius:50%;overflow:visible;background:none;box-shadow:none;line-height:0}.langBtn::after{content:"";position:absolute;inset:-10px -6px -10px -12px}#langHome{display:none;top:-32px;right:46px}body.home-bg:not(.typing) #langHome{display:block}html:is(:lang(es),:lang(en)) .rkRow button,html:is(:lang(es),:lang(en)) #rankShareBtn{font-size:12.5px;padding-left:4px;padding-right:4px;white-space:normal;line-height:1.2}html:is(:lang(es),:lang(en)) #trioPick .pickTitle{font-size:min(18px,4.4vw)}html:is(:lang(es),:lang(en)) #dtCount{font-size:min(12px,3vw)}html:is(:lang(es),:lang(en)) .mdS{letter-spacing:-.025em}.langBtn svg{display:none;width:100%;height:100%;border-radius:50%}html:lang(fr) .langBtn [data-f="fr"],html:lang(es) .langBtn [data-f="es"],html:lang(en) .langBtn [data-f="en"]{display:block}
+.langBtn{position:absolute;top:10px;right:46px;z-index:1;width:20px;height:20px;min-width:0;min-height:0;margin:0;padding:0;border:1.5px solid #d4af37;border-radius:50%;overflow:visible;background:none;box-shadow:none;line-height:0}.langBtn::after{content:"";position:absolute;inset:-12px -8px -12px -14px}#langHome{display:none;top:-30px;right:48px}body.home-bg:not(.typing) #langHome{display:block}html:is(:lang(es),:lang(en)) .rkRow button,html:is(:lang(es),:lang(en)) #rankShareBtn{font-size:12.5px;padding-left:4px;padding-right:4px;white-space:normal;line-height:1.2}html:is(:lang(es),:lang(en)) #trioPick .pickTitle{font-size:min(18px,4.4vw)}html:is(:lang(es),:lang(en)) #dtCount{font-size:min(12px,3vw)}html:is(:lang(es),:lang(en)) .mdS{letter-spacing:-.025em}.langBtn svg{display:none;width:100%;height:100%;border-radius:50%}html:lang(fr) .langBtn [data-f="fr"],html:lang(es) .langBtn [data-f="es"],html:lang(en) .langBtn [data-f="en"]{display:block}
 #quiz #quizInfo{display:none;position:absolute;top:3px;right:0;margin:0;line-height:20px}
 #quiz:has(#quizPick.hide):has(#quizPlay:not(.hide)) #quizInfo{display:flex}
 body:has(#quiz:not(.hide) #quizPick.hide) h1.brand{display:none}
@@ -648,7 +653,14 @@ body:has(#quiz:not(.hide) #quizPick.hide) #quiz>.back,body.typing #quiz>.back{ma
       <div id="quizAmisInfo" class="hide" style="text-align:center;line-height:1.25"></div></div>
       <button class="primary" id="quizGo" style="width:100%">Commencer</button>
       <button id="quizPickRank" style="width:100%;margin-top:10px;padding:6px 12px !important;min-height:0 !important;font-size:.85rem !important">Voir le classement</button>
+      <button id="platGo"><svg viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true"><path d="M0 0L0 -11A11 11 0 0 1 9.53 -5.5Z" fill="#2f7fe0"/><path d="M0 0L9.53 -5.5A11 11 0 0 1 9.53 5.5Z" fill="#e85a9c"/><path d="M0 0L9.53 5.5A11 11 0 0 1 0 11Z" fill="#f4c430"/><path d="M0 0L0 11A11 11 0 0 1 -9.53 5.5Z" fill="#8a5a36"/><path d="M0 0L-9.53 5.5A11 11 0 0 1 -9.53 -5.5Z" fill="#1f9a50"/><path d="M0 0L-9.53 -5.5A11 11 0 0 1 0 -11Z" fill="#ee7a22"/></svg><span>Jouer avec un plateau</span></button>
       <div id="quizAmisPickRank" class="rank hide" style="margin-top:14px"></div>
+    </div>
+    <div class="card hide" id="quizPlat">
+      <div id="platChoix"><h2 class="pickTitle" style="margin:4px 0 2px;white-space:normal;font-size:min(20px,5.4vw)">Touche la couleur de ta case</h2><div id="platRoue"></div><p class="small muted" style="text-align:center;margin:0">Case violette ? Touche le marron.</p></div>
+      <div id="platCarte" class="hide"><div id="platT"></div><div id="platQ"></div><div id="platC"></div><div id="platR" class="hide" role="status"></div>
+        <button class="primary" id="platVoir">Voir la réponse</button><button class="primary hide" id="platRetour">Retour aux couleurs</button>
+        <div class="row" style="margin-top:10px"><button id="platBack">← <span>Couleurs</span></button><button id="platAutre">Autre question</button></div></div>
     </div>
     <div class="card hide" id="quizPlay">
       <div id="quizDots" aria-hidden="true"></div>
@@ -836,6 +848,7 @@ body:has(#quiz:not(.hide) #quizPick.hide) #quiz>.back,body.typing #quiz>.back{ma
         <li>Le classement garde ta meilleure partie de la semaine (du lundi au dimanche) et ton record.</li>
         <li>Coche «&nbsp;Même tirage pour mes amis&nbsp;» pour leur envoyer un lien&nbsp;: pendant 15&nbsp;min, tout le monde joue les mêmes questions. À la fin, le classement de la partie s'affiche&nbsp;; elle compte aussi pour le classement.</li>
         <li>Les médailles 1, 2 et 3 marquent les 3&nbsp;meilleurs scores de tous les temps&nbsp;; la coupe, ton propre record.</li>
+        <li>Tu as un plateau de jeu à 6 couleurs&nbsp;? Touche «&nbsp;Jouer avec un plateau&nbsp;»&nbsp;: ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche «&nbsp;Voir la réponse&nbsp;». Ces questions ne sont pas classées.</li>
       </ul></div>
       <p class="small muted" style="margin:14px 0 0">Sources des statistiques : Wikipédia et sites spécialisés.</p>
     </div>
@@ -3774,7 +3787,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-01o";
+const BUILD = "2027-01-01r";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4577,6 +4590,8 @@ const I18N = { es: { t: {
   "Nom du joueur": "Nombre del jugador", "Nom du club": "Nombre del club", "Championnat": "Liga", "Précise : il y a plusieurs clubs.": "Precisa: hay varios clubes.", "Valider": "Validar", "Passer": "Pasar", "Poste": "Posición", "Nationalité": "Nacionalidad", "Initiale": "Inicial", "Indice": "Pista", "50/50 utilisé": "50/50 usado",
   "✓ Bien joué !": "✓ ¡Bien hecho!", "✗ C'était": "✗ Era", "C'est son surnom : écris son nom.": "Ese es su apodo: escribe su nombre.", "Presque ! Vérifie l'orthographe.": "¡Casi! Revisa la ortografía.",
   "Quiz terminé !": "¡Quiz terminado!", "Rejouer": "Volver a jugar", "Envoyer mon score à des amis": "Enviar mi puntuación a mis amigos",
+  /* mode plateau */
+  "Jouer avec un plateau": "Jugar con un tablero", "Ton téléphone sert de bloc de questions": "Tu teléfono sustituye a las tarjetas de preguntas", "Touche la couleur de ta case": "Toca el color de tu casilla", "Case violette ? Touche le marron.": "¿Casilla morada? Toca el marrón.", "Voir la réponse": "Ver la respuesta", "Autre question": "Otra pregunta", "Retour aux couleurs": "Volver a los colores", "Couleurs": "Colores", "Réponse": "Respuesta", "Tu as un plateau de jeu à 6 couleurs ? Touche « Jouer avec un plateau » : ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche « Voir la réponse ». Ces questions ne sont pas classées.": "¿Tienes un tablero de juego de 6 colores? Toca «Jugar con un tablero»: tu teléfono sustituye a las tarjetas. Elige el color de la casilla, lee la pregunta en voz alta y toca «Ver la respuesta». Estas preguntas no cuentan para la clasificación.",
   /* classements, pseudo, groupes */
   "Classement": "Clasificación", "Choisis ton pseudo pour apparaître dans le classement.": "Elige tu apodo para aparecer en la clasificación.", "Confirme ton pseudo avec ton code pour publier ton score.": "Confirma tu apodo con tu código para publicar tu puntuación.",
   "Choisir mon pseudo": "Elegir mi apodo", "Envoi de ton score…": "Enviando tu puntuación…", "Classement indisponible pour le moment.": "Clasificación no disponible por el momento.", "Classement de la partie indisponible pour le moment.": "Clasificación de la partida no disponible por el momento.",
@@ -4733,6 +4748,16 @@ const EN_T = {
   "Quiz terminé !": "Quiz over!",
   "Rejouer": "Play again",
   "Envoyer mon score à des amis": "Send my score to friends",
+  "Jouer avec un plateau": "Play with a board",
+  "Ton téléphone sert de bloc de questions": "Your phone replaces the question cards",
+  "Touche la couleur de ta case": "Tap the colour of your space",
+  "Case violette ? Touche le marron.": "Purple space? Tap brown.",
+  "Voir la réponse": "See the answer",
+  "Autre question": "Another question",
+  "Retour aux couleurs": "Back to the colours",
+  "Couleurs": "Colours",
+  "Réponse": "Answer",
+  "Tu as un plateau de jeu à 6 couleurs ? Touche « Jouer avec un plateau » : ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche « Voir la réponse ». Ces questions ne sont pas classées.": "Got a board game with 6 colours? Tap “Play with a board”: your phone replaces the cards. Choose the colour of the space, read the question aloud, then tap “See the answer”. These questions aren't ranked.",
   "Classement": "Leaderboard",
   "Choisis ton pseudo pour apparaître dans le classement.": "Choose a username to appear on the leaderboard.",
   "Confirme ton pseudo avec ton code pour publier ton score.": "Confirm your username with your code to publish your score.",
@@ -5350,7 +5375,7 @@ function i18nTr(s){
 const i18nActif = () => LANG !== "fr";
 const i18n = s => i18nActif() ? i18nTr(s) : s;   /* textes dessinés ou envoyés (images, messages) */
 const I18N_ATTR = ["placeholder", "aria-label", "title", "alt"];
-const I18N_SKIP = "td.p,.gName,#quizQ,#quizChoix,#quizRecap,td.season,a.pick,script,style,textarea", I18N_MEM = new WeakMap();
+const I18N_SKIP = "td.p,.gName,#quizQ,#quizChoix,#quizRecap,#platRoue,#platQ,#platC,#platR,#platT,td.season,a.pick,script,style,textarea", I18N_MEM = new WeakMap();
 function i18nNode(n, on){
   const un = (cle, lire, ecrire) => {
     const M = I18N_MEM.get(n) || {}, e = M[cle], v = lire(); if (v == null) return;
@@ -5446,17 +5471,67 @@ function quizPickRender(){
   if (A) $("quizAmisInfo").innerHTML = `<div style="font-weight:600">${A.by ? `Partie de <span style="color:var(--accent)">${esc(A.by)}</span>` : "Partie entre amis"}</div>`
     + `<div class="small muted" style="font-size:min(14px,3.2vw)">${vieux ? "Ton jeu n'est pas à jour : ferme-le, puis rouvre le lien." : fini ? "Partie terminée à " + hhmmD(fin) : "Même tirage pour tous · jusqu'à " + hhmmD(fin)}</div>`;
   const pr = $("quizAmisPickRank"); pr.classList.add("hide"); if (fini && !vieux) showQuizAmisRank(pr, A, true);
-  $("quizGo").disabled = !pret || !!vieux || !!fini;
+  $("quizGo").disabled = !pret || !!vieux || !!fini; $("platGo").disabled = !pret; $("platGo").classList.toggle("hide", !!A);
   $("quizGo").textContent = !pret ? (QUIZ_DATA === false ? "Questions indisponibles" : "Chargement…") : fini ? "Partie terminée" : (!A && $("quizAmis").checked) ? "Envoyer le lien" : "Commencer";
 }
 function quizChoose(){
   if (QUIZ) QUIZ.live = false;
   clearInterval(window._quizTick);
-  $("quizPick").classList.remove("hide"); $("quizPlay").classList.add("hide"); $("quizEnd").classList.add("hide");
+  $("quizPick").classList.remove("hide"); $("quizPlat").classList.add("hide"); if (platWake) { try { platWake.release(); } catch(e){} platWake = null; } $("quizPlay").classList.add("hide"); $("quizEnd").classList.add("hide");
   show("quiz"); quizPickRender();
   quizLoad().catch(() => { QUIZ_DATA = false; }).then(quizPickRender);
 }
 $("btnQuiz").onclick = quizChoose;
+/* ---------- mode plateau (01/01/2027, idée de Maxime) ----------
+   Le téléphone remplace les cartes d'un jeu de plateau à 6 couleurs : on touche la couleur de la case, on lit la question à voix haute, puis « Voir la réponse ». Rien n'est classé ni envoyé. */
+const PLAT = [
+  { c: "#2f7fe0", x: "#fff", n: { fr: "Coupe du monde et Euro", es: "Mundial y Eurocopa", en: "World Cup and Euro" }, l: { fr: ["Coupe du", "monde", "et Euro"], es: ["Mundial y", "Eurocopa"], en: ["World Cup", "and Euro"] }, t: ["Coupe du monde", "Mondial manqué", "Euro"] },
+  { c: "#e85a9c", x: "#fff", n: { fr: "Stars et trophées", es: "Estrellas y trofeos", en: "Stars and trophies" }, l: { fr: ["Stars", "et trophées"], es: ["Estrellas", "y trofeos"], en: ["Stars", "and trophies"] }, t: ["Ballon d'or", "Golden Boy", "Même année", "Ligue des champions"] },
+  { c: "#f4c430", x: "#2a2000", n: { fr: "Histoires et légendes", es: "Historias y leyendas", en: "Stories and legends" }, l: { fr: ["Histoires", "et légendes"], es: ["Historias", "y leyendas"], en: ["Stories", "and legends"] }, t: ["Histoires", "Surnoms", "Records", "Buts en finale"] },
+  { c: "#8a5a36", x: "#fff", n: { fr: "Clubs", es: "Clubes", en: "Clubs" }, l: { fr: ["Clubs"], es: ["Clubes"], en: ["Clubs"] }, t: ["Trois clubs", "Deux maillots rivaux", "Cent matchs, deux fois", "L'homme d'un seul club", "L'intrus", "Grands voyageurs"] },
+  { c: "#1f9a50", x: "#fff", n: { fr: "Transferts et carrières", es: "Fichajes y carreras", en: "Transfers and careers" }, l: { fr: ["Transferts", "et carrières"], es: ["Fichajes", "y carreras"], en: ["Transfers", "and careers"] }, t: ["Transferts", "Changement de maillot", "Le retour", "Quel club ?", "Parcours en drapeaux"] },
+  { c: "#ee7a22", x: "#fff", n: { fr: "Buteurs et passeurs", es: "Goles y asistencias", en: "Goals and assists" }, l: { fr: ["Buteurs", "et passeurs"], es: ["Goles", "y asistencias"], en: ["Goals", "and assists"] }, t: ["Meilleurs buteurs", "Meilleurs passeurs", "Saison de buteur", "Défenseurs buteurs", "Régularité", "Qui en a le plus ?"] }
+];
+let platK = 0, platQ = null, platWake = null;
+/* une question de la couleur : thème d'abord (les thèmes fournis ne prennent pas toute la place), questions déjà posées sur ce téléphone écartées */
+function platDraw(k){
+  const T = new Set(PLAT[k].t), all = QUIZ_DATA.q.filter(q => T.has(q.t)), ids = new Set(all.map(q => q.i)); let vu = lsGet("ts_plat_vues", []), L = all.filter(q => !vu.includes(q.i));
+  if (!L.length) { vu = vu.filter(i => !ids.has(i)); L = all.filter(q => !platQ || q.i !== platQ.i); }
+  const g = new Map(); L.forEach(q => { if (!g.has(q.t)) g.set(q.t, []); g.get(q.t).push(q); });
+  const S = [...g.values()], P = S.map(a => Math.sqrt(a.length)); let r = Math.random() * P.reduce((a, b) => a + b, 0), i = 0; while (i < S.length - 1 && (r -= P[i]) > 0) i++;
+  const q = S[i][Math.floor(Math.random() * S[i].length)]; vu.push(q.i); lsSet("ts_plat_vues", vu); return q;
+}
+function platRoue(){
+  const R = 165, p = d => (R * Math.cos(d * Math.PI / 180)).toFixed(1) + " " + (R * Math.sin(d * Math.PI / 180)).toFixed(1);
+  $("platRoue").innerHTML = `<svg viewBox="-170 -170 340 340">` + PLAT.map((o, i) => { const m = (i * 60 - 60) * Math.PI / 180, L = o.l[LANG], x = 107 * Math.cos(m), y = 107 * Math.sin(m);
+    return `<g role="button" tabindex="0" data-k="${i}" aria-label="${esc(o.n[LANG])}"><path d="M0 0L${p(i * 60 - 90)}A${R} ${R} 0 0 1 ${p(i * 60 - 30)}Z" fill="${o.c}" stroke="#0c2413" stroke-width="5"/>${L.map((t, j) => `<text x="${x.toFixed(1)}" y="${(y + (j - (L.length - 1) / 2) * 18 + 5).toFixed(1)}" font-size="15.5" fill="${o.x}">${esc(t)}</text>`).join("")}</g>`; }).join("")
+    + `<circle r="27" fill="#0c2413"/><text y="11" font-size="31" fill="#f2c94c">?</text></svg>`;
+}
+function platCouleurs(){
+  $("platCarte").classList.add("hide"); $("platChoix").classList.remove("hide"); $("quizPlat").classList.remove("carte"); platRoue(); window.scrollTo(0, 0);
+}
+function platCarte(k){
+  platK = k; const q = platQ = platDraw(k), o = PLAT[k];
+  $("quizPlat").style.setProperty("--plat", o.c); $("quizPlat").classList.add("carte"); $("platChoix").classList.add("hide"); $("platCarte").classList.remove("hide");
+  $("platT").textContent = o.n[LANG]; $("platQ").textContent = quizTr(q, "q");
+  $("platC").innerHTML = (q.c ? shuffleR(q.c.slice(), Math.random) : []).map(x => `<div data-v="${esc(x)}">${esc(quizNom(q, x))}</div>`).join("");
+  $("platR").classList.add("hide"); $("platR").innerHTML = ""; $("platVoir").classList.remove("hide"); $("platRetour").classList.add("hide"); $("platBack").classList.remove("hide"); window.scrollTo(0, 0);
+}
+$("platGo").onclick = async () => {
+  if (!QUIZ_DATA) return;
+  $("quizPick").classList.add("hide"); $("quizPlat").classList.remove("hide"); platCouleurs();
+  try { platWake = await navigator.wakeLock.request("screen"); } catch(e){}   /* l'écran reste allumé pendant la partie, si le téléphone le permet */
+};
+$("platRoue").onclick = e => { const g = e.target.closest("g[data-k]"); if (g) platCarte(+g.dataset.k); };
+$("platRoue").onkeydown = e => { const g = e.target.closest("g[data-k]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); platCarte(+g.dataset.k); } };
+$("platVoir").onclick = () => {
+  const q = platQ, N = q.a.map(a => quizNom(q, a[0]));
+  if (q.c) [...$("platC").children].forEach(d => d.classList.toggle("ok", d.dataset.v === q.a[0][0]));
+  else { $("platR").textContent = N.join(", "); $("platR").classList.toggle("long", N.length > 6); $("platR").classList.remove("hide"); }
+  $("platVoir").classList.add("hide"); $("platRetour").classList.remove("hide"); $("platBack").classList.add("hide");
+};
+$("platRetour").onclick = $("platBack").onclick = platCouleurs;
+$("platAutre").onclick = () => platCarte(platK);
 $("quizAgain").onclick = quizChoose;
 $("quizAmis").onchange = quizPickRender;
 $("quizShareGame").onclick = () => shareInvite(quizGameCard(), "tallsmall-quiz.png", pageJeu("quiz"));
