@@ -829,7 +829,7 @@ body:has(#quiz:not(.hide) #quizPick.hide) #quiz>.back,body.typing #quiz>.back{ma
       <p>10 questions sur le foot depuis 1990, tous thèmes confondus&nbsp;: 7&nbsp;noms à écrire et 3&nbsp;questions à choix. Le maximum est de 850&nbsp;points.</p>
       <ul>
         <li>Une seule réponse par question&nbsp;: 100&nbsp;points si tu écris le bon nom, 50&nbsp;points pour une question à choix.</li>
-        <li>Un coup de pouce&nbsp;? Le poste coûte 25&nbsp;points, la nationalité 40, l'initiale ou l'indice 25, le 50/50 20.</li>
+        <li>Un coup de pouce&nbsp;? Le poste ou le championnat coûte 25&nbsp;points, la nationalité 40, l'initiale ou l'indice 25, le 50/50 20.</li>
         <li>Une petite faute est acceptée (−10&nbsp;points). Si ta réponse est presque juste, tu peux la corriger une fois (−20&nbsp;points).</li>
         <li>Pas de limite de temps par question, mais le chrono tourne jusqu'à la dernière réponse. «&nbsp;Passer&nbsp;» compte comme une question ratée.</li>
         <li>Toutes les parties terminées sont classées&nbsp;: points, puis bonnes réponses, puis temps.</li>
@@ -3773,7 +3773,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-01j";
+const BUILD = "2027-01-01l";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4573,7 +4573,7 @@ const I18N = { es: { t: {
   "Commencer": "Empezar", "Voir le classement": "Ver la clasificación", "Partage ce jeu à des amis": "Comparte este juego con tus amigos", "Chargement…": "Cargando…", "Questions indisponibles": "Preguntas no disponibles",
   "Partie terminée": "Partida terminada", "Envoyer le lien": "Enviar el enlace", "Partie de": "Partida de", "Partie entre amis": "Partida entre amigos", "Même tirage pour tous": "Mismo sorteo para todos",
   "Ton jeu n'est pas à jour : ferme-le, puis rouvre le lien.": "Tu juego no está actualizado: ciérralo y vuelve a abrir el enlace.",
-  "Nom du joueur": "Nombre del jugador", "Valider": "Validar", "Passer": "Pasar", "Poste": "Posición", "Nationalité": "Nacionalidad", "Initiale": "Inicial", "Indice": "Pista", "50/50 utilisé": "50/50 usado",
+  "Nom du joueur": "Nombre del jugador", "Nom du club": "Nombre del club", "Championnat": "Liga", "Précise : il y a plusieurs clubs.": "Precisa: hay varios clubes.", "Valider": "Validar", "Passer": "Pasar", "Poste": "Posición", "Nationalité": "Nacionalidad", "Initiale": "Inicial", "Indice": "Pista", "50/50 utilisé": "50/50 usado",
   "✓ Bien joué !": "✓ ¡Bien hecho!", "✗ C'était": "✗ Era", "C'est son surnom : écris son nom.": "Ese es su apodo: escribe su nombre.", "Presque ! Vérifie l'orthographe.": "¡Casi! Revisa la ortografía.",
   "Quiz terminé !": "¡Quiz terminado!", "Rejouer": "Volver a jugar", "Envoyer mon score à des amis": "Enviar mi puntuación a mis amigos",
   /* classements, pseudo, groupes */
@@ -4600,7 +4600,7 @@ const I18N = { es: { t: {
   "Envie de te mesurer à tes amis ? Crée un groupe depuis un classement et envoie-leur le lien.": "¿Quieres medirte con tus amigos? Crea un grupo desde una clasificación y envíales el enlace.",
   "10 questions sur le foot depuis 1990, tous thèmes confondus : 7 noms à écrire et 3 questions à choix. Le maximum est de 850 points.": "10 preguntas sobre fútbol desde 1990, de todos los temas: 7 nombres que escribir y 3 preguntas con opciones. El máximo es de 850 puntos.",
   "Une seule réponse par question : 100 points si tu écris le bon nom, 50 points pour une question à choix.": "Una sola respuesta por pregunta: 100 puntos si escribes el nombre correcto, 50 puntos en una pregunta con opciones.",
-  "Un coup de pouce ? Le poste coûte 25 points, la nationalité 40, l'initiale ou l'indice 25, le 50/50 20.": "¿Necesitas ayuda? La posición cuesta 25 puntos, la nacionalidad 40, la inicial o la pista 25 y el 50/50, 20.",
+  "Un coup de pouce ? Le poste ou le championnat coûte 25 points, la nationalité 40, l'initiale ou l'indice 25, le 50/50 20.": "¿Necesitas ayuda? La posición o la liga cuesta 25 puntos, la nacionalidad 40, la inicial o la pista 25 y el 50/50, 20.",
   "Une petite faute est acceptée (−10 points). Si ta réponse est presque juste, tu peux la corriger une fois (−20 points).": "Se acepta una pequeña falta (−10 puntos). Si tu respuesta es casi correcta, puedes corregirla una vez (−20 puntos).",
   "Pas de limite de temps par question, mais le chrono tourne jusqu'à la dernière réponse. « Passer » compte comme une question ratée.": "No hay límite de tiempo por pregunta, pero el cronómetro corre hasta la última respuesta. «Pasar» cuenta como una pregunta fallada.",
   "Toutes les parties terminées sont classées : points, puis bonnes réponses, puis temps.": "Todas las partidas terminadas entran en la clasificación: puntos, luego respuestas correctas y luego tiempo.",
@@ -4768,7 +4768,7 @@ i18nSync();
    Pas de limite par question. Toujours 7 noms à écrire et 3 choix : 850 points au maximum pour tous. Classement : points, puis bonnes réponses, puis temps total (01/01, Maxime).
    Points : 100 pour un nom à écrire, 50 pour un choix ; aides et fautes comme aux 5 fiches du jour (une seule réponse, petite faute −10, presque juste −20, minimum 10). Table quiz_scores, vues quiz_ranking_week, quiz_ranking_all, quiz_ranking_amis (supabase/quiz.sql).
    Partie entre amis : lien ?quiz=CODE.T.V.PSEUDO valable 15 min, mêmes questions pour tous. */
-const QUIZ_N = 10, QUIZ_CHOIX = 3, QUIZ_PTS = { nom: 100, choix: 50 }, QUIZ_COUT = { poste: 25, pays: 40, ini: 25, h: 25, moitie: 20 };
+const QUIZ_N = 10, QUIZ_CHOIX = 3, QUIZ_PTS = { nom: 100, choix: 50 }, QUIZ_COUT = { poste: 25, pays: 40, ini: 25, champ: 25, h: 25, moitie: 20 };
 let QUIZ_DATA = null, QUIZ = null;
 let QUIZ_AMIS = (function(){
   const m = /[?&]quiz=([a-z0-9]{8})\.([0-9a-z]{5,8})\.([0-9a-z]{1,4})(?:\.([^&#]*))?/.exec(location.search); if (!m) return null;
@@ -4793,6 +4793,20 @@ function quizDraw(rng){
   };
   const C = lot(true, QUIZ_CHOIX), N = lot(false, QUIZ_N - QUIZ_CHOIX);
   return shuffleR([...C, ...N], rnd);
+}
+/* réponse qui est un club (thème « Quel club ? », 01/01/2027, demande de Maxime) : nom affiché dans la langue du jeu, comparaison sur le nom français (data-v) */
+const quizNom = (q, x) => (q.t === "Quel club ?" && LANG === "es" && QUIZ_ES && QUIZ_ES.c && QUIZ_ES.c[x]) || x;
+/* club écrit : même souplesse que pour un joueur ; le nom d'un autre club est une erreur, un nom partagé (« Manchester ») est à préciser, sans pénalité */
+let QUIZ_CLUBS = null;
+function quizClub(v, a){
+  const plat = x => norm(x.replace(/\./g, "")).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(), court = x => x.replace(/^(le|la|l|el|los) /, "");
+  const g = court(plat(v)); if (!g) return false;
+  const bons = new Set(a.map(plat)); if (bons.has(g)) return "exact";
+  if (["manchester", "madrid", "real", "sporting", "bayer"].includes(g)) return "flou";
+  if (!QUIZ_CLUBS) { QUIZ_CLUBS = new Set(); PLAYERS.forEach(p => p.r.forEach(r => QUIZ_CLUBS.add(plat(r[1].replace(/ \(.*\)$/, ""))))); QUIZ_DATA.q.forEach(q => { if (q.k) q.a[0].forEach(x => QUIZ_CLUBS.add(plat(x))); }); }
+  if (QUIZ_CLUBS.has(g)) return false;
+  let d = 9; bons.forEach(b => { if (b.length > 3) d = Math.min(d, distance(g, b) - tolerance(b)); });
+  return d <= 0 ? "approx" : d === 1 ? "presque" : false;
 }
 const quizJoueur = a => { const p = PLAYERS.find(p => p.n === a[0]); return p ? { n: p.n, a: [...(p.a || []), ...a.slice(1)] } : { n: a[0], a: a.slice(1) }; };
 function quizPickRender(){
@@ -4835,6 +4849,7 @@ function quizInfo(){ $("quizTot").innerHTML = `${QUIZ.pts} pts <small>· ⏱ ${f
 /* aides : poste et nationalité comme aux 5 fiches ; initiale si la question les donne déjà ; « 50/50 » pour les choix */
 function quizAides(q){
   if (q.c) return [{ k: "moitie", l: "50/50" }];
+  if (q.k) return [{ k: "champ", l: "Championnat", v: i18n(q.k) }, { k: "ini", l: "Initiale", v: q.l + "…" }];   /* le nom d'un club à écrire */
   if (q.h) return [{ k: "h", l: "Indice", v: quizTr(q, "h") }];
   const p = PLAYERS.find(p => p.n === q.a[0][0]), t = norm(q.q), un = q.a.length > 1 ? "Ex. : " : "", L = [];
   if (p && !t.includes(norm(p.p))) L.push({ k: "poste", l: "Poste", v: un + p.p });
@@ -4852,7 +4867,7 @@ function quizAidesRender(){
 $("quizAides").onclick = e => {
   const b = e.target.closest("button"); if (!b || !QUIZ || !QUIZ.live) return;
   const q = QUIZ.list[QUIZ.k], k = b.dataset.k; QUIZ.aides.add(k);
-  if (k === "moitie") { const faux = [...$("quizChoix").children].filter(x => x.textContent !== q.a[0][0]), garde = q.i % faux.length; faux.forEach((x, i) => { if (q.c.length > 3 ? i !== garde : i === garde) { x.disabled = true; x.style.opacity = .25; } }); }
+  if (k === "moitie") { const faux = [...$("quizChoix").children].filter(x => x.dataset.v !== q.a[0][0]), garde = q.i % faux.length; faux.forEach((x, i) => { if (q.c.length > 3 ? i !== garde : i === garde) { x.disabled = true; x.style.opacity = .25; } }); }
   quizAidesRender(); if (!q.c) $("quizInput").focus();
 };
 function quizTick(){
@@ -4868,8 +4883,8 @@ function quizShow(last){
   $("quizQ").textContent = quizTr(q, "q");
   $("quizMsg").textContent = ""; $("quizMsg").className = "msg";
   $("quizForm").classList.toggle("hide", !!q.c); $("quizChoix").classList.toggle("hide", !q.c);
-  if (q.c) { $("quizInput").blur(); $("quizChoix").innerHTML = q.c.map(x => `<button type="button">${esc(x)}</button>`).join(""); }
-  else { $("quizInput").value = ""; $("quizInput").focus(); }
+  if (q.c) { $("quizInput").blur(); $("quizChoix").innerHTML = q.c.map(x => `<button type="button" data-v="${esc(x)}">${esc(quizNom(q, x))}</button>`).join(""); }
+  else { $("quizInput").value = ""; $("quizInput").placeholder = i18n(q.k ? "Nom du club" : "Nom du joueur"); $("quizInput").focus(); }
   quizAidesRender(); quizInfo();
 }
 function quizClose(won, nom, approx){
@@ -4878,9 +4893,9 @@ function quizClose(won, nom, approx){
   if (!QUIZ.amis) { const v = lsGet("ts_quiz_vues", []); v.push(q.i); lsSet("ts_quiz_vues", v); }
   QUIZ.k++;
   if (QUIZ.k >= QUIZ.list.length) { quizEnd(); return; }
-  quizShow({ won, nom: nom || q.a[0][0], pts });
+  quizShow({ won, nom: quizNom(q, nom || q.a[0][0]), pts });
 }
-$("quizChoix").onclick = e => { const b = e.target.closest("button"); if (!b || !QUIZ || !QUIZ.live) return; quizClose(b.textContent === QUIZ.list[QUIZ.k].a[0][0]); };
+$("quizChoix").onclick = e => { const b = e.target.closest("button"); if (!b || !QUIZ || !QUIZ.live) return; quizClose(b.dataset.v === QUIZ.list[QUIZ.k].a[0][0]); };
 $("quizPass").onclick = () => quizClose(false);
 $("quizForm").onsubmit = e => {
   e.preventDefault(); if (!QUIZ || !QUIZ.live) return;
@@ -4891,6 +4906,12 @@ $("quizForm").onsubmit = e => {
     if ([q0.q, quizTr(q0, "q")].some(x => { const m = /«\s*(.+?)\s*»/.exec(x); return m && plat(m[1].replace(/['’]/g, " ")) === plat(v.replace(/['’]/g, " ")); })) {
       $("quizMsg").className = "msg bad"; $("quizMsg").textContent = "C'est son surnom : écris son nom."; $("quizInput").focus(); return;
     }
+  }
+  if (QUIZ.list[QUIZ.k].k) {
+    const a = QUIZ.list[QUIZ.k].a[0], r = quizClub(v, a), M = $("quizMsg");
+    if (r === "flou") { M.className = "msg bad"; M.textContent = "Précise : il y a plusieurs clubs."; $("quizInput").focus(); return; }
+    if (r === "presque" && !QUIZ.presque) { QUIZ.presque = v; M.className = "msg bad"; M.textContent = PRESQUE_MSG; quizAidesRender(); $("quizInput").focus(); return; }
+    quizClose(r === "exact" || r === "approx", a[0], r === "approx"); return;
   }
   const J = QUIZ.list[QUIZ.k].a.map(quizJoueur), R = J.map(p => checkGuess(v, p)), M = $("quizMsg");
   let i = R.indexOf("exact"); if (i >= 0) { quizClose(true, J[i].n); return; }
@@ -4903,7 +4924,7 @@ function quizEnd(){
   QUIZ.ms = Date.now() - QUIZ.start; QUIZ.live = false; clearInterval(window._quizTick); $("quizInput").blur();
   $("quizPlay").classList.add("hide"); $("quizEnd").classList.remove("hide");
   $("quizEndText").innerHTML = `<span class="trioBig">${QUIZ.pts}<small> pts</small></span><span class="trioSub">${QUIZ.found}/${QUIZ.list.length} · ${fmtDur(QUIZ.ms)}</span>`;
-  $("quizRecap").innerHTML = QUIZ.list.map((q, i) => `<li class="${QUIZ.res[i].won ? "" : "ko"}">${esc(quizTr(q, "q"))}<b>${q.a.slice(0, 6).map(a => esc(a[0])).join(", ")}${q.a.length > 6 ? "…" : ""}</b>${QUIZ.res[i].won ? `<span class="pts">+${QUIZ.res[i].pts} pts</span>` : ""}</li>`).join("");
+  $("quizRecap").innerHTML = QUIZ.list.map((q, i) => `<li class="${QUIZ.res[i].won ? "" : "ko"}">${esc(quizTr(q, "q"))}<b>${q.a.slice(0, 6).map(a => esc(quizNom(q, a[0]))).join(", ")}${q.a.length > 6 ? "…" : ""}</b>${QUIZ.res[i].won ? `<span class="pts">+${QUIZ.res[i].pts} pts</span>` : ""}</li>`).join("");
   const b = lsGet("ts_quiz_best", null); if (!b || QUIZ.pts > (b.points || 0)) lsSet("ts_quiz_best", { found: QUIZ.found, points: QUIZ.pts, ms: QUIZ.ms });
   $("quizAmisBox").classList.add("hide"); $("quizAmisBox").innerHTML = ""; $("quizAmisBox").style.minHeight = "";
   showQuizRank($("quizRankBox")); if (QUIZ.amis) quizAmisAfter();
