@@ -557,7 +557,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
 #platRoue svg{display:block;width:min(100%,52vh,360px);margin:12px auto 4px;overflow:visible}#platRoue g{cursor:pointer;outline:none}#platRoue g:active path,#platRoue g:focus-visible path{stroke:#fff}#platRoue text{font-weight:700;text-anchor:middle;pointer-events:none}
 #quizPlat.carte{border-top:12px solid var(--plat)}#platT{text-align:center;font-weight:600;font-size:15px;color:#cfdcd2}#platQ{font-size:min(23px,6.2vw);line-height:1.35;font-weight:600;text-align:center;text-wrap:balance;min-height:6.75em;display:flex;align-items:center;justify-content:center;margin:10px 0}
 #platC{display:grid;gap:6px;margin:0 0 14px}#platC:empty{display:none}#platC div{padding:9px 12px;border:1.5px solid rgba(255,255,255,.18);border-radius:10px;text-align:center;font-weight:600;font-size:17px}#platC div.ok{border-color:#2ecc71;background:rgba(46,204,113,.16)}
-#platR{text-align:center;font-weight:700;font-size:21px;line-height:1.35;color:#2ecc71;border:1.5px solid #2ecc71;background:rgba(46,204,113,.12);border-radius:12px;padding:12px;margin:0 0 14px}#platR.long{font-size:15px;font-weight:600}#platVoir,#platRetour{width:100%;font-size:18px;padding:14px}#platCarte .row button{flex:1}
+#platR{text-align:center;font-weight:700;font-size:21px;line-height:1.35;color:#2ecc71;border:1.5px solid #2ecc71;background:rgba(46,204,113,.12);border-radius:12px;padding:12px;margin:0}#platR.long{font-size:15px;font-weight:600}#platVoir{width:100%;font-size:18px;padding:14px}#platVoir.vu{visibility:hidden}#platCarte .row{justify-content:center}#platCarte #platBack{flex:0 0 76px;height:76px;padding:0;background:none;border:0;box-shadow:none;display:flex;align-items:center;justify-content:center}
 #quiz{position:relative}#quizPick{position:relative}
 #quiz:has(#quizPick.hide) .rulesLink{display:none}
 .langBtn{position:absolute;top:10px;right:46px;z-index:1;width:20px;height:20px;min-width:0;min-height:0;margin:0;padding:0;border:1.5px solid #d4af37;border-radius:50%;overflow:visible;background:none;box-shadow:none;line-height:0}.langBtn::after{content:"";position:absolute;inset:-12px -8px -12px -14px}#langHome{display:none;top:-30px;right:48px}body.home-bg:not(.typing) #langHome{display:block}html:is(:lang(es),:lang(en)) .rkRow button,html:is(:lang(es),:lang(en)) #rankShareBtn{font-size:12.5px;padding-left:4px;padding-right:4px;white-space:normal;line-height:1.2}html:is(:lang(es),:lang(en)) #trioPick .pickTitle{font-size:min(18px,4.4vw)}html:is(:lang(es),:lang(en)) #dtCount{font-size:min(12px,3vw)}html:is(:lang(es),:lang(en)) .mdS{letter-spacing:-.025em}.langBtn svg{display:none;width:100%;height:100%;border-radius:50%}html:lang(fr) .langBtn [data-f="fr"],html:lang(es) .langBtn [data-f="es"],html:lang(en) .langBtn [data-f="en"]{display:block}
@@ -663,8 +663,8 @@ body.typing #quizBut{width:min(100%,230px);margin:0 auto}body.typing #quizRevoir
     <div class="card hide" id="quizPlat">
       <div id="platChoix"><h2 class="pickTitle" style="margin:4px 0 2px;white-space:normal;font-size:min(20px,5.4vw)">Pose la question à ton ami</h2><div id="platRoue"></div></div>
       <div id="platCarte" class="hide"><div id="platT"></div><div id="platQ"></div><div id="platC"></div><button id="platBut" class="hide" type="button">Voir le but</button><div id="platR" class="hide" role="status"></div>
-        <button class="primary" id="platVoir">Voir la réponse</button><button class="primary hide" id="platRetour">Retour aux couleurs</button>
-        <div class="row" style="margin-top:10px"><button id="platBack">← <span>Couleurs</span></button><button id="platAutre">Autre question</button></div></div>
+        <button class="primary" id="platVoir">Voir la réponse</button>
+        <div class="row" style="margin-top:10px"><button id="platBack" type="button" aria-label="Retour aux couleurs" title="Retour aux couleurs"><svg viewBox="-12 -12 24 24" width="60" height="60" aria-hidden="true"><path d="M0 0L0 -11A11 11 0 0 1 9.53 -5.5Z" fill="#2f7fe0"/><path d="M0 0L9.53 -5.5A11 11 0 0 1 9.53 5.5Z" fill="#e85a9c"/><path d="M0 0L9.53 5.5A11 11 0 0 1 0 11Z" fill="#f4c430"/><path d="M0 0L0 11A11 11 0 0 1 -9.53 5.5Z" fill="#8a5a36"/><path d="M0 0L-9.53 5.5A11 11 0 0 1 -9.53 -5.5Z" fill="#1f9a50"/><path d="M0 0L-9.53 -5.5A11 11 0 0 1 0 -11Z" fill="#ee7a22"/></svg></button></div></div>
     </div>
     <div id="butPlein" class="hide" role="dialog" aria-modal="true" aria-label="Voir le but"><div id="butCadre"></div><div class="row"><button id="butRevoir" type="button">Revoir le but</button><button class="primary" id="butFermer" type="button">Fermer</button></div></div>
     <div class="card hide" id="quizPlay">
@@ -3799,7 +3799,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-02j";
+const BUILD = "2027-01-02l";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4603,7 +4603,7 @@ const I18N = { es: { t: {
   "✓ Bien joué !": "✓ ¡Bien hecho!", "✗ C'était": "✗ Era", "C'est son surnom : écris son nom.": "Ese es su apodo: escribe su nombre.", "Presque ! Vérifie l'orthographe.": "¡Casi! Revisa la ortografía.",
   "Quiz terminé !": "¡Quiz terminado!", "Rejouer": "Volver a jugar", "Envoyer mon score à des amis": "Enviar mi puntuación a mis amigos",
   /* mode plateau */
-  "Jouer avec un plateau": "Jugar con un tablero", "Ton téléphone sert de bloc de questions": "Tu teléfono sustituye a las tarjetas de preguntas", "Pose la question à ton ami": "Hazle la pregunta a tu amigo", "Case violette ? Touche le marron.": "¿Casilla morada? Toca el marrón.", "Voir la réponse": "Ver la respuesta", "Voir le but": "Ver el gol", "Revoir le but": "Repetir el gol", "Chargement du but…": "Cargando el gol…", "Le but ne peut pas s'afficher sur ce téléphone.": "El gol no se puede mostrar en este teléfono.", "Un but célèbre rejoué en 3D par des personnages sans visage": "Un gol famoso recreado en 3D con personajes sin rostro", "Certaines questions portent sur un but célèbre, rejoué en 3D. Avec un plateau, touche « Voir le but » : il s'affiche seul, sans la réponse, et tu peux montrer ton téléphone à tout le monde.": "Algunas preguntas tratan sobre un gol famoso, recreado en 3D. Con un tablero, toca «Ver el gol»: aparece solo, sin la respuesta, y puedes enseñar tu teléfono a todos.", "Autre question": "Otra pregunta", "Retour aux couleurs": "Volver a los colores", "Couleurs": "Colores", "Réponse": "Respuesta", "Tu as un plateau de jeu à 6 couleurs ? Touche « Jouer avec un plateau » : ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche « Voir la réponse ». Ces questions ne sont pas classées.": "¿Tienes un tablero de juego de 6 colores? Toca «Jugar con un tablero»: tu teléfono sustituye a las tarjetas. Elige el color de la casilla, lee la pregunta en voz alta y toca «Ver la respuesta». Estas preguntas no cuentan para la clasificación.",
+  "Jouer avec un plateau": "Jugar con un tablero", "Ton téléphone sert de bloc de questions": "Tu teléfono sustituye a las tarjetas de preguntas", "Pose la question à ton ami": "Hazle la pregunta a tu amigo", "Case violette ? Touche le marron.": "¿Casilla morada? Toca el marrón.", "Voir la réponse": "Ver la respuesta", "Voir le but": "Ver el gol", "Revoir le but": "Repetir el gol", "Chargement du but…": "Cargando el gol…", "Le but ne peut pas s'afficher sur ce téléphone.": "El gol no se puede mostrar en este teléfono.", "Un but célèbre rejoué en 3D par des personnages sans visage": "Un gol famoso recreado en 3D con personajes sin rostro", "Certaines questions portent sur un but célèbre, rejoué en 3D. Avec un plateau, touche « Voir le but » : il s'affiche seul, sans la réponse, et tu peux montrer ton téléphone à tout le monde.": "Algunas preguntas tratan sobre un gol famoso, recreado en 3D. Con un tablero, toca «Ver el gol»: aparece solo, sin la respuesta, y puedes enseñar tu teléfono a todos.", "Question suivante": "Pregunta siguiente", "Retour aux couleurs": "Volver a los colores", "Couleurs": "Colores", "Réponse": "Respuesta", "Tu as un plateau de jeu à 6 couleurs ? Touche « Jouer avec un plateau » : ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche « Voir la réponse ». Ces questions ne sont pas classées.": "¿Tienes un tablero de juego de 6 colores? Toca «Jugar con un tablero»: tu teléfono sustituye a las tarjetas. Elige el color de la casilla, lee la pregunta en voz alta y toca «Ver la respuesta». Estas preguntas no cuentan para la clasificación.",
   /* quiz : 100, 200 ou 300 buts */
   "100 à 199 buts": "de 100 a 199 goles", "200 à 299 buts": "de 200 a 299 goles", "300 buts ou plus": "300 goles o más", "Vrai": "Verdadero", "Faux": "Falso", "Numéro": "Dorsal", "Écris un numéro, en chiffres.": "Escribe un número, en cifras.",
   /* page des 5 fiches, après la partie du jour */
@@ -4775,7 +4775,7 @@ const EN_T = {
   "Le but ne peut pas s'afficher sur ce téléphone.": "The goal can't be shown on this phone.",
   "Un but célèbre rejoué en 3D par des personnages sans visage": "A famous goal recreated in 3D with faceless figures",
   "Certaines questions portent sur un but célèbre, rejoué en 3D. Avec un plateau, touche « Voir le but » : il s'affiche seul, sans la réponse, et tu peux montrer ton téléphone à tout le monde.": "Some questions are about a famous goal, recreated in 3D. With a board, tap “See the goal”: it appears on its own, without the answer, so you can show your phone to everyone.",
-  "Autre question": "Another question",
+  "Question suivante": "Next question",
   "Retour aux couleurs": "Back to the colours",
   "Couleurs": "Colours",
   "Réponse": "Answer",
@@ -5572,7 +5572,7 @@ function platCarte(k){
   $("platT").textContent = o.n[LANG]; $("platQ").textContent = quizTr(q, "q");
   $("platC").innerHTML = (!q.c ? [] : quizFixe(q) ? q.c : shuffleR(q.c.slice(), Math.random)).map(x => `<div data-v="${esc(x)}">${esc(quizNom(q, x))}</div>`).join("");
   $("platBut").classList.toggle("hide", !q.g); if (q.g) butsLoad().catch(() => {});   /* le but s'ouvre seul, en plein écran : on peut montrer le téléphone sans montrer les choix ni la réponse (Maxime, 02/01/2027) */
-  $("platR").classList.add("hide"); $("platR").innerHTML = ""; $("platVoir").classList.remove("hide"); $("platRetour").classList.add("hide"); $("platBack").classList.remove("hide"); window.scrollTo(0, 0);
+  $("platR").classList.add("hide"); $("platR").innerHTML = ""; $("platVoir").classList.remove("hide", "vu"); window.scrollTo(0, 0);
 }
 $("platGo").onclick = async () => {
   if (!QUIZ_DATA) return;
@@ -5585,10 +5585,9 @@ $("platVoir").onclick = () => {
   const q = platQ, N = q.a.map(a => quizNom(q, a[0]));
   if (q.c) [...$("platC").children].forEach(d => { if (d.dataset.v === q.a[0][0]) { d.classList.add("ok"); d.textContent = quizRep(q, q.a[0][0]); } });
   else { $("platR").textContent = N.join(", "); $("platR").classList.toggle("long", N.length > 6); $("platR").classList.remove("hide"); }
-  $("platVoir").classList.add("hide"); $("platRetour").classList.remove("hide"); $("platBack").classList.add("hide");
+  $("platVoir").classList.add(q.c ? "vu" : "hide");   /* la réponse prend la place du bouton : la roue ne bouge pas (Maxime, 02/01/2027) */
 };
-$("platRetour").onclick = $("platBack").onclick = platCouleurs;
-$("platAutre").onclick = () => platCarte(platK);
+$("platBack").onclick = platCouleurs;
 $("platBut").onclick = () => { $("butPlein").classList.remove("hide"); butMontre($("butCadre"), platQ.g); $("butRevoir").focus(); };
 $("butRevoir").onclick = () => butRejoue($("butCadre"));
 const butFerme = () => { if ($("butPlein").classList.contains("hide")) return; butMontre($("butCadre"), ""); $("butPlein").classList.add("hide"); $("platBut").focus(); };
