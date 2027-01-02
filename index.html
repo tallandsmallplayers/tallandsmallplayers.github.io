@@ -339,7 +339,7 @@ body.typing .trioCount{margin-bottom:6px}
 .finRes .sq{letter-spacing:2px}
 .endRanks{margin-top:12px}
 .dpRanks button{flex:1 1 0;font-size:min(12px,2.95vw);padding:6px 3px;line-height:1.2;white-space:nowrap}
-button#dpInvite{font-size:15px;line-height:1.2;padding:4px 14px}   /* même épaisseur que les deux boutons de classement (18/12, demande de Maxime) */
+   /* même épaisseur que les deux boutons de classement (18/12, demande de Maxime) */
 /* Bouton « Règles du jeu » de l'accueil masqué le 24/11/2026 (code et page des règles conservés) : supprimer la ligne suivante pour le remettre */
 #rulesBtn{display:none !important}
 /* Bloc « Consulter une des N fiches » de l'accueil masqué le 25/11/2026 (code conservé) : supprimer la ligne suivante pour le remettre */
@@ -490,7 +490,7 @@ body:not(.home-bg) .playcount{display:none}
 #dtGo{margin-top:12px}
 .oneLine{white-space:nowrap;overflow:hidden}
 #dtBox .levels button{padding-top:3px;padding-bottom:3px}
-#dtGo,#dpInvite,#dpGo,#dtOpen,.btnFin{padding-top:5px;padding-bottom:5px}#myDefis .mdRank .btnFin{padding:2px 14px;font-size:14px}
+#dtGo,#dpGo,#dtOpen,.btnFin{padding-top:5px;padding-bottom:5px}#myDefis .mdRank .btnFin{padding:2px 14px;font-size:14px}
 #dtClubBox{position:relative}
 #dtClubIn{width:100%;box-sizing:border-box;padding:6px 10px;font-size:15px}
 #dtClubSug{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:#0c2213;border:1px solid var(--line);border-radius:8px;max-height:216px;overflow:auto}
@@ -661,7 +661,7 @@ body.typing #quizBut{width:min(100%,230px);margin:0 auto}body.typing #quizRevoir
       <div id="quizAmisPickRank" class="rank hide" style="margin-top:14px"></div>
     </div>
     <div class="card hide" id="quizPlat">
-      <div id="platChoix"><h2 class="pickTitle" style="margin:4px 0 2px;white-space:normal;font-size:min(20px,5.4vw)">Touche la couleur de ta case</h2><div id="platRoue"></div></div>
+      <div id="platChoix"><h2 class="pickTitle" style="margin:4px 0 2px;white-space:normal;font-size:min(20px,5.4vw)">Pose la question à ton ami</h2><div id="platRoue"></div></div>
       <div id="platCarte" class="hide"><div id="platT"></div><div id="platQ"></div><div id="platC"></div><button id="platBut" class="hide" type="button">Voir le but</button><div id="platR" class="hide" role="status"></div>
         <button class="primary" id="platVoir">Voir la réponse</button><button class="primary hide" id="platRetour">Retour aux couleurs</button>
         <div class="row" style="margin-top:10px"><button id="platBack">← <span>Couleurs</span></button><button id="platAutre">Autre question</button></div></div>
@@ -762,11 +762,11 @@ body.typing #quizBut{width:min(100%,230px);margin:0 auto}body.typing #quizRevoir
     <button class="rulesLink" type="button" data-rules="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M12 10.5v6" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.1" fill="currentColor" stroke="none"/></svg>Règles</button>
     <button class="back" data-home>← Accueil</button>
     <div class="card clmPickCard">
+      <button id="dpInvite" type="button" class="cardShare" aria-label="Partage ce jeu à des amis" title="Partage ce jeu à des amis"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg></button>
       <h2 class="pickTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><text x="12" y="18.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="Inter,Arial">5</text></svg>Les 5 fiches du jour</h2>
       <p class="small muted" id="dpDesc" style="margin:0 0 10px;text-align:center"><span class="dpD1"></span><span class="dpD2" data-fg="dp">Une seule partie classée par jour.</span></p>
       <div id="dpDay"></div>
       <div id="dpLate"></div>
-      <button id="dpInvite" style="width:100%">📲 Partage ce jeu à des amis</button>
       <div class="dpRanks"><button id="dpRank">Classement du jour</button><button id="dpWeek">Classement de la semaine</button></div>
       <div id="dpDec"></div>
     </div>
@@ -3799,7 +3799,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-02g";
+const BUILD = "2027-01-02j";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4603,7 +4603,7 @@ const I18N = { es: { t: {
   "✓ Bien joué !": "✓ ¡Bien hecho!", "✗ C'était": "✗ Era", "C'est son surnom : écris son nom.": "Ese es su apodo: escribe su nombre.", "Presque ! Vérifie l'orthographe.": "¡Casi! Revisa la ortografía.",
   "Quiz terminé !": "¡Quiz terminado!", "Rejouer": "Volver a jugar", "Envoyer mon score à des amis": "Enviar mi puntuación a mis amigos",
   /* mode plateau */
-  "Jouer avec un plateau": "Jugar con un tablero", "Ton téléphone sert de bloc de questions": "Tu teléfono sustituye a las tarjetas de preguntas", "Touche la couleur de ta case": "Toca el color de tu casilla", "Case violette ? Touche le marron.": "¿Casilla morada? Toca el marrón.", "Voir la réponse": "Ver la respuesta", "Voir le but": "Ver el gol", "Revoir le but": "Repetir el gol", "Chargement du but…": "Cargando el gol…", "Le but ne peut pas s'afficher sur ce téléphone.": "El gol no se puede mostrar en este teléfono.", "Un but célèbre rejoué en 3D par des personnages sans visage": "Un gol famoso recreado en 3D con personajes sin rostro", "Certaines questions portent sur un but célèbre, rejoué en 3D. Avec un plateau, touche « Voir le but » : il s'affiche seul, sans la réponse, et tu peux montrer ton téléphone à tout le monde.": "Algunas preguntas tratan sobre un gol famoso, recreado en 3D. Con un tablero, toca «Ver el gol»: aparece solo, sin la respuesta, y puedes enseñar tu teléfono a todos.", "Autre question": "Otra pregunta", "Retour aux couleurs": "Volver a los colores", "Couleurs": "Colores", "Réponse": "Respuesta", "Tu as un plateau de jeu à 6 couleurs ? Touche « Jouer avec un plateau » : ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche « Voir la réponse ». Ces questions ne sont pas classées.": "¿Tienes un tablero de juego de 6 colores? Toca «Jugar con un tablero»: tu teléfono sustituye a las tarjetas. Elige el color de la casilla, lee la pregunta en voz alta y toca «Ver la respuesta». Estas preguntas no cuentan para la clasificación.",
+  "Jouer avec un plateau": "Jugar con un tablero", "Ton téléphone sert de bloc de questions": "Tu teléfono sustituye a las tarjetas de preguntas", "Pose la question à ton ami": "Hazle la pregunta a tu amigo", "Case violette ? Touche le marron.": "¿Casilla morada? Toca el marrón.", "Voir la réponse": "Ver la respuesta", "Voir le but": "Ver el gol", "Revoir le but": "Repetir el gol", "Chargement du but…": "Cargando el gol…", "Le but ne peut pas s'afficher sur ce téléphone.": "El gol no se puede mostrar en este teléfono.", "Un but célèbre rejoué en 3D par des personnages sans visage": "Un gol famoso recreado en 3D con personajes sin rostro", "Certaines questions portent sur un but célèbre, rejoué en 3D. Avec un plateau, touche « Voir le but » : il s'affiche seul, sans la réponse, et tu peux montrer ton téléphone à tout le monde.": "Algunas preguntas tratan sobre un gol famoso, recreado en 3D. Con un tablero, toca «Ver el gol»: aparece solo, sin la respuesta, y puedes enseñar tu teléfono a todos.", "Autre question": "Otra pregunta", "Retour aux couleurs": "Volver a los colores", "Couleurs": "Colores", "Réponse": "Respuesta", "Tu as un plateau de jeu à 6 couleurs ? Touche « Jouer avec un plateau » : ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche « Voir la réponse ». Ces questions ne sont pas classées.": "¿Tienes un tablero de juego de 6 colores? Toca «Jugar con un tablero»: tu teléfono sustituye a las tarjetas. Elige el color de la casilla, lee la pregunta en voz alta y toca «Ver la respuesta». Estas preguntas no cuentan para la clasificación.",
   /* quiz : 100, 200 ou 300 buts */
   "100 à 199 buts": "de 100 a 199 goles", "200 à 299 buts": "de 200 a 299 goles", "300 buts ou plus": "300 goles o más", "Vrai": "Verdadero", "Faux": "Falso", "Numéro": "Dorsal", "Écris un numéro, en chiffres.": "Escribe un número, en cifras.",
   /* page des 5 fiches, après la partie du jour */
@@ -4766,7 +4766,7 @@ const EN_T = {
   "Envoyer mon score à des amis": "Send my score to friends",
   "Jouer avec un plateau": "Play with a board",
   "Ton téléphone sert de bloc de questions": "Your phone replaces the question cards",
-  "Touche la couleur de ta case": "Tap the colour of your space",
+  "Pose la question à ton ami": "Ask your friend the question",
   "Case violette ? Touche le marron.": "Purple space? Tap brown.",
   "Voir la réponse": "See the answer",
   "Voir le but": "See the goal",
@@ -5971,11 +5971,11 @@ function dpRender(){
   if (done) {
     const dots = cur.res.map(r => `<span class="dpDot ${r.won ? "ok" : "ko"}" title="${r.won ? "Trouvé" : "Non trouvé"}"></span>`).join("");
     $("dpDay").innerHTML = `<div class="small dpSum">Aujourd'hui : <span class="dpDots">${dots}</span></div>`;
-    $("dpInvite").style.margin = "0"; $("dpInvite").classList.add("primary"); $("dpDesc").classList.add("played");
+    $("dpDesc").classList.add("played");
   } else {
     $("dpDay").innerHTML = `<button class="primary" id="dpGo" style="width:100%">${n ? `Reprendre la partie du jour (fiche ${n + 1} sur 5)` : "Jouer la partie du jour"}</button>`;
     $("dpGo").onclick = dailyGo;
-    $("dpInvite").style.margin = "8px 0 0"; $("dpInvite").classList.remove("primary"); $("dpDesc").classList.remove("played");
+    $("dpDesc").classList.remove("played");
   }
   const dtOpen = (done && !!window._dtOpen) || !!DT_AMIS;   /* lien d'entraînement entre amis : page ouverte directement, même sans la partie du jour (21/12) */   /* Entraînement fermé par défaut, ouvert par « S'entraîner » (11/12, demande de Maxime) */
   $("dtBox").classList.toggle("hide", !dtOpen); $("dtLock").classList.toggle("hide", done || dtOpen); $("dtCount").classList.toggle("hide", !dtOpen);
@@ -6312,7 +6312,8 @@ function drawScoreCard(){
   d.res.forEach((r,i) => { x.fillStyle = col(r); x.beginPath(); x.arc((W-tot)/2 + i*(s+12) + s/2, 990 + s/2, s/2, 0, Math.PI*2); x.fill(); });
   if (d.time) { x.fillStyle = "#cfdcd2"; x.font = "500 36px Barlow, Arial, sans-serif"; x.fillText(`⏱ ${fmtDur(d.time)}`, W/2, 990 + s + 60); }
   else if (d.note) { x.fillStyle = "#cfdcd2"; x.font = "500 36px Barlow, Arial, sans-serif"; x.fillText(d.note, W/2, 990 + s + 60); }
-  x.fillStyle = "#f2c94c"; x.font = "600 46px Barlow, Arial, sans-serif"; x.fillText(i18n("Sauras-tu faire mieux ?"), W/2, 1250);
+  x.fillStyle = "#f2c94c"; x.font = "600 46px Barlow, Arial, sans-serif"; x.fillText(i18n("Sauras-tu faire mieux ?"), W/2, 1222);
+  x.fillStyle = "#ffffff"; x.font = "600 36px Barlow, Arial, sans-serif"; x.fillText("tallandsmallplayers.com", W/2, 1276);
   return c;
 }
 /* Image d'invitation (groupe ou défi), même style que l'image de score (26/11, textes dictés par Maxime phrase par phrase) */
