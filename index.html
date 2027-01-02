@@ -555,8 +555,8 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
 #home #btnQuiz strong .ico,#home #btnCreate strong .ico{display:block;margin:0 0 5px;height:24px}#home #btnQuiz strong .ico{width:24px}
 #home #btnQuiz small,#home #btnCreate small{margin-top:3px}
 #home #btnCreate #defiAlert{margin-top:6px;padding:5px 4px 5px 8px;gap:2px}#home #btnCreate #defiAlert .daT{font-size:12.5px}#home #btnCreate #defiAlert .daT small{font-size:11.5px}
-#platGo{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;margin:6px auto -10px;padding:0 12px;background:none;border:0;box-shadow:none;color:#cfdcd2;font-size:14px;font-weight:400}#platGo span{text-decoration:underline;text-underline-offset:3px}
-#platRoue svg{display:block;width:min(100%,58vh,360px);margin:12px auto 14px;overflow:visible}#platRoue g{cursor:pointer;outline:none}#platRoue g:active path,#platRoue g:focus-visible path{stroke:#fff}#platRoue text{font-weight:700;text-anchor:middle;pointer-events:none}
+#platGo{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:38px!important;margin:6px auto -12px;padding:0 12px;background:none;border:0;box-shadow:none;color:#b9c9bd;font-size:12px!important;font-weight:400}#platGo svg{width:14px;height:14px}#platGo span{text-decoration:underline;text-underline-offset:3px}
+#platRoue svg{display:block;width:min(100%,52vh,360px);margin:12px auto 4px;overflow:visible}#platRoue g{cursor:pointer;outline:none}#platRoue g:active path,#platRoue g:focus-visible path{stroke:#fff}#platRoue text{font-weight:700;text-anchor:middle;pointer-events:none}
 #quizPlat.carte{border-top:12px solid var(--plat)}#platT{text-align:center;font-weight:600;font-size:15px;color:#cfdcd2}#platQ{font-size:min(23px,6.2vw);line-height:1.35;font-weight:600;text-align:center;text-wrap:balance;min-height:6.75em;display:flex;align-items:center;justify-content:center;margin:10px 0}
 #platC{display:grid;gap:6px;margin:0 0 14px}#platC:empty{display:none}#platC div{padding:9px 12px;border:1.5px solid rgba(255,255,255,.18);border-radius:10px;text-align:center;font-weight:600;font-size:17px}#platC div.ok{border-color:#2ecc71;background:rgba(46,204,113,.16)}
 #platR{text-align:center;font-weight:700;font-size:21px;line-height:1.35;color:#2ecc71;border:1.5px solid #2ecc71;background:rgba(46,204,113,.12);border-radius:12px;padding:12px;margin:0 0 14px}#platR.long{font-size:15px;font-weight:600}#platVoir,#platRetour{width:100%;font-size:18px;padding:14px}#platCarte .row button{flex:1}
@@ -565,9 +565,9 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
 .langBtn{position:absolute;top:10px;right:46px;z-index:1;width:20px;height:20px;min-width:0;min-height:0;margin:0;padding:0;border:1.5px solid #d4af37;border-radius:50%;overflow:visible;background:none;box-shadow:none;line-height:0}.langBtn::after{content:"";position:absolute;inset:-12px -8px -12px -14px}#langHome{display:none;top:-30px;right:48px}body.home-bg:not(.typing) #langHome{display:block}html:is(:lang(es),:lang(en)) .rkRow button,html:is(:lang(es),:lang(en)) #rankShareBtn{font-size:12.5px;padding-left:4px;padding-right:4px;white-space:normal;line-height:1.2}html:is(:lang(es),:lang(en)) #trioPick .pickTitle{font-size:min(18px,4.4vw)}html:is(:lang(es),:lang(en)) #dtCount{font-size:min(12px,3vw)}html:is(:lang(es),:lang(en)) .mdS{letter-spacing:-.025em}.langBtn svg{display:none;width:100%;height:100%;border-radius:50%}html:lang(fr) .langBtn [data-f="fr"],html:lang(es) .langBtn [data-f="es"],html:lang(en) .langBtn [data-f="en"]{display:block}
 #quiz #quizInfo{display:none;position:absolute;top:3px;right:0;margin:0;line-height:20px}
 #quiz:has(#quizPick.hide):has(#quizPlay:not(.hide)) #quizInfo{display:flex}
-body:has(#quiz:not(.hide) #quizPick.hide) h1.brand{display:none}
-body:has(#quiz:not(.hide) #quizPick.hide) div.wrap{padding-top:8px}
-body:has(#quiz:not(.hide) #quizPick.hide) #quiz>.back,body.typing #quiz>.back{margin:0 0 6px;font-size:14px}
+body:has(#quiz:not(.hide) #quizPick.hide):not(:has(#quizPlat:not(.hide):not(.carte))) h1.brand{display:none}
+body:has(#quiz:not(.hide) #quizPick.hide):not(:has(#quizPlat:not(.hide):not(.carte))) div.wrap{padding-top:8px}
+body:has(#quiz:not(.hide) #quizPick.hide):not(:has(#quizPlat:not(.hide):not(.carte))) #quiz>.back,body.typing #quiz>.back{margin:0 0 6px;font-size:14px}
 #quizDots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:0 0 10px}#quizDots i{height:5px;border-radius:3px;background:rgba(255,255,255,.18)}#quizDots i.ok{background:#2ecc71}#quizDots i.ko{background:#eb5757}#quizDots i.cur{background:var(--accent)}
 #quizLast{border-radius:9px;padding:6px 10px;margin:0 0 10px;text-align:center;line-height:1.3;font-size:14px;font-weight:600;min-height:20px;border:1.5px solid transparent;animation:trioPop .35s ease-out}
 #quizLast.empty{visibility:hidden;animation:none}#quizLast.ok{background:rgba(46,204,113,.16);border-color:#2ecc71}#quizLast.ko{background:rgba(235,87,87,.14);border-color:#eb5757}
@@ -657,7 +657,7 @@ body:has(#quiz:not(.hide) #quizPick.hide) #quiz>.back,body.typing #quiz>.back{ma
       <div id="quizAmisPickRank" class="rank hide" style="margin-top:14px"></div>
     </div>
     <div class="card hide" id="quizPlat">
-      <div id="platChoix"><h2 class="pickTitle" style="margin:4px 0 2px;white-space:normal;font-size:min(20px,5.4vw)">Touche la couleur de ta case</h2><div id="platRoue"></div><p class="small muted" style="text-align:center;margin:0">Case violette ? Touche le marron.</p></div>
+      <div id="platChoix"><h2 class="pickTitle" style="margin:4px 0 2px;white-space:normal;font-size:min(20px,5.4vw)">Touche la couleur de ta case</h2><div id="platRoue"></div></div>
       <div id="platCarte" class="hide"><div id="platT"></div><div id="platQ"></div><div id="platC"></div><div id="platR" class="hide" role="status"></div>
         <button class="primary" id="platVoir">Voir la réponse</button><button class="primary hide" id="platRetour">Retour aux couleurs</button>
         <div class="row" style="margin-top:10px"><button id="platBack">← <span>Couleurs</span></button><button id="platAutre">Autre question</button></div></div>
@@ -838,9 +838,9 @@ body:has(#quiz:not(.hide) #quizPick.hide) #quiz>.back,body.typing #quiz>.back{ma
         <li>Les médailles 1, 2 et 3 marquent les 3&nbsp;meilleurs scores de tous les temps&nbsp;; la coupe, ton propre record.</li>
       </ul></div>
       <div class="rsec" data-g="quiz"><h3>Quiz</h3>
-      <p>10 questions sur le foot depuis 1990, tous thèmes confondus&nbsp;: 7&nbsp;noms à écrire et 3&nbsp;questions à choix. Le maximum est de 850&nbsp;points.</p>
+      <p>10 questions sur le foot depuis 1990, tous thèmes confondus&nbsp;: 7&nbsp;réponses à écrire et 3&nbsp;questions à choix. Le maximum est de 850&nbsp;points.</p>
       <ul>
-        <li>Une seule réponse par question&nbsp;: 100&nbsp;points si tu écris le bon nom, 50&nbsp;points pour une question à choix.</li>
+        <li>Une seule réponse par question&nbsp;: 100&nbsp;points si tu écris la bonne réponse, 50&nbsp;points pour une question à choix.</li>
         <li>Un coup de pouce&nbsp;? Le poste ou le championnat coûte 25&nbsp;points, la nationalité 40, l'initiale ou l'indice 25, le 50/50 20.</li>
         <li>Une petite faute est acceptée (−10&nbsp;points). Si ta réponse est presque juste, tu peux la corriger une fois (−20&nbsp;points).</li>
         <li>Pas de limite de temps par question, mais le chrono tourne jusqu'à la dernière réponse. «&nbsp;Passer&nbsp;» compte comme une question ratée.</li>
@@ -3787,7 +3787,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-01t";
+const BUILD = "2027-01-02a";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4593,7 +4593,7 @@ const I18N = { es: { t: {
   /* mode plateau */
   "Jouer avec un plateau": "Jugar con un tablero", "Ton téléphone sert de bloc de questions": "Tu teléfono sustituye a las tarjetas de preguntas", "Touche la couleur de ta case": "Toca el color de tu casilla", "Case violette ? Touche le marron.": "¿Casilla morada? Toca el marrón.", "Voir la réponse": "Ver la respuesta", "Autre question": "Otra pregunta", "Retour aux couleurs": "Volver a los colores", "Couleurs": "Colores", "Réponse": "Respuesta", "Tu as un plateau de jeu à 6 couleurs ? Touche « Jouer avec un plateau » : ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche « Voir la réponse ». Ces questions ne sont pas classées.": "¿Tienes un tablero de juego de 6 colores? Toca «Jugar con un tablero»: tu teléfono sustituye a las tarjetas. Elige el color de la casilla, lee la pregunta en voz alta y toca «Ver la respuesta». Estas preguntas no cuentan para la clasificación.",
   /* quiz : 100, 200 ou 300 buts */
-  "100 à 199 buts": "de 100 a 199 goles", "200 à 299 buts": "de 200 a 299 goles", "300 buts ou plus": "300 goles o más", "Vrai": "Verdadero", "Faux": "Falso",
+  "100 à 199 buts": "de 100 a 199 goles", "200 à 299 buts": "de 200 a 299 goles", "300 buts ou plus": "300 goles o más", "Vrai": "Verdadero", "Faux": "Falso", "Numéro": "Dorsal", "Écris un numéro, en chiffres.": "Escribe un número, en cifras.",
   /* classements, pseudo, groupes */
   "Classement": "Clasificación", "Choisis ton pseudo pour apparaître dans le classement.": "Elige tu apodo para aparecer en la clasificación.", "Confirme ton pseudo avec ton code pour publier ton score.": "Confirma tu apodo con tu código para publicar tu puntuación.",
   "Choisir mon pseudo": "Elegir mi apodo", "Envoi de ton score…": "Enviando tu puntuación…", "Classement indisponible pour le moment.": "Clasificación no disponible por el momento.", "Classement de la partie indisponible pour le moment.": "Clasificación de la partida no disponible por el momento.",
@@ -4616,8 +4616,8 @@ const I18N = { es: { t: {
   "Le nom de famille suffit, sans te soucier des accents ni des majuscules. Une faute de frappe est acceptée dans les noms de 7 lettres ou plus, sauf au défi entre amis.": "Basta con el apellido, sin preocuparte por las tildes ni las mayúsculas. Se acepta una errata en los nombres de 7 letras o más, salvo en el desafío entre amigos.",
   "Pour apparaître dans les classements, choisis un pseudo et un code à 4 chiffres. Ils ne sont demandés qu'une fois.": "Para aparecer en las clasificaciones, elige un apodo y un código de 4 cifras. Solo se piden una vez.",
   "Envie de te mesurer à tes amis ? Crée un groupe depuis un classement et envoie-leur le lien.": "¿Quieres medirte con tus amigos? Crea un grupo desde una clasificación y envíales el enlace.",
-  "10 questions sur le foot depuis 1990, tous thèmes confondus : 7 noms à écrire et 3 questions à choix. Le maximum est de 850 points.": "10 preguntas sobre fútbol desde 1990, de todos los temas: 7 nombres que escribir y 3 preguntas con opciones. El máximo es de 850 puntos.",
-  "Une seule réponse par question : 100 points si tu écris le bon nom, 50 points pour une question à choix.": "Una sola respuesta por pregunta: 100 puntos si escribes el nombre correcto, 50 puntos en una pregunta con opciones.",
+  "10 questions sur le foot depuis 1990, tous thèmes confondus : 7 réponses à écrire et 3 questions à choix. Le maximum est de 850 points.": "10 preguntas sobre fútbol desde 1990, de todos los temas: 7 respuestas que escribir y 3 preguntas con opciones. El máximo es de 850 puntos.",
+  "Une seule réponse par question : 100 points si tu écris la bonne réponse, 50 points pour une question à choix.": "Una sola respuesta por pregunta: 100 puntos si escribes la respuesta correcta, 50 puntos en una pregunta con opciones.",
   "Un coup de pouce ? Le poste ou le championnat coûte 25 points, la nationalité 40, l'initiale ou l'indice 25, le 50/50 20.": "¿Necesitas ayuda? La posición o la liga cuesta 25 puntos, la nacionalidad 40, la inicial o la pista 25 y el 50/50, 20.",
   "Une petite faute est acceptée (−10 points). Si ta réponse est presque juste, tu peux la corriger une fois (−20 points).": "Se acepta una pequeña falta (−10 puntos). Si tu respuesta es casi correcta, puedes corregirla una vez (−20 puntos).",
   "Pas de limite de temps par question, mais le chrono tourne jusqu'à la dernière réponse. « Passer » compte comme une question ratée.": "No hay límite de tiempo por pregunta, pero el cronómetro corre hasta la última respuesta. «Pasar» cuenta como una pregunta fallada.",
@@ -4765,6 +4765,8 @@ const EN_T = {
   "300 buts ou plus": "300 goals or more",
   "Vrai": "True",
   "Faux": "False",
+  "Numéro": "Number",
+  "Écris un numéro, en chiffres.": "Type a number, in digits.",
   "Classement": "Leaderboard",
   "Choisis ton pseudo pour apparaître dans le classement.": "Choose a username to appear on the leaderboard.",
   "Confirme ton pseudo avec ton code pour publier ton score.": "Confirm your username with your code to publish your score.",
@@ -4834,8 +4836,8 @@ const EN_T = {
   "Le nom de famille suffit, sans te soucier des accents ni des majuscules. Une faute de frappe est acceptée dans les noms de 7 lettres ou plus, sauf au défi entre amis.": "The surname is enough, and accents and capital letters don't matter. One typo is accepted in names of 7 letters or more, except in the friends challenge.",
   "Pour apparaître dans les classements, choisis un pseudo et un code à 4 chiffres. Ils ne sont demandés qu'une fois.": "To appear on the leaderboards, choose a username and a 4-digit code. You only need to enter them once.",
   "Envie de te mesurer à tes amis ? Crée un groupe depuis un classement et envoie-leur le lien.": "Want to take on your friends? Create a group from any leaderboard and send them the link.",
-  "10 questions sur le foot depuis 1990, tous thèmes confondus : 7 noms à écrire et 3 questions à choix. Le maximum est de 850 points.": "10 questions on football since 1990, across all topics: 7 names to type and 3 multiple-choice questions. The maximum is 850 points.",
-  "Une seule réponse par question : 100 points si tu écris le bon nom, 50 points pour une question à choix.": "One answer per question: 100 points if you type the right name, 50 points for a multiple-choice question.",
+  "10 questions sur le foot depuis 1990, tous thèmes confondus : 7 réponses à écrire et 3 questions à choix. Le maximum est de 850 points.": "10 questions on football since 1990, across all topics: 7 answers to type and 3 multiple-choice questions. The maximum is 850 points.",
+  "Une seule réponse par question : 100 points si tu écris la bonne réponse, 50 points pour une question à choix.": "One answer per question: 100 points if you type the right answer, 50 points for a multiple-choice question.",
   "Un coup de pouce ? Le poste ou le championnat coûte 25 points, la nationalité 40, l'initiale ou l'indice 25, le 50/50 20.": "Need a hand? The position or the league costs 25 points, the nationality 40, the initial or the hint 25, and the 50/50 20.",
   "Une petite faute est acceptée (−10 points). Si ta réponse est presque juste, tu peux la corriger une fois (−20 points).": "A small spelling mistake is accepted (−10 points). If your answer is almost right, you can correct it once (−20 points).",
   "Pas de limite de temps par question, mais le chrono tourne jusqu'à la dernière réponse. « Passer » compte comme une question ratée.": "There is no time limit per question, but the clock runs until the last answer. “Skip” counts as a wrong answer.",
@@ -5495,7 +5497,7 @@ $("btnQuiz").onclick = quizChoose;
 /* ---------- mode plateau (01/01/2027, idée de Maxime) ----------
    Le téléphone remplace les cartes d'un jeu de plateau à 6 couleurs : on touche la couleur de la case, on lit la question à voix haute, puis « Voir la réponse ». Rien n'est classé ni envoyé. */
 const PLAT = [
-  { c: "#2f7fe0", x: "#fff", n: { fr: "Coupe du monde et Euro", es: "Mundial y Eurocopa", en: "World Cup and Euro" }, l: { fr: ["Coupe du", "monde", "et Euro"], es: ["Mundial y", "Eurocopa"], en: ["World Cup", "and Euro"] }, t: ["Coupe du monde", "Mondial manqué", "Euro", "Vrai ou faux"] },
+  { c: "#2f7fe0", x: "#fff", n: { fr: "Coupe du monde et Euro", es: "Mundial y Eurocopa", en: "World Cup and Euro" }, l: { fr: ["Coupe du", "monde", "et Euro"], es: ["Mundial y", "Eurocopa"], en: ["World Cup", "and Euro"] }, t: ["Coupe du monde", "Mondial manqué", "Euro", "Vrai ou faux", "Numéros"] },
   { c: "#e85a9c", x: "#fff", n: { fr: "Stars et trophées", es: "Estrellas y trofeos", en: "Stars and trophies" }, l: { fr: ["Stars", "et trophées"], es: ["Estrellas", "y trofeos"], en: ["Stars", "and trophies"] }, t: ["Ballon d'or", "Golden Boy", "Même année", "Ligue des champions"] },
   { c: "#f4c430", x: "#2a2000", n: { fr: "Histoires et légendes", es: "Historias y leyendas", en: "Stories and legends" }, l: { fr: ["Histoires", "et légendes"], es: ["Historias", "y leyendas"], en: ["Stories", "and legends"] }, t: ["Histoires", "Surnoms", "Records", "Buts en finale", "Tirs au but"] },
   { c: "#8a5a36", x: "#fff", n: { fr: "Clubs", es: "Clubes", en: "Clubs" }, l: { fr: ["Clubs"], es: ["Clubes"], en: ["Clubs"] }, t: ["Trois clubs", "Deux maillots rivaux", "Cent matchs, deux fois", "L'homme d'un seul club", "L'intrus", "Grands voyageurs"] },
@@ -5566,6 +5568,7 @@ function quizAides(q){
   if (q.c && q.c.length < 3) return [];   /* vrai ou faux : pas d'aide */
   if (q.c) return [{ k: "moitie", l: "50/50" }];
   if (q.k) return [{ k: "champ", l: "Championnat", v: i18n(q.k) }, { k: "ini", l: "Initiale", v: q.l + "…" }];   /* le nom d'un club à écrire */
+  if (q.u) { const n = +q.a[0][0], d = n > 20 ? 21 : Math.floor((n - 1) / 5) * 5 + 1; return [{ k: "h", l: "Indice", v: d + " – " + (d === 21 ? 26 : d + 4) }]; }   /* numéro de maillot à écrire : une fourchette (02/01/2027) */
   if (q.h) return [{ k: "h", l: "Indice", v: quizTr(q, "h") }];
   const p = PLAYERS.find(p => p.n === q.a[0][0]), t = norm(q.q), un = q.a.length > 1 ? "Ex. : " : "", L = [];
   if (p && !t.includes(norm(p.p))) L.push({ k: "poste", l: "Poste", v: un + p.p });
@@ -5600,7 +5603,7 @@ function quizShow(last){
   $("quizMsg").textContent = ""; $("quizMsg").className = "msg";
   $("quizForm").classList.toggle("hide", !!q.c); $("quizChoix").classList.toggle("hide", !q.c);
   if (q.c) { $("quizInput").blur(); $("quizChoix").innerHTML = q.c.map(x => `<button type="button" data-v="${esc(x)}">${esc(quizNom(q, x))}</button>`).join(""); }
-  else { $("quizInput").value = ""; $("quizInput").placeholder = i18n(q.k ? "Nom du club" : "Nom du joueur"); $("quizInput").focus(); }
+  else { $("quizInput").value = ""; $("quizInput").placeholder = i18n(q.u ? "Numéro" : q.k ? "Nom du club" : "Nom du joueur"); $("quizInput").inputMode = q.u ? "numeric" : "search"; $("quizInput").focus(); }
   quizAidesRender(); quizInfo();
 }
 function quizClose(won, nom, approx){
@@ -5622,6 +5625,11 @@ $("quizForm").onsubmit = e => {
     if ([q0.q, quizTr(q0, "q")].some(x => { const m = /«\s*(.+?)\s*»/.exec(x); return m && plat(m[1].replace(/['’]/g, " ")) === plat(v.replace(/['’]/g, " ")); })) {
       $("quizMsg").className = "msg bad"; $("quizMsg").textContent = "C'est son surnom : écris son nom."; $("quizInput").focus(); return;
     }
+  }
+  if (QUIZ.list[QUIZ.k].u) {
+    const m = /^(?:n[°ºo.]*\s*|#\s*|le\s+|el\s+)?0*(\d{1,2})$/i.exec(v);
+    if (!m) { $("quizMsg").className = "msg bad"; $("quizMsg").textContent = "Écris un numéro, en chiffres."; $("quizInput").focus(); return; }   /* sans pénalité */
+    quizClose(m[1] === QUIZ.list[QUIZ.k].a[0][0]); return;
   }
   if (QUIZ.list[QUIZ.k].k) {
     const a = QUIZ.list[QUIZ.k].a[0], r = quizClub(v, a), M = $("quizMsg");
