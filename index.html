@@ -575,6 +575,10 @@ body:has(#quiz:not(.hide) #quizPick.hide):not(:has(#quizPlat:not(.hide):not(.car
 #quizChoix{display:grid;gap:8px}#quizChoix button{width:100%;padding:11px 12px;font-weight:600;text-align:center}
 #quizForm{flex-wrap:nowrap}#quizForm input{flex:1 1 auto;min-width:0;margin:0}
 #quizAides{display:flex;justify-content:center;gap:8px;margin-top:10px}#quizAides button,#quizAides .hint-val{flex:1 1 0;max-width:220px;margin:0;font-size:13px;line-height:1.25;padding:6px 4px;text-align:center;min-height:34px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px}#quizAides small{opacity:.8;white-space:nowrap}#quizTheme span{color:#cfdcd2;font-weight:500}#quizLast .pts{color:var(--accent)}#quizRecap .pts{color:var(--muted);font-size:12.5px}#quizRankBox td.n,#quizAmisBox td.n{white-space:nowrap}#quizMsg{min-height:1.4em;text-align:center}#quizPass{font-size:14.5px;font-weight:700;padding:7px 12px;color:#f2c94c;border:1.5px solid #f2c94c;background:rgba(242,201,76,.12)}
+#quizButBloc{margin:0 0 8px}#quizBut,#butCadre{position:relative;aspect-ratio:16/9;background:#10182c;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}#quizBut iframe,#butCadre iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}#quizBut p,#butCadre p{margin:0;padding:0 16px;text-align:center;font-size:14px;color:#cfdcd2}#quizRevoir{display:block;margin:6px auto 0;font-size:13.5px;padding:5px 14px;min-height:34px}#quizButBloc:not(.hide)~#quizQ{min-height:2.7em;margin-bottom:10px}
+body.typing #quizBut{width:min(100%,230px);margin:0 auto}body.typing #quizRevoir{display:none}
+#platBut{width:100%;font-size:18px;padding:14px;margin:0 0 10px}
+#butPlein{position:fixed;inset:0;z-index:60;background:#07140b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#butPlein.hide{display:none}#butCadre{width:min(100vw,calc((100vh - 74px)*16/9));width:min(100vw,calc((100dvh - 74px)*16/9));flex:none;border-radius:0}#butPlein .row{margin:0;gap:10px;justify-content:center}
 #quizPlay .passRow{justify-content:center;margin:10px 0 0}body.typing #quizQ{min-height:0;margin-bottom:8px;font-size:17px}
 #quizEndText{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 #quizRecap{margin:14px 0 0;padding:0;list-style:none}#quizRecap li{padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.35}#quizRecap b{display:block;color:#2ecc71}#quizRecap li.ko b{color:#ff8a8a}
@@ -658,14 +662,16 @@ body:has(#quiz:not(.hide) #quizPick.hide):not(:has(#quizPlat:not(.hide):not(.car
     </div>
     <div class="card hide" id="quizPlat">
       <div id="platChoix"><h2 class="pickTitle" style="margin:4px 0 2px;white-space:normal;font-size:min(20px,5.4vw)">Touche la couleur de ta case</h2><div id="platRoue"></div></div>
-      <div id="platCarte" class="hide"><div id="platT"></div><div id="platQ"></div><div id="platC"></div><div id="platR" class="hide" role="status"></div>
+      <div id="platCarte" class="hide"><div id="platT"></div><div id="platQ"></div><div id="platC"></div><button id="platBut" class="hide" type="button">Voir le but</button><div id="platR" class="hide" role="status"></div>
         <button class="primary" id="platVoir">Voir la réponse</button><button class="primary hide" id="platRetour">Retour aux couleurs</button>
         <div class="row" style="margin-top:10px"><button id="platBack">← <span>Couleurs</span></button><button id="platAutre">Autre question</button></div></div>
     </div>
+    <div id="butPlein" class="hide" role="dialog" aria-modal="true" aria-label="Voir le but"><div id="butCadre"></div><div class="row"><button id="butRevoir" type="button">Revoir le but</button><button class="primary" id="butFermer" type="button">Fermer</button></div></div>
     <div class="card hide" id="quizPlay">
       <div id="quizDots" aria-hidden="true"></div>
       <div id="quizLast" class="empty" role="status">&nbsp;</div>
       <div id="quizTheme"></div>
+      <div id="quizButBloc" class="hide"><div id="quizBut"></div><button id="quizRevoir" type="button">Revoir le but</button></div>
       <div id="quizQ"></div>
       <div id="quizChoix" class="hide"></div>
       <form id="quizForm" class="row">
@@ -854,6 +860,7 @@ body:has(#quiz:not(.hide) #quizPick.hide):not(:has(#quizPlat:not(.hide):not(.car
         <li>Coche «&nbsp;Même tirage pour mes amis&nbsp;» pour leur envoyer un lien&nbsp;: pendant 15&nbsp;min, tout le monde joue les mêmes questions. À la fin, le classement de la partie s'affiche&nbsp;; elle compte aussi pour le classement.</li>
         <li>Les médailles 1, 2 et 3 marquent les 3&nbsp;meilleurs scores de tous les temps&nbsp;; la coupe, ton propre record.</li>
         <li>Tu as un plateau de jeu à 6 couleurs&nbsp;? Touche «&nbsp;Jouer avec un plateau&nbsp;»&nbsp;: ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche «&nbsp;Voir la réponse&nbsp;». Ces questions ne sont pas classées.</li>
+        <li>Certaines questions portent sur un but célèbre, rejoué en 3D. Avec un plateau, touche «&nbsp;Voir le but&nbsp;»&nbsp;: il s'affiche seul, sans la réponse, et tu peux montrer ton téléphone à tout le monde.</li>
       </ul></div>
       <p class="small muted" style="margin:14px 0 0">Sources des statistiques : Wikipédia et sites spécialisés.</p>
     </div>
@@ -3792,7 +3799,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-02d";
+const BUILD = "2027-01-02f";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -4596,7 +4603,7 @@ const I18N = { es: { t: {
   "✓ Bien joué !": "✓ ¡Bien hecho!", "✗ C'était": "✗ Era", "C'est son surnom : écris son nom.": "Ese es su apodo: escribe su nombre.", "Presque ! Vérifie l'orthographe.": "¡Casi! Revisa la ortografía.",
   "Quiz terminé !": "¡Quiz terminado!", "Rejouer": "Volver a jugar", "Envoyer mon score à des amis": "Enviar mi puntuación a mis amigos",
   /* mode plateau */
-  "Jouer avec un plateau": "Jugar con un tablero", "Ton téléphone sert de bloc de questions": "Tu teléfono sustituye a las tarjetas de preguntas", "Touche la couleur de ta case": "Toca el color de tu casilla", "Case violette ? Touche le marron.": "¿Casilla morada? Toca el marrón.", "Voir la réponse": "Ver la respuesta", "Autre question": "Otra pregunta", "Retour aux couleurs": "Volver a los colores", "Couleurs": "Colores", "Réponse": "Respuesta", "Tu as un plateau de jeu à 6 couleurs ? Touche « Jouer avec un plateau » : ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche « Voir la réponse ». Ces questions ne sont pas classées.": "¿Tienes un tablero de juego de 6 colores? Toca «Jugar con un tablero»: tu teléfono sustituye a las tarjetas. Elige el color de la casilla, lee la pregunta en voz alta y toca «Ver la respuesta». Estas preguntas no cuentan para la clasificación.",
+  "Jouer avec un plateau": "Jugar con un tablero", "Ton téléphone sert de bloc de questions": "Tu teléfono sustituye a las tarjetas de preguntas", "Touche la couleur de ta case": "Toca el color de tu casilla", "Case violette ? Touche le marron.": "¿Casilla morada? Toca el marrón.", "Voir la réponse": "Ver la respuesta", "Voir le but": "Ver el gol", "Revoir le but": "Repetir el gol", "Chargement du but…": "Cargando el gol…", "Le but ne peut pas s'afficher sur ce téléphone.": "El gol no se puede mostrar en este teléfono.", "Un but célèbre rejoué en 3D par des personnages sans visage": "Un gol famoso recreado en 3D con personajes sin rostro", "Certaines questions portent sur un but célèbre, rejoué en 3D. Avec un plateau, touche « Voir le but » : il s'affiche seul, sans la réponse, et tu peux montrer ton téléphone à tout le monde.": "Algunas preguntas tratan sobre un gol famoso, recreado en 3D. Con un tablero, toca «Ver el gol»: aparece solo, sin la respuesta, y puedes enseñar tu teléfono a todos.", "Autre question": "Otra pregunta", "Retour aux couleurs": "Volver a los colores", "Couleurs": "Colores", "Réponse": "Respuesta", "Tu as un plateau de jeu à 6 couleurs ? Touche « Jouer avec un plateau » : ton téléphone remplace les cartes. Choisis la couleur de la case, lis la question à voix haute, puis touche « Voir la réponse ». Ces questions ne sont pas classées.": "¿Tienes un tablero de juego de 6 colores? Toca «Jugar con un tablero»: tu teléfono sustituye a las tarjetas. Elige el color de la casilla, lee la pregunta en voz alta y toca «Ver la respuesta». Estas preguntas no cuentan para la clasificación.",
   /* quiz : 100, 200 ou 300 buts */
   "100 à 199 buts": "de 100 a 199 goles", "200 à 299 buts": "de 200 a 299 goles", "300 buts ou plus": "300 goles o más", "Vrai": "Verdadero", "Faux": "Falso", "Numéro": "Dorsal", "Écris un numéro, en chiffres.": "Escribe un número, en cifras.",
   /* page des 5 fiches, après la partie du jour */
@@ -4762,6 +4769,12 @@ const EN_T = {
   "Touche la couleur de ta case": "Tap the colour of your space",
   "Case violette ? Touche le marron.": "Purple space? Tap brown.",
   "Voir la réponse": "See the answer",
+  "Voir le but": "See the goal",
+  "Revoir le but": "Replay the goal",
+  "Chargement du but…": "Loading the goal…",
+  "Le but ne peut pas s'afficher sur ce téléphone.": "The goal can't be shown on this phone.",
+  "Un but célèbre rejoué en 3D par des personnages sans visage": "A famous goal recreated in 3D with faceless figures",
+  "Certaines questions portent sur un but célèbre, rejoué en 3D. Avec un plateau, touche « Voir le but » : il s'affiche seul, sans la réponse, et tu peux montrer ton téléphone à tout le monde.": "Some questions are about a famous goal, recreated in 3D. With a board, tap “See the goal”: it appears on its own, without the answer, so you can show your phone to everyone.",
   "Autre question": "Another question",
   "Retour aux couleurs": "Back to the colours",
   "Couleurs": "Colours",
@@ -5456,9 +5469,28 @@ async function quizLoad(){
   const r = await fetch("quiz.json?b=" + encodeURIComponent(BUILD)); if (!r.ok) throw new Error("quiz " + r.status);
   return QUIZ_DATA = await r.json();
 }
+/* ---------- buts animés (02/01/2027, idée de Maxime) ----------
+   Questions avec « g » : un but célèbre rejoué en 3D (buts.json : une page par but ; three.min.js), dans un cadre isolé. Un seul thème, donc un seul but au plus par partie ; « p » = couleur du plateau. Jamais de réponse dans le cadre. */
+let BUTS = null, butsAtt = null;
+const butsOK = (() => { try { const g = document.createElement("canvas").getContext("webgl"); if (!g) return false; const x = g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); return true; } catch(e){ return false; } })();
+function butsLoad(){
+  return butsAtt = butsAtt || Promise.all(["buts.json", "three.min.js"].map(f => fetch(f + "?b=" + encodeURIComponent(BUILD)).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.text(); })))
+    .then(([j, t]) => BUTS = { d: JSON.parse(j), t }).catch(e => { butsAtt = null; throw e; });
+}
+function butMontre(el, g){   /* el : cadre à remplir ; g vide : on retire le but, ce qui libère la mémoire */
+  el.dataset.g = g || ""; el.innerHTML = ""; if (!g) return;
+  const rate = () => { if (el.dataset.g === g) el.innerHTML = `<p>${esc(i18n("Le but ne peut pas s'afficher sur ce téléphone."))}</p>`; };
+  if (!butsOK) { rate(); return; }
+  el.innerHTML = `<p>${esc(i18n("Chargement du but…"))}</p>`;
+  butsLoad().then(() => { if (el.dataset.g !== g) return;
+    const f = document.createElement("iframe"); f.title = i18n("Un but célèbre rejoué en 3D par des personnages sans visage"); f.tabIndex = -1;
+    f.srcdoc = BUTS.d[g].replace("<!--TROIS-->", () => "<script>" + BUTS.t + "</" + "script>"); el.innerHTML = ""; el.appendChild(f);
+  }).catch(rate);
+}
+const butRejoue = el => { const f = el.querySelector("iframe"); if (f && f.contentWindow.rejouer) f.contentWindow.rejouer(); else if (!f) butMontre(el, el.dataset.g); };
 /* un thème différent par question ; les thèmes fournis sortent un peu plus souvent ; joueur seul : questions déjà vues écartées tant qu'il en reste assez */
 function quizDraw(rng){
-  const all = QUIZ_DATA.q, libre = !rng, rnd = rng || Math.random;
+  const libre = !rng, all = libre && !butsOK ? QUIZ_DATA.q.filter(q => !q.g) : QUIZ_DATA.q, rnd = rng || Math.random;
   let vues = new Set(libre ? lsGet("ts_quiz_vues", []) : []), L = all.filter(q => !vues.has(q.i));
   if (L.length < 200) { if (libre) lsSet("ts_quiz_vues", []); L = all; }
   const pris = new Set(), lot = (choix, n) => {
@@ -5473,7 +5505,7 @@ function quizDraw(rng){
 const QUIZ_BUTS = "100, 200 ou 300 buts ?";   /* choix gardés dans l'ordre, total exact donné avec la réponse (idée de Maxime, 01/01/2027) */
 const quizRep = (q, x) => quizNom(q, x) + (q.t === QUIZ_BUTS ? ` (${q.n})` : "");
 const quizFixe = q => q.t === QUIZ_BUTS || q.t === "Vrai ou faux";   /* choix dans un ordre fixe, traduits */
-const quizNom = (q, x) => quizFixe(q) ? i18n(x) : (q.t === "Quel club ?" && QUIZ_TRS[LANG] && QUIZ_TRS[LANG].c && QUIZ_TRS[LANG].c[x]) || x;
+const quizNom = (q, x) => quizFixe(q) ? i18n(x) : q.g && q.c ? (QUIZ_TRS[LANG] && QUIZ_TRS[LANG].g && QUIZ_TRS[LANG].g[x]) || x : ((q.t === "Quel club ?" || q.k) && QUIZ_TRS[LANG] && QUIZ_TRS[LANG].c && QUIZ_TRS[LANG].c[x]) || x;
 /* club écrit : même souplesse que pour un joueur ; le nom d'un autre club est une erreur, un nom partagé (« Manchester ») est à préciser, sans pénalité */
 let QUIZ_CLUBS = null;
 function quizClub(v, a){
@@ -5509,7 +5541,7 @@ $("btnQuiz").onclick = quizChoose;
    Le téléphone remplace les cartes d'un jeu de plateau à 6 couleurs : on touche la couleur de la case, on lit la question à voix haute, puis « Voir la réponse ». Rien n'est classé ni envoyé. */
 const PLAT = [
   { c: "#2f7fe0", x: "#fff", n: { fr: "Coupe du monde et Euro", es: "Mundial y Eurocopa", en: "World Cup and Euro" }, l: { fr: ["Coupe du", "monde", "et Euro"], es: ["Mundial y", "Eurocopa"], en: ["World Cup", "and Euro"] }, t: ["Coupe du monde", "Mondial manqué", "Euro", "Vrai ou faux", "Numéros"] },
-  { c: "#e85a9c", x: "#fff", n: { fr: "Stars et trophées", es: "Estrellas y trofeos", en: "Stars and trophies" }, l: { fr: ["Stars", "et trophées"], es: ["Estrellas", "y trofeos"], en: ["Stars", "and trophies"] }, t: ["Ballon d'or", "Golden Boy", "Même année", "Ligue des champions"] },
+  { c: "#e85a9c", x: "#fff", n: { fr: "Stars et trophées", es: "Estrellas y trofeos", en: "Stars and trophies" }, l: { fr: ["Stars", "et trophées"], es: ["Estrellas", "y trofeos"], en: ["Stars", "and trophies"] }, t: ["Numéros de légende", "Ballon d'or", "Golden Boy", "Même année", "Ligue des champions"] },
   { c: "#f4c430", x: "#2a2000", n: { fr: "Histoires et légendes", es: "Historias y leyendas", en: "Stories and legends" }, l: { fr: ["Histoires", "et légendes"], es: ["Historias", "y leyendas"], en: ["Stories", "and legends"] }, t: ["Histoires", "Surnoms", "Records", "Buts en finale", "Tirs au but"] },
   { c: "#8a5a36", x: "#fff", n: { fr: "Clubs", es: "Clubes", en: "Clubs" }, l: { fr: ["Clubs"], es: ["Clubes"], en: ["Clubs"] }, t: ["Trois clubs", "Deux maillots rivaux", "Cent matchs, deux fois", "L'homme d'un seul club", "L'intrus", "Grands voyageurs"] },
   { c: "#1f9a50", x: "#fff", n: { fr: "Transferts et carrières", es: "Fichajes y carreras", en: "Transfers and careers" }, l: { fr: ["Transferts", "et carrières"], es: ["Fichajes", "y carreras"], en: ["Transfers", "and careers"] }, t: ["Transferts", "Changement de maillot", "Le retour", "Quel club ?", "Parcours en drapeaux"] },
@@ -5518,7 +5550,7 @@ const PLAT = [
 let platK = 0, platQ = null, platWake = null;
 /* une question de la couleur : thème d'abord (les thèmes fournis ne prennent pas toute la place), questions déjà posées sur ce téléphone écartées */
 function platDraw(k){
-  const T = new Set(PLAT[k].t), all = QUIZ_DATA.q.filter(q => T.has(q.t)), ids = new Set(all.map(q => q.i)); let vu = lsGet("ts_plat_vues", []), L = all.filter(q => !vu.includes(q.i));
+  const T = new Set(PLAT[k].t), all = QUIZ_DATA.q.filter(q => q.g ? q.p === k && butsOK : T.has(q.t)), ids = new Set(all.map(q => q.i)); let vu = lsGet("ts_plat_vues", []), L = all.filter(q => !vu.includes(q.i));
   if (!L.length) { vu = vu.filter(i => !ids.has(i)); L = all.filter(q => !platQ || q.i !== platQ.i); }
   const g = new Map(); L.forEach(q => { if (!g.has(q.t)) g.set(q.t, []); g.get(q.t).push(q); });
   const S = [...g.values()], P = S.map(a => Math.sqrt(a.length)); let r = Math.random() * P.reduce((a, b) => a + b, 0), i = 0; while (i < S.length - 1 && (r -= P[i]) > 0) i++;
@@ -5538,6 +5570,7 @@ function platCarte(k){
   $("quizPlat").style.setProperty("--plat", o.c); $("quizPlat").classList.add("carte"); $("platChoix").classList.add("hide"); $("platCarte").classList.remove("hide");
   $("platT").textContent = o.n[LANG]; $("platQ").textContent = quizTr(q, "q");
   $("platC").innerHTML = (!q.c ? [] : quizFixe(q) ? q.c : shuffleR(q.c.slice(), Math.random)).map(x => `<div data-v="${esc(x)}">${esc(quizNom(q, x))}</div>`).join("");
+  $("platBut").classList.toggle("hide", !q.g); if (q.g) butsLoad().catch(() => {});   /* le but s'ouvre seul, en plein écran : on peut montrer le téléphone sans montrer les choix ni la réponse (Maxime, 02/01/2027) */
   $("platR").classList.add("hide"); $("platR").innerHTML = ""; $("platVoir").classList.remove("hide"); $("platRetour").classList.add("hide"); $("platBack").classList.remove("hide"); window.scrollTo(0, 0);
 }
 $("platGo").onclick = async () => {
@@ -5555,6 +5588,11 @@ $("platVoir").onclick = () => {
 };
 $("platRetour").onclick = $("platBack").onclick = platCouleurs;
 $("platAutre").onclick = () => platCarte(platK);
+$("platBut").onclick = () => { $("butPlein").classList.remove("hide"); butMontre($("butCadre"), platQ.g); $("butRevoir").focus(); };
+$("butRevoir").onclick = () => butRejoue($("butCadre"));
+const butFerme = () => { if ($("butPlein").classList.contains("hide")) return; butMontre($("butCadre"), ""); $("butPlein").classList.add("hide"); $("platBut").focus(); };
+$("butFermer").onclick = butFerme; document.addEventListener("keydown", e => { if (e.key === "Escape") butFerme(); });
+$("quizRevoir").onclick = () => butRejoue($("quizBut"));
 $("quizAgain").onclick = quizChoose;
 $("quizAmis").onchange = quizPickRender;
 $("quizShareGame").onclick = () => shareInvite(quizGameCard(), "tallsmall-quiz.png", pageJeu("quiz"));
@@ -5570,9 +5608,11 @@ $("quizGo").onclick = () => {
   if (A && Date.now() / 1000 > A.t + AMIS_VALID) { quizPickRender(); return; }
   QUIZ = { list: quizDraw(A ? mulberry32(seedOf(A.code)) : null), k: 0, found: 0, pts: 0, res: [], start: Date.now(), ms: 0, live: true, sent: false, key: todayKey(), amis: A ? A.code : null, by: A ? A.by : "" };
   $("quizPick").classList.add("hide"); $("quizEnd").classList.add("hide"); $("quizPlay").classList.remove("hide");
+  if (QUIZ.list.some(q => q.g)) butsLoad().catch(() => {});
   logPlay("quiz"); quizShow(null);
   clearInterval(window._quizTick); window._quizTick = setInterval(quizTick, 250);
 };
+function quizButSync(g){ $("quizButBloc").classList.toggle("hide", !g); if ($("quizBut").dataset.g !== (g || "") || !g) butMontre($("quizBut"), g); }
 function quizInfo(){ $("quizTot").innerHTML = `${QUIZ.pts} pts <small>· ⏱ ${fmtDurNb(Date.now() - QUIZ.start)}</small>`; }
 /* aides : poste et nationalité comme aux 5 fiches ; initiale si la question les donne déjà ; « 50/50 » pour les choix */
 function quizAides(q){
@@ -5602,7 +5642,7 @@ $("quizAides").onclick = e => {
 };
 function quizTick(){
   if (!QUIZ || !QUIZ.live) { clearInterval(window._quizTick); return; }
-  if ($("quiz").classList.contains("hide")) { QUIZ.live = false; clearInterval(window._quizTick); return; }   /* partie quittée : non classée */
+  if ($("quiz").classList.contains("hide")) { QUIZ.live = false; quizButSync(""); clearInterval(window._quizTick); return; }   /* partie quittée : non classée */
   quizInfo();
 }
 function quizShow(last){
@@ -5610,11 +5650,11 @@ function quizShow(last){
   $("quizDots").innerHTML = QUIZ.list.map((_, i) => `<i class="${i < QUIZ.res.length ? (QUIZ.res[i].won ? "ok" : "ko") : i === QUIZ.k ? "cur" : ""}"></i>`).join("");
   const L = $("quizLast"); L.className = last ? (last.won ? "ok" : "ko") : "empty"; L.innerHTML = last ? (last.won ? "<em>✓ Bien joué !</em> " : "<em>✗ C'était</em> ") + esc(last.nom) + (last.won ? ` <span class="pts">+${last.pts}</span>` : "") : "&nbsp;";
   L.style.animation = "none"; void L.offsetWidth; L.style.animation = "";
-  $("quizQ").textContent = quizTr(q, "q");
+  $("quizQ").textContent = quizTr(q, "q"); quizButSync(q.g);
   $("quizMsg").textContent = ""; $("quizMsg").className = "msg";
   $("quizForm").classList.toggle("hide", !!q.c); $("quizChoix").classList.toggle("hide", !q.c);
   if (q.c) { $("quizInput").blur(); $("quizChoix").innerHTML = q.c.map(x => `<button type="button" data-v="${esc(x)}">${esc(quizNom(q, x))}</button>`).join(""); }
-  else { $("quizInput").value = ""; $("quizInput").placeholder = i18n(q.u ? "Numéro" : q.k ? "Nom du club" : "Nom du joueur"); $("quizInput").inputMode = q.u ? "numeric" : "search"; $("quizInput").focus(); }
+  else { $("quizInput").value = ""; $("quizInput").placeholder = i18n(q.u ? "Numéro" : q.k ? "Nom du club" : "Nom du joueur"); $("quizInput").inputMode = q.u ? "numeric" : "search"; if (q.g) $("quizInput").blur(); else $("quizInput").focus(); }   /* but animé : pas de clavier par-dessus */
   quizAidesRender(); quizInfo();
 }
 function quizClose(won, nom, approx){
@@ -5656,7 +5696,7 @@ $("quizForm").onsubmit = e => {
   quizClose(false);   /* une seule réponse par question */
 };
 function quizEnd(){
-  QUIZ.ms = Date.now() - QUIZ.start; QUIZ.live = false; clearInterval(window._quizTick); $("quizInput").blur();
+  QUIZ.ms = Date.now() - QUIZ.start; QUIZ.live = false; quizButSync(""); clearInterval(window._quizTick); $("quizInput").blur();
   $("quizPlay").classList.add("hide"); $("quizEnd").classList.remove("hide");
   $("quizEndText").innerHTML = `<span class="trioBig">${QUIZ.pts}<small> pts</small></span><span class="trioSub">${QUIZ.found}/${QUIZ.list.length} · ${fmtDur(QUIZ.ms)}</span>`;
   $("quizRecap").innerHTML = QUIZ.list.map((q, i) => `<li class="${QUIZ.res[i].won ? "" : "ko"}">${esc(quizTr(q, "q"))}<b>${q.a.slice(0, 6).map(a => esc(quizRep(q, a[0]))).join(", ")}${q.a.length > 6 ? "…" : ""}</b>${QUIZ.res[i].won ? `<span class="pts">+${QUIZ.res[i].pts} pts</span>` : ""}</li>`).join("");
