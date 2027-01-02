@@ -3799,7 +3799,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-02m";
+const BUILD = "2027-01-02o";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -5542,11 +5542,11 @@ $("btnQuiz").onclick = quizChoose;
    Le téléphone remplace les cartes d'un jeu de plateau à 6 couleurs : on touche la couleur de la case, on lit la question à voix haute, puis « Voir la réponse ». Rien n'est classé ni envoyé. */
 const PLAT = [
   { c: "#2f7fe0", x: "#fff", n: { fr: "Coupe du monde et Euro", es: "Mundial y Eurocopa", en: "World Cup and Euro" }, l: { fr: ["Coupe du", "monde", "et Euro"], es: ["Mundial y", "Eurocopa"], en: ["World Cup", "and Euro"] }, t: ["Coupe du monde", "Mondial manqué", "Euro", "Vrai ou faux", "Numéros"] },
-  { c: "#e85a9c", x: "#fff", n: { fr: "Stars et trophées", es: "Estrellas y trofeos", en: "Stars and trophies" }, l: { fr: ["Stars", "et trophées"], es: ["Estrellas", "y trofeos"], en: ["Stars", "and trophies"] }, t: ["Numéros de légende", "Ballon d'or", "Golden Boy", "Même année", "Ligue des champions"] },
+  { c: "#e85a9c", x: "#fff", n: { fr: "Stars et trophées", es: "Estrellas y trofeos", en: "Stars and trophies" }, l: { fr: ["Stars", "et trophées"], es: ["Estrellas", "y trofeos"], en: ["Stars", "and trophies"] }, t: ["Numéros de légende", "Ballon d'or", "Golden Boy", "Même année", "Ligue des champions", "Champion partout"] },
   { c: "#f4c430", x: "#2a2000", n: { fr: "Histoires et légendes", es: "Historias y leyendas", en: "Stories and legends" }, l: { fr: ["Histoires", "et légendes"], es: ["Historias", "y leyendas"], en: ["Stories", "and legends"] }, t: ["Histoires", "Surnoms", "Records", "Buts en finale", "Tirs au but"] },
-  { c: "#8a5a36", x: "#fff", n: { fr: "Clubs", es: "Clubes", en: "Clubs" }, l: { fr: ["Clubs"], es: ["Clubes"], en: ["Clubs"] }, t: ["Trois clubs", "Deux maillots rivaux", "Cent matchs, deux fois", "L'homme d'un seul club", "L'intrus", "Grands voyageurs"] },
+  { c: "#8a5a36", x: "#fff", n: { fr: "Clubs", es: "Clubes", en: "Clubs" }, l: { fr: ["Clubs"], es: ["Clubes"], en: ["Clubs"] }, t: ["Trois clubs", "Deux maillots rivaux", "Cent matchs, deux fois", "L'homme d'un seul club", "L'intrus", "Grands voyageurs", "Globe-trotteurs", "Fidélité au club"] },
   { c: "#1f9a50", x: "#fff", n: { fr: "Transferts et carrières", es: "Fichajes y carreras", en: "Transfers and careers" }, l: { fr: ["Transferts", "et carrières"], es: ["Fichajes", "y carreras"], en: ["Transfers", "and careers"] }, t: ["Transferts", "Changement de maillot", "Le retour", "Quel club ?", "Parcours en drapeaux"] },
-  { c: "#ee7a22", x: "#fff", n: { fr: "Buteurs et passeurs", es: "Goles y asistencias", en: "Goals and assists" }, l: { fr: ["Buteurs", "et passeurs"], es: ["Goles", "y asistencias"], en: ["Goals", "and assists"] }, t: ["Meilleurs buteurs", "Meilleurs passeurs", "Saison de buteur", "Défenseurs buteurs", "Régularité", "Qui en a le plus ?", "100, 200 ou 300 buts ?"] }
+  { c: "#ee7a22", x: "#fff", n: { fr: "Buteurs et passeurs", es: "Goles y asistencias", en: "Goals and assists" }, l: { fr: ["Buteurs", "et passeurs"], es: ["Goles", "y asistencias"], en: ["Goals", "and assists"] }, t: ["Meilleurs buteurs", "Meilleurs passeurs", "Saison de buteur", "Défenseurs buteurs", "Régularité", "Qui en a le plus ?", "100, 200 ou 300 buts ?", "Buteur partout"] }
 ];
 let platK = 0, platQ = null, platWake = null;
 /* une question de la couleur : thème d'abord (les thèmes fournis ne prennent pas toute la place), questions déjà posées sur ce téléphone écartées */
