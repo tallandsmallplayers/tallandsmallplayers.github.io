@@ -553,7 +553,7 @@ body.home-bg h1.brand{margin-top:38px}body.home-bg #shareGame{top:-40px;right:0}
 #home #btnQuiz{padding:10px 8px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
 #home #btnQuiz strong{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-height:calc(29px + 2.4em)}#home #btnQuiz strong .ico{display:block;margin:0 0 5px;width:24px;height:24px}#home #btnQuiz small{margin-top:3px}
 #dpApres{margin-top:96px;display:grid;grid-template-columns:1fr 1fr;gap:8px}#dpApres.hide{display:none}#dpApres .big{padding:10px 8px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center}#dpApres .big strong{display:flex;flex-direction:column;align-items:center;line-height:1.2;font-size:min(16px,4.3vw);margin:0}#dpApres .big strong .ico{display:block;margin:0 0 5px;width:24px;height:24px;color:var(--accent)}#dpApres .big small{margin-top:3px;font-size:12.5px;line-height:1.3}
-#platGo{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:38px!important;margin:6px auto -12px;padding:0 12px;background:none;border:0;box-shadow:none;color:#b9c9bd;font-size:12px!important;font-weight:400}#platGo svg{width:14px;height:14px}#platGo span{text-decoration:underline;text-underline-offset:3px}
+#platGo{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:38px!important;margin:42px auto -14px;padding:0 12px;background:none;border:0;box-shadow:none;color:#b9c9bd;font-size:10.5px!important;font-weight:400}#platGo svg{width:12px;height:12px}#platGo span{text-decoration:underline;text-underline-offset:3px}
 #platRoue svg{display:block;width:min(100%,52vh,360px);margin:12px auto 4px;overflow:visible}#platRoue g{cursor:pointer;outline:none}#platRoue g:active path,#platRoue g:focus-visible path{stroke:#fff}#platRoue text{font-weight:700;text-anchor:middle;pointer-events:none}
 #quizPlat.carte{border-top:12px solid var(--plat)}#platT{text-align:center;font-weight:600;font-size:15px;color:#cfdcd2}#platQ{font-size:min(23px,6.2vw);line-height:1.35;font-weight:600;text-align:center;text-wrap:balance;min-height:6.75em;display:flex;align-items:center;justify-content:center;margin:10px 0}
 #platC{display:grid;gap:6px;margin:0 0 14px}#platC:empty{display:none}#platC div{padding:9px 12px;border:1.5px solid rgba(255,255,255,.18);border-radius:10px;text-align:center;font-weight:600;font-size:17px}#platC div.ok{border-color:#2ecc71;background:rgba(46,204,113,.16)}
@@ -3792,7 +3792,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-02c";
+const BUILD = "2027-01-02d";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
