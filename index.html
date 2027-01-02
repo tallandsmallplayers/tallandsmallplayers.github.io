@@ -3799,7 +3799,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-02f";
+const BUILD = "2027-01-02g";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
@@ -5484,7 +5484,8 @@ function butMontre(el, g){   /* el : cadre à remplir ; g vide : on retire le bu
   el.innerHTML = `<p>${esc(i18n("Chargement du but…"))}</p>`;
   butsLoad().then(() => { if (el.dataset.g !== g) return;
     const f = document.createElement("iframe"); f.title = i18n("Un but célèbre rejoué en 3D par des personnages sans visage"); f.tabIndex = -1;
-    f.srcdoc = BUTS.d[g].replace("<!--TROIS-->", () => "<script>" + BUTS.t + "</" + "script>"); el.innerHTML = ""; el.appendChild(f);
+    const B = BUTS.d, h = B[g][0] === "<" ? B[g] : B._a + B[g] + B._z;   /* partie commune des buts une seule fois dans buts.json (02g) */
+    f.srcdoc = h.replace("<!--TROIS-->", () => "<script>" + BUTS.t + "</" + "script>"); el.innerHTML = ""; el.appendChild(f);
   }).catch(rate);
 }
 const butRejoue = el => { const f = el.querySelector("iframe"); if (f && f.contentWindow.rejouer) f.contentWindow.rejouer(); else if (!f) butMontre(el, el.dataset.g); };
