@@ -3787,7 +3787,7 @@ const DP_ALT_START = "2026-12-16";   // alternance des deux compositions (15/12,
 /* Version du jeu (01/12/2026, demande de Maxime) : une page restée ouverte avec une ancienne version ferait un autre tirage.
    Avant chaque nouvelle partie du jour, et au retour sur l'appli, la page compare BUILD à la version en ligne et se recharge si besoin.
    À changer à chaque publication. */
-const BUILD = "2027-01-02a";
+const BUILD = "2027-01-02b";
 async function onlineBuild(){
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
